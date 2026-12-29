@@ -1,7 +1,7 @@
 // 0시 불꽃놀이. 별(입자)의 길은 처음 위치와 속도만 넘기고 GPU가 계산한다. CPU는 불꽃을 만들 때만 일한다.
 // 순서(100초마다 되풀이, 5분): 국기 → 2027 → HAPPY NEW YEAR → 온 하늘 피날레와 컨페티 → 잔잔한 불꽃
 export const LENGTH=300,CYCLE=100;
-const RISE=1.5,TAU=Math.PI*2,W=[1,1,1],GOLD=[1,.72,.3],SILVER=[.85,.92,1];
+const RISE=1.5,TAU=Math.PI*2,W=[1,1,1],GOLD=[1,.5,.13],SILVER=[.62,.75,1];
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255].map(c=>c**2.2);
 const PAL=[0xff4b4b,0xff8a2b,0xffd23f,0x59e36b,0x37d6d0,0x4a86ff,0x9a62ff,0xff62b8].map(hex);
 
@@ -28,7 +28,7 @@ const words=(lines,rows,color)=>{const cv=document.createElement('canvas'),g=cv.
 lines.forEach((t,li)=>{g.clearRect(0,0,cv.width,cv.height);g.font=F;g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(t,(cv.width-ws[li])/2,rows*4+4);const d=g.getImageData(0,0,cv.width,cv.height).data,x0=(cv.width-ws[li])/2;for(let r=0;r<rows+1;r++)for(let x=2;x<cv.width;x+=4){const y=r*4+4;if(d[(y*cv.width+(x|0))*4+3]>120){const y1=((lines.length-1)/2-li)*rows*5.4+rows*2-r*4;const at=(x-x0)/ws[li];o.push([(x-cv.width/2)/(mw/2),y1/(mw/2),color(at,li,1-r/rows),at,li])}}});return o};
 
 export function fireworks(T,S,{small,calm,sprite,flash}){
-const N=small?18000:44000,dens=small?.55:1,STRIDE=20,data=new Float32Array(N*STRIDE),ib=new T.InterleavedBuffer(data,STRIDE).setUsage(T.DynamicDrawUsage),geo=new T.BufferGeometry();
+const N=small?22000:64000,dens=small?.55:1,STRIDE=20,data=new Float32Array(N*STRIDE),ib=new T.InterleavedBuffer(data,STRIDE).setUsage(T.DynamicDrawUsage),geo=new T.BufferGeometry();
 ['a','b','c','e','f'].forEach((n,i)=>geo.setAttribute(n,new T.InterleavedBufferAttribute(ib,4,i*4)));geo.setAttribute('position',geo.attributes.a);
 const U={t:{value:0},px:{value:800},m:{value:sprite}};
 const obj=new T.Points(geo,new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,
@@ -37,8 +37,8 @@ vertexShader:`attribute vec4 a,b,c,e,f;uniform float t,px;varying vec3 v;
 void main(){float s=t-a.w-c.w,q=s/b.w;if(s<=0.||q>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;v=vec3(0.);return;}
 float k=c.x,h=max(s-c.z,0.);vec3 p=a.xyz+b.xyz*(1.-exp(-k*s))/k;p.y-=c.y/k*(h-(1.-exp(-k*h))/k);
 vec4 o=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*o;float z=e.w*px/max(1.,-o.z),d=max(z,2.);
-float r=fract(sin(dot(b.xyz,vec3(12.9,78.2,37.7))+floor(t*9.+b.x))*43758.5);
-float l=pow(1.-q,.75)*mix(1.,step(.55,r)*1.7,f.w*smoothstep(.35,.7,q))*min(1.,(z*z)/(d*d)+.25);
+float r=fract(sin(dot(b.xyz,vec3(12.9,78.2,37.7))+floor(t*6.+b.x))*43758.5);
+float l=(c.z>0.?1.-smoothstep(.76,1.,q):pow(1.-q,.75))*mix(1.,(.35+1.1*r),f.w*smoothstep(.35,.7,q))*min(1.,(z*z)/(d*d)+.25);
 v=mix(mix(e.rgb,vec3(1.,.95,.85)*max(e.r,max(e.g,e.b)),.55*exp(-s*7.)),f.rgb,smoothstep(.38,.62,q))*l;gl_PointSize=min(d,220.);}`,
 fragmentShader:`uniform sampler2D m;varying vec3 v;void main(){gl_FragColor=vec4(v,texture2D(m,gl_PointCoord).a);
 #include <colorspace_fragment>
@@ -50,7 +50,7 @@ const add=(x,y,z,vx,vy,vz,o,c0,c1,lag=0,size=o.size,dim=1)=>{const i=head*STRIDE
 data[i]=x;data[i+1]=y;data[i+2]=z;data[i+3]=o.t;data[i+4]=vx;data[i+5]=vy;data[i+6]=vz;data[i+7]=o.life;data[i+8]=o.k;data[i+9]=o.g;data[i+10]=o.hold||0;data[i+11]=lag;
 data[i+12]=c0[0]*dim;data[i+13]=c0[1]*dim;data[i+14]=c0[2]*dim;data[i+15]=size;data[i+16]=c1[0]*dim;data[i+17]=c1[1]*dim;data[i+18]=c1[2]*dim;data[i+19]=calm?0:o.tw||0;end=Math.max(end,o.t+o.life+lag)};
 /* 꼬리: 같은 길을 조금씩 늦게 따라가는 별 */
-const star=(x,y,z,vx,vy,vz,o,c0,c1=c0)=>{const n=Math.max(1,Math.round((o.tail||0)*(small?.6:1))+1);for(let i=0;i<n;i++){const q=i/n;add(x,y,z,vx,vy,vz,o,c0,c1,q*(o.len||0),o.size*(1-q*.55),i?(1-q)*(o.glow||.6):1)}};
+const star=(x,y,z,vx,vy,vz,o,c0,c1=c0)=>{const n=Math.max(1,Math.round((o.tail||0)*(small?.6:1))+1);for(let i=0;i<n;i++){const q=i/n;add(x,y,z,vx,vy,vz,o,c0,c1,q**1.25*(o.len||0),o.size*(1-q*.55),i?(1-q)*(o.glow||.6):1)}};
 const upload=()=>{if(!count)return;const n=Math.min(count,N),s=mark;if(s+n<=N)ib.addUpdateRange(s*STRIDE,n*STRIDE);else{ib.addUpdateRange(s*STRIDE,(N-s)*STRIDE);ib.addUpdateRange(0,(s+n-N)*STRIDE)}ib.needsUpdate=true;mark=head;count=0};
 /* 공 모양으로 고르게 */
 const ball=(n,f)=>{for(let i=0;i<n;i++){const u=1-2*(i+.5)/n,s=Math.sqrt(1-u*u),a=i*2.39996;f(Math.cos(a)*s,u,Math.sin(a)*s,i)}};
@@ -61,9 +61,9 @@ const KINDS={
 peony(o){const e={t:o.t,life:2.3,k:1.9,g:9,size:o.r*.055,tail:1,len:.05};ball(num(190,o),(x,y,z)=>{const q=o.r*1.9*(.94+o.rn()*.1);star(o.x,o.y,o.z,x*q,y*q,z*q,e,o.c,o.d)})},
 /* 여러 겹 국화: 일본 대회의 기준이 되는 동심원 */
 rings3(o){[[1,150,o.c],[.64,80,o.d],[.32,34,W]].forEach(([m,n,c])=>{const e={t:o.t,life:2.7,k:1.8,g:7,size:o.r*.05,tail:3,len:.16};ball(num(n,o),(x,y,z)=>{const q=o.r*1.8*m;star(o.x,o.y,o.z,x*q,y*q,z*q,e,c)})})},
-chrys(o){const e={t:o.t,life:2.7,k:1.45,g:10,size:o.r*.042,tail:8,len:.42,glow:.75};ball(num(110,o),(x,y,z)=>{const q=o.r*1.45*(.95+o.rn()*.1);star(o.x,o.y,o.z,x*q,y*q,z*q,e,o.c,o.d)})},
+chrys(o){const e={t:o.t,life:2.7,k:1.45,g:10,size:o.r*.04,tail:12,len:.42,glow:.75};ball(num(110,o),(x,y,z)=>{const q=o.r*1.45*(.95+o.rn()*.1);star(o.x,o.y,o.z,x*q,y*q,z*q,e,o.c,o.d)})},
 /* 금빛 관(가무로): 길게 늘어져 하늘을 덮는다 */
-kamuro(o){const e={t:o.t,life:4.6,k:1.05,g:15,size:o.r*.034,tail:14,len:1.05,glow:.8,tw:.85};ball(num(84,o),(x,y,z)=>{const q=o.r*1.05*(.9+o.rn()*.2);star(o.x,o.y,o.z,x*q,y*q+o.r*.12,z*q,e,o.m||GOLD,(o.m||GOLD).map(v=>v*.75))})},
+kamuro(o){const e={t:o.t,life:4.6,k:1.05,g:15,size:o.r*.03,tail:26,len:1.25,glow:.85,tw:.8};ball(num(84,o),(x,y,z)=>{const q=o.r*1.05*(.9+o.rn()*.2);star(o.x,o.y,o.z,x*q,y*q+o.r*.12,z*q,e,o.m||GOLD,(o.m||GOLD).map(v=>v*.75))})},
 willow(o){KINDS.kamuro({...o,m:SILVER,r:o.r*.9})},
 palm(o){const n=Math.max(7,Math.round(13*(o.few||1)));for(let i=0;i<n;i++){const a=i*TAU/n+o.rn()*.2,u=.35+o.rn()*.5,s=Math.sqrt(1-u*u),q=o.r*1.5;star(o.x,o.y,o.z,Math.cos(a)*s*q,u*q,Math.sin(a)*s*q,{t:o.t,life:3.2,k:1.2,g:22,size:o.r*.085,tail:22,len:.85,glow:.8},GOLD,o.c)}},
 saturn(o){const e={t:o.t,life:2.4,k:1.8,g:7,size:o.r*.05,tail:2,len:.1},A=o.rn()*TAU,B=.3+o.rn()*.7,n=num(80,o);ball(num(90,o),(x,y,z)=>{const q=o.r*1.8*.5;star(o.x,o.y,o.z,x*q,y*q,z*q,e,o.c)});for(let i=0;i<n;i++){const a=i*TAU/n,q=o.r*1.8,x=Math.cos(a),z0=Math.sin(a),y=z0*Math.sin(B),z=z0*Math.cos(B);star(o.x,o.y,o.z,(x*Math.cos(A)-z*Math.sin(A))*q,y*q,(x*Math.sin(A)+z*Math.cos(A))*q,e,o.d)}},
@@ -76,7 +76,7 @@ thousand(o){const n=Math.max(4,Math.round(11*Math.sqrt(dens)*(o.few||1)));ball(n
 const names=Object.keys(KINDS);
 
 const rise=(x,z,h,t,c,size)=>{const k=1.3,v=h*k/(1-Math.exp(-k*RISE));star(x,0,z,0,v,0,{t:t-RISE,life:RISE,k,g:0,size,tail:12,len:.3,glow:.7},c)};
-const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*.9,.16);flashes.push([o.t,o.c])};
+const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*1.3,.2);flashes.push([o.t,o.c])};
 /* 땅에서 부채꼴로 쏘는 혜성. a는 기울기 */
 const comet=(x,z,rx,rz,a,h,t,c)=>{const k=1,q=h*1.35;star(x,2,z,rx*Math.sin(a)*q,Math.cos(a)*q,rz*Math.sin(a)*q,{t,life:1.9,k,g:12,size:h*.028,tail:14,len:.45,glow:.8},c,GOLD)};
 
@@ -93,12 +93,12 @@ const plan=(id,colors,rn,n)=>{const L=[],on=(t,f)=>L.push([t,f]),F=colors.map(he
 const sky=(t,kind,az,el,d,r,ex={})=>{if(!keep())return;const c=any(),e=any(),s=rn()*1e9|0;on(t-RISE,(v,now)=>{const p=at(v,v.yaw+az,el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
 const fan=(t,az,n,h,spread,c,gap)=>{if(!keep())return;on(t,(v,now)=>{const p=at(v,v.yaw+az,0,210),a=v.yaw+az;for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0;comet(p.x,p.z,Math.cos(a),Math.sin(a),q*spread,h,now+i*gap,c)}})};
 /* 0. 카운트다운 숫자: 0이 되는 순간 국기가 터진다 */
-if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1,.5+.4*y,.16+.45*y]),i>9?.5:.3,{t:now,life:1.12,k:9,cols:small?20:26,fat:1.5,rise:false,quiet:true,g:0,tw:0}));
+if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1,.42+.4*y,.08+.4*y]),i>9?.5:.3,{t:now,life:1.06,k:9,cols:small?20:26,fat:1.5,rise:false,quiet:true,g:0,tw:0}));
 /* 1. 국기 */
 on(-RISE,(v,now)=>picture(v,PICTURES[id](small?38:50),.74,{t:now+RISE,life:6.4,cols:small?38:50}));
 for(const s of[-1,1]){fan(.1,s*.62,7,150,.5,F[0],.05);fan(1.6,s*.85,7,170,.5,F[1],.05);fan(3.2,s*.62,7,150,.5,F[2],.05);sky(.9,'chrys',s*1.15,.62,310,72);sky(2.6,'peony',s*1.4,.7,320,80);sky(4.3,'rings3',s*1.1,.62,310,70)}
 /* 2. 2027: 숫자가 하나씩 */
-on(7-RISE,(v,now)=>{const p=words(['2027'],small?14:17,(q,l,y)=>[1,.45+.4*y,.12+.35*y]);picture(v,p,.76,{t:now+RISE,life:6.2,cols:small?42:50,fat:1.3,sweep:q=>Math.floor(q*4)*.32,from:q=>(Math.floor(q*4)-1.5)*.5})});
+on(7-RISE,(v,now)=>{const p=words(['2027'],small?14:17,(q,l,y)=>[1,.38+.42*y,.06+.38*y]);picture(v,p,.76,{t:now+RISE,life:6.2,cols:small?42:50,fat:1.3,sweep:q=>Math.floor(q*4)*.32,from:q=>(Math.floor(q*4)-1.5)*.5})});
 for(const s of[-1,1]){sky(8.6,'palm',s*1.05,.6,310,85);sky(10.4,'crossette',s*1.2,.7,310,85);fan(9.4,s*.7,5,150,.4,GOLD,.06)}
 /* 3. HAPPY NEW YEAR */
 on(14.2-RISE,(v,now)=>{const lines=v.hf<.9?['HAPPY','NEW','YEAR']:['HAPPY','NEW YEAR'],tone=[hex(0xff6fae),hex(0xffd76a),hex(0x6fd8ff)];picture(v,words(lines,small?11:13,(q,l)=>tone[l]),v.hf<.9?.8:.72,{t:now+RISE,life:6.4,cols:v.hf<.9?44:66,fat:1.2,up:lines.length>2?.04:0,sweep:(q,l)=>l*.7})});
@@ -107,7 +107,7 @@ for(const s of[-1,1]){sky(16,'saturn',s*1.15,.66,310,80);sky(17.6,'glitter',s*1.
 const all=['peony','chrys','rings3','palm','saturn','crossette','glitter','thousand'];
 for(let i=0;i<9;i++)fan(20.6+i*.22,(i-4)*.2,1,210,0,F[i%3],0);
 for(let i=0;i<6;i++)fan(22.5+i*1.7,(i%2?1:-1)*(.2+rn()*.5),9,190,.62,any(),i%2?.05:0);
-for(let t=21.5;t<34;t+=.42){const front=rn()<.62;sky(t,pick(all),front?(rn()*2-1)*.8:rn()*TAU,.42+rn()*(front?.5:.65),270+rn()*90,78+rn()*45)}
+for(let t=21.5;t<34;t+=.3){const front=rn()<.62;sky(t,pick(all),front?(rn()*2-1)*.8:rn()*TAU,.42+rn()*(front?.5:.65),270+rn()*90,85+rn()*50)}
 for(const[t,ring,n,el,r]of[[33.6,.0,3,.62,140],[35.2,.4,4,.85,150],[37,0,6,.6,150],[38.6,.5,5,1.12,160]])for(let i=0;i<n;i++)sky(t+i*.16,i%3===2?'willow':'kamuro',ring===0&&n===3?(i-1)*.62:i*TAU/n+ring,el,310,r);
 /* 5. 잔잔하게 이어진다 */
 for(let t=45;t<CYCLE-4;t+=.95+rn()*.7)sky(t,rn()<.2?'kamuro':pick(all),rn()<.65?(rn()*2-1)*.8:rn()*TAU,.4+rn()*.5,290+rn()*70,62+rn()*45);
