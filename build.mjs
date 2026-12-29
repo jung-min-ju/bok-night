@@ -7,6 +7,7 @@ const site=JSON.parse(fs.readFileSync('site.json','utf8')),esc=t=>t.replace(/[&<
 let html=fs.readFileSync('web/index.html','utf8').replaceAll('__NAME__',()=>esc(site.name)).replaceAll('__TAG__',()=>esc(site.tagline)).replaceAll('__URL__',()=>esc(site.url));
 if(!process.env.PREVIEW){const cut=(a,b)=>{if(html.split(a).length!==2)throw new Error('빌드: '+a.slice(0,40));html=html.replace(a,()=>b)};
 cut("new URLSearchParams(location.search).has('preview')",'false');html=html.replace(/if\(PREVIEW\)window\.__t=\{.*?\};\n/s,'');if(html.includes('__t'))throw new Error('빌드: 시험용 도구가 남음')}
+if(site.rehearsal)html=html.replace('if(REHEARSAL){','{');else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 임시 버튼 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
 fs.copyFileSync('web/og.jpg',out+'/og.jpg');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
@@ -22,3 +23,5 @@ fs.writeFileSync(out+'/_headers',`/*
 /fonts/files/*
   Cache-Control: public, max-age=31536000, immutable
 `);
+// 지금 배포된 것이 어느 커밋인지 확인하는 파일
+fs.writeFileSync(out+'/version.txt',(process.env.WORKERS_CI_COMMIT_SHA||'local')+'\n');
