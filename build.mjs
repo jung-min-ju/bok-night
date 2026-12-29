@@ -10,7 +10,8 @@ if(!process.env.PREVIEW){const cut=(a,b)=>{if(html.split(a).length!==2)throw new
 cut("new URLSearchParams(location.search).has('preview')",'false');html=html.replace(/if\(PREVIEW\)window\.__t=\{.*?\};\n/s,'');if(html.includes('__t'))throw new Error('빌드: 시험용 도구가 남음')}
 if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('빌드: rehearsal은 키의 SHA-256이어야 함');html=html.replace('if(REHEARSAL){','{').replaceAll('REHEARSAL',()=>JSON.stringify(site.rehearsal))}else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 미리 보기 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
-fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.copyFileSync('web/play.js',out+'/play.js');fs.copyFileSync('web/quarter.js',out+'/quarter.js');fs.cpSync('web/assets',out+'/assets',{recursive:true});fs.copyFileSync('web/streets.js',out+'/streets.js');fs.copyFileSync('web/district.js',out+'/district.js');
+fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets',{recursive:true});
+for(const f of['play.js','weather.js','quarter.js','streets.js','district.js'])fs.copyFileSync('web/'+f,out+'/'+f);
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
 fs.copyFileSync(nm+'three/build/three.module.min.js',out+'/three.module.min.js');fs.copyFileSync(nm+'three/LICENSE',out+'/three.LICENSE.txt');
 let css='';for(const f of['hahmlet','noto-sans-kr']){const d=nm+'@fontsource-variable/'+f;css+=fs.readFileSync(d+'/index.css','utf8');fs.cpSync(d+'/files',out+'/fonts/files',{recursive:true});fs.copyFileSync(d+'/LICENSE',`${out}/fonts/${f}.LICENSE.txt`)}
