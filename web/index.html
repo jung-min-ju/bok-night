@@ -364,7 +364,7 @@ for(let e=.12;e<1.1;e+=.08){let run=0,top={w:0,m:0};for(let i=0;i<=8;i++){const 
 return gap={...best,h,c:cur,yaw:me.yaw,x:me.p[0],y:me.p[1]}};
 const viewer=()=>({x:me.p[0],z:-me.p[1],yaw:me.yaw,hf:hfov(),up:-me.pitch,get sky(){return openSky()}});
 /* 카운트다운이 시작되거나 불꽃놀이 중에 들어오면 하늘 쪽으로 천천히 올려다본다. 직접 화면을 돌리면 멈춘다 */
-let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){look0=sec;lookAt=Math.max(-1.1,Math.min(me.pitch,-Math.max(.34,openSky().e+.25)));/* 움직임 줄이기: 천천히 움직이는 대신 한 번에 바꾼다 */if(calm){me.pitch=lookAt;lookAt=null}}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
+let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){look0=sec;lookAt=Math.max(-1.1,Math.min(me.pitch,-Math.max(.34,openSky().e+.3)));/* 움직임 줄이기: 천천히 움직이는 대신 한 번에 바꾼다 */if(calm){me.pitch=lookAt;lookAt=null}}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
 $('fire').onclick=()=>{shootAt(me.p[0],me.p[1],me.yaw+(Math.random()-.5)*.5,75,48+Math.random()*14,26,.6);net.fire()};
 
 /* 기다리며 놀기: 첫 화면을 늦추지 않게 따로 받는다. 못 받으면 버튼이 나오지 않는다 */

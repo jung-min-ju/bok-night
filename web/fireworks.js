@@ -83,7 +83,7 @@ const comet=(x,z,rx,rz,a,h,t,c)=>{const k=1,q=h*1.35;star(x,2,z,rx*Math.sin(a)*q
 /* v: 보는 사람. x z 위치, yaw 방향, up 올려다보는 각, hf 가로 시야각, sky 건물에 안 가리는 하늘 */
 const at=(v,a,e,d)=>({x:v.x+Math.sin(a)*Math.cos(e)*d,y:Math.sin(e)*d,z:v.z-Math.cos(a)*Math.cos(e)*d});
 const narrow=g=>g.w<g.h*1.7;
-const picture=(v,pts,wide,o)=>{const g=v.sky,D=300,want=Math.min(v.hf*wide,.95),fit=narrow(g)?Math.min(1,Math.max(.25,(g.w+g.h*.15)*Math.cos(g.e+.2)/want)):1,w=D*Math.tan(want*fit/2),hh=Math.atan(w/D*pts.reduce((m,q)=>Math.max(m,Math.abs(q[1])),0)),a=v.yaw+(narrow(g)?g.m:0),e=Math.min(1.3,Math.max(g.e+hh+(narrow(g)?.12:.03),Math.min(.95,v.up+.05))),c=at(v,a,e,D),rx=Math.cos(a),rz=Math.sin(a),ux=-Math.sin(a)*Math.sin(e),uy=Math.cos(e),uz=Math.cos(a)*Math.sin(e),k=o.k||3.4;
+const picture=(v,pts,wide,o)=>{const g=v.sky,D=300,want=Math.min(v.hf*wide,.95),fit=narrow(g)?Math.min(1,Math.max(.25,(g.w+g.h*.15)*Math.cos(g.e+.2)/want)):1,w=D*Math.tan(want*fit/2),hh=Math.atan(w/D*pts.reduce((m,q)=>Math.max(m,Math.abs(q[1])),0)),a=v.yaw+(narrow(g)?g.m:0),e=Math.min(1.3,Math.max(g.e+hh+(narrow(g)?.12:.03),Math.min(.95,v.up+.05,v.up+.38-hh))),c=at(v,a,e,D),rx=Math.cos(a),rz=Math.sin(a),ux=-Math.sin(a)*Math.sin(e),uy=Math.cos(e),uz=Math.cos(a)*Math.sin(e),k=o.k||3.4;
 if(o.rise!==false)rise(c.x,c.z,c.y,o.t,GOLD,3);const s=w*2/(o.cols||46);
 for(const[px,py,col,q=0,li=0]of pts){const t=o.t+(o.sweep?o.sweep(q,li):0),ox=o.from?o.from(q,li)*w:0,X=px*w-ox,Y=py*w,b=Math.sin(px*4)*w*.05;star(c.x+rx*ox,c.y,c.z+rz*ox,(rx*X+ux*Y-Math.sin(a)*b)*k,uy*Y*k,(rz*X+uz*Y+Math.cos(a)*b)*k,{t,life:o.life,k,g:o.g??9,hold:o.life*.72,size:s*(o.fat||1.15),tail:o.quiet?(small?3:2):small?1:3,len:o.quiet?.04:.16,glow:o.quiet?1:.35,tw:o.tw??.5},col,col)}
 if(!o.quiet)flashes.push([o.t,GOLD])};
@@ -125,7 +125,7 @@ vertexShader:`attribute vec4 a,b;attribute vec3 c;uniform float t,stop;uniform v
 void main(){float fall=${CH}./a.w,per=fall+4.,s=t-a.z,n=floor(s/per),u=s-n*per,on=step(0.,s)*step(n*per+a.z,stop),air=min(u,fall),y=max(.03,${CH}.-air*a.w),live=step(u,fall);
 vec2 g=mod(a.xy+n*7.3+vec2(sin(air*1.3+b.x),cos(air*1.1+b.x))*.5-eye.xz,${CB}.)-${CB/2}.;float r=b.x+air*b.y*live,w=(live>.5?r:0.);
 vec3 p=vec3(position.x*b.z,position.y*b.z*b.w,0.);float C=cos(w),Z=sin(w);p=live>.5?vec3(p.x,p.y*C,p.y*Z):vec3(p.x,0.,p.y);C=cos(b.x+air*.9);Z=sin(b.x+air*.9);p=vec3(p.x*C-p.z*Z,p.y,p.x*Z+p.z*C);
-float end=smoothstep(per,per-.6,u);vec3 q=vec3(g.x+eye.x,y,g.y+eye.z)+p*on*end;v=c*(.45+.75*abs(sin(w+.6)));vec4 o=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*o;if(on<.5||-o.z<1.3)gl_Position=vec4(2.,2.,2.,1.);}`,
+float end=smoothstep(per,per-.6,u);vec3 q=vec3(g.x+eye.x,y,g.y+eye.z)+p*on*end;v=c*(.45+.75*abs(sin(w+.6)));vec4 o=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*o;/* 종이 가운데로 재야 한 꼭짓점만 잘려 길게 늘어나지 않는다 */if(on<.5||(modelViewMatrix*vec4(g.x+eye.x,y,g.y+eye.z,1.)).z>-1.6)gl_Position=vec4(2.,2.,2.,1.);}`,
 fragmentShader:`varying vec3 v;void main(){gl_FragColor=vec4(v,1.);
 #include <colorspace_fragment>
 }`}));paper.frustumCulled=false;paper.visible=false;S.add(paper);
