@@ -11,6 +11,8 @@
   // 함께 보기 끄는 스위치: 0으로 바꾸면 모두 혼자 보기로 간다
   // 함께 보기에 쓸 추정 사용료(달러). 닿으면 새 접속은 혼자 보기로 간다. 10만 원에서 기본료와 세금 여유를 뺀 값
   "vars": { "BUDGET_USD": "50" },
+  // PR마다 생기는 미리보기. 운영 서버의 자원을 쓰지 않도록 예산을 0으로 두어 혼자 보기로만 돈다
+  "previews": { "vars": { "BUDGET_USD": "0" }, "ratelimits": [{ "name": "JOIN_RATE", "namespace_id": "2028", "simple": { "limit": 120, "period": 60 } }] },
   // 한 IP에서 1분에 새 접속 120번까지. 통신사 공용 IP를 생각해 넉넉히 잡았다
   "ratelimits": [{ "name": "JOIN_RATE", "namespace_id": "2027", "simple": { "limit": 120, "period": 60 } }],
   // 위치 메시지마다 기록이 남으면 요금이 커져서 꺼 둔다

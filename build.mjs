@@ -8,9 +8,9 @@ const site=JSON.parse(fs.readFileSync('site.json','utf8')),esc=t=>t.replace(/[&<
 let html=fs.readFileSync('web/index.html','utf8').replaceAll('__NAME__',()=>esc(site.name)).replaceAll('__TAG__',()=>esc(site.tagline)).replaceAll('__URL__',()=>esc(site.url)).replace('__NICK__',()=>JSON.stringify(NICK));
 if(!process.env.PREVIEW){const cut=(a,b)=>{if(html.split(a).length!==2)throw new Error('빌드: '+a.slice(0,40));html=html.replace(a,()=>b)};
 cut("new URLSearchParams(location.search).has('preview')",'false');html=html.replace(/if\(PREVIEW\)window\.__t=\{.*?\};\n/s,'');if(html.includes('__t'))throw new Error('빌드: 시험용 도구가 남음')}
-if(site.rehearsal)html=html.replace('if(REHEARSAL){','{');else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 임시 버튼 처리 실패');
+if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('빌드: rehearsal은 키의 SHA-256이어야 함');html=html.replace('if(REHEARSAL){','{').replaceAll('REHEARSAL',()=>JSON.stringify(site.rehearsal))}else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 미리 보기 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
-fs.copyFileSync('web/og.jpg',out+'/og.jpg');
+fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.copyFileSync('web/play.js',out+'/play.js');fs.copyFileSync('web/quarter.js',out+'/quarter.js');fs.cpSync('web/assets',out+'/assets',{recursive:true});fs.copyFileSync('web/streets.js',out+'/streets.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
 fs.copyFileSync(nm+'three/build/three.module.min.js',out+'/three.module.min.js');fs.copyFileSync(nm+'three/LICENSE',out+'/three.LICENSE.txt');
 let css='';for(const f of['hahmlet','noto-sans-kr']){const d=nm+'@fontsource-variable/'+f;css+=fs.readFileSync(d+'/index.css','utf8');fs.cpSync(d+'/files',out+'/fonts/files',{recursive:true});fs.copyFileSync(d+'/LICENSE',`${out}/fonts/${f}.LICENSE.txt`)}

@@ -7,4 +7,6 @@ test('불꽃은 현지 0시부터',()=>{assert.equal(canFire('sydney',CITIES.syd
 import {pickStreet} from '../src/rules.js';
 test('거리 배정',()=>{assert.equal(pickStreet(new Map(),40),0);assert.equal(pickStreet(new Map([[0,40]]),40),1);assert.equal(pickStreet(new Map([[0,3],[1,20],[2,40]]),40),1);assert.equal(pickStreet(new Map([[0,40],[2,40]]),40),1)});
 import {usage} from '../src/rules.js';
-test('1만 명이 48시간 내내 있어도 10만 원 안',()=>{const s=48*3600,blocks=50,m=1.25,h=2.86;const cost=k=>blocks*usage.block(s,200*k*s,200)+blocks*(s/15)*usage.block(0,0,0);console.log('보통 $'+cost(m).toFixed(1)+', 쉬지 않고 걸으면 $'+cost(h).toFixed(1));assert.ok((cost(h)+5)*1.1<75)});
+test('1만 명이 48시간 내내 있어도 10만 원 안',()=>{const s=48*3600,blocks=50,m=1.25,h=2.86,play=1000/LIMIT.playMs;const cost=k=>blocks*usage.block(s,200*k*s,200)+blocks*(s/15)*usage.block(0,0,0);console.log('보통 $'+cost(m).toFixed(1)+', 쉬지 않고 걸으면 $'+cost(h).toFixed(1)+', 걸으며 놀이도 쉬지 않고 누르면 $'+cost(h+play).toFixed(1));assert.ok((cost(h+play)+5)*1.1<75)});
+import {cleanPlay,LIMIT} from '../src/rules.js';
+test('놀이는 정한 번호만',()=>{for(const k of[0,1,2,3])assert.equal(cleanPlay(k),k);for(const v of[4,-1,.5,NaN,'0',null,undefined,[1],{},true])assert.equal(cleanPlay(v),null)});
