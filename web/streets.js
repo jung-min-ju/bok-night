@@ -110,7 +110,7 @@ W.tick=()=>{const[x,y]=E.me.p;let b=null,bd=R;for(const[k,X,Y]of all){const d=Ma
 const CELL=50,key=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
 
 /* 받은 자료를 거리에 놓고, 필요하면 옛 명소와 건물을 뺀다 */
-async function enter(c){leave();if(!HAS.includes(c.id))return;const W=now={on:true,mats:[],tex:[],tick:null,D:E.D,b:E.D.b},dir=`./assets/${c.id}/`;t0=performance.now();
+async function enter(c){leave();if(!HAS.includes(c.id)||navigator.deviceMemory<=2)return;const W=now={on:true,mats:[],tex:[],tick:null,D:E.D,b:E.D.b},dir=`./assets/${c.id}/`;t0=performance.now();
 try{const j=W.j=await get(dir+'street.json');if(!W.on)return;const got=await Promise.all((j.put||[]).map(async p=>({p,d:await bin(dir+p.m+'.bin.gz'),t:p.tex&&await tex(dir+p.tex+'.webp')})));if(!W.on)return;await rest();
 for(const{p,d,t}of got){const o=model(d,lit(baked(t),p.e??1.7));o.position.set(p.at[0],p.z||0,-p.at[1]);o.rotation.y=(p.r||0)*Math.PI/180;o.scale.multiplyScalar(p.s||1);E.G.add(o)}
 if(!j.keepLand&&(j.put?.length||j.district)){for(const o of E.LM.land){o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}E.LM.blocks.length=0}if(j.drop)E.D.b=W.b.filter(b=>!j.drop.some(([x,y])=>inside(x,y,b[1])));if(j.blocks)E.LM.blocks.push(...j.blocks);if(j.drop||j.blocks){E.regrid();for(const m of[E.me,...E.mobs])if(!E.free(...m.p))m.p=E.spot(...m.p)}
