@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cleanName,cleanLook,cleanPos,canFire,CITIES} from '../src/rules.js';
+test('이름',()=>{assert.equal(cleanName('  민주  님 '),'민주 님');assert.equal(cleanName('가'.repeat(50)).length,10);assert.equal(cleanName('시1발'),'');assert.equal(cleanName('f.u.c.k'),'');assert.equal(cleanName('a\u202Eb\u200B\n'),'ab');assert.equal(cleanName({}),'');assert.equal(cleanName('😀'.repeat(12)),'😀'.repeat(10))});
+test('옷차림',()=>{assert.ok(cleanLook([0,4,3,3,5,3]));for(const v of[null,[],[4,0,0,0,0,0],[0,0,0,0,0,1.5],[0,0,0,0,0,-1],'000000'])assert.equal(cleanLook(v),null)});
+test('위치',()=>{assert.deepEqual(cleanPos('seoul',1.234,-5,0),[1.23,-5,0]);for(const v of[NaN,Infinity,481,'1',null])assert.equal(cleanPos('seoul',v,0,0),null)});
+test('불꽃은 현지 0시부터',()=>{assert.equal(canFire('sydney',CITIES.sydney.at-1),false);assert.equal(canFire('sydney',CITIES.sydney.at),true);for(const[k,z]of Object.entries({sydney:'Australia/Sydney',seoul:'Asia/Seoul',taipei:'Asia/Taipei',hongkong:'Asia/Hong_Kong',dubai:'Asia/Dubai',paris:'Europe/Paris',london:'Europe/London',newyork:'America/New_York'}))assert.equal(new Intl.DateTimeFormat('sv-SE',{timeZone:z,dateStyle:'short',timeStyle:'medium'}).format(CITIES[k].at),'2027-01-01 00:00:00')});
+import {pickStreet} from '../src/rules.js';
+test('거리 배정',()=>{assert.equal(pickStreet(new Map(),40),0);assert.equal(pickStreet(new Map([[0,40]]),40),1);assert.equal(pickStreet(new Map([[0,3],[1,20],[2,40]]),40),1);assert.equal(pickStreet(new Map([[0,40],[2,40]]),40),1)});
+import {usage} from '../src/rules.js';
+test('1만 명이 48시간 내내 있어도 10만 원 안',()=>{const s=48*3600,blocks=50,m=1.25,h=2.86;const cost=k=>blocks*usage.block(s,200*k*s,200)+blocks*(s/15)*usage.block(0,0,0);console.log('보통 $'+cost(m).toFixed(1)+', 쉬지 않고 걸으면 $'+cost(h).toFixed(1));assert.ok((cost(h)+5)*1.1<75)});

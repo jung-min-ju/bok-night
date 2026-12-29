@@ -1,0 +1,15 @@
+# 복 터지는 밤
+
+여덟 도시의 새해를 현지 시각에 맞춰 함께 보는 3D 웹. Cloudflare Workers와 Durable Objects에서 돈다.
+
+- `site.json`: 이름, 주소. 여기만 바꾸면 화면, 제목, 공유 태그가 모두 바뀐다. `url`은 첫 배포 뒤 실제 주소로 채운다
+- `web/`: 화면 원본과 도시 지도. `src/server.js`: 서버, `src/rules.js`: 입력 검사, 정원, 요금 계산
+- `npm install`, `npm run dev`(내 컴퓨터에서 실행), `npm test`, `npm run deploy`
+- `PREVIEW=1 node build.mjs`: 주소 뒤 `?preview`로 시간과 날씨를 바꾸는 시험판. 배포본에는 들어가지 않는다
+
+## 시험
+- `sh test/serve.sh`로 서버를 띄우고 `node test/load.mjs`(부하), `node test/attack.mjs`(조작한 요청)
+- 시험판을 띄우고 `BASE=주소 node test/together.mjs`(두 사람), `test/solo.mjs`(예산 0일 때)
+
+## 함께 보기만 끄기
+Cloudflare 대시보드 > Workers > bok-night > Settings > Variables에서 `BUDGET_USD`를 `0`으로 바꾼다. 15초쯤 뒤 모두 혼자 보기로 넘어간다. 다음 배포 때는 wrangler.jsonc의 값으로 돌아간다.

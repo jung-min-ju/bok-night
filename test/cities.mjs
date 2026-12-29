@@ -1,0 +1,8 @@
+// 배포본으로 여덟 도시를 돌며 걷기와 오류 확인, 휴대폰 화면 포함: BASE=... PHONE=1
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE,ph=!!process.env.PHONE,OUT=process.env.OUT||'/tmp';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await(await b.newContext(ph?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:900,height:560}})).newPage(),e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()==='error'&&!/response code: 503/.test(m.text())&&e.push(m.text()));
+await p.goto(BASE+'/?preview#sydney');await p.waitForFunction(()=>window.__t,null,{timeout:40000});await p.click('#done');
+for(const id of ['sydney','seoul','taipei','hongkong','dubai','paris','london','newyork']){await p.evaluate(i=>{location.hash=i},id);await p.waitForFunction(i=>document.querySelector(`nav button[data-id=${i}]`).getAttribute('aria-current')==='true',id,{timeout:20000});await p.waitForTimeout(500);const a=await p.evaluate(()=>[...__t.me.p]);await p.keyboard.down('KeyW');await p.waitForTimeout(1800);await p.keyboard.up('KeyW');const q=await p.evaluate(()=>[...__t.me.p,__t.info().calls,__t.info().triangles]);const d=Math.hypot(q[0]-a[0],q[1]-a[1]);console.log(id,'이동',d.toFixed(1),'호출',q[2],'삼각형',q[3]);assert.ok(d>.3);await p.screenshot({path:`${OUT}/c-${ph?'p':'d'}-${id}.png`})}
+console.log('가로 넘침',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'오류',e.length?e:'없음');assert.equal(e.length,0);await b.close();

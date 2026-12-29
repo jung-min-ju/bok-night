@@ -1,0 +1,64 @@
+// 서버와 테스트가 함께 쓰는 규칙. 외부 입력은 모두 여기서 거른다.
+export const CITIES = {
+  sydney: { la: -33.858, lo: 151.2095, r: 650, at: Date.UTC(2026, 11, 31, 13) },
+  seoul: { la: 37.5698, lo: 126.9836, r: 480, at: Date.UTC(2026, 11, 31, 15) },
+  taipei: { la: 25.0337, lo: 121.5637, r: 520, at: Date.UTC(2026, 11, 31, 16) },
+  hongkong: { la: 22.2936, lo: 114.1705, r: 450, at: Date.UTC(2026, 11, 31, 16) },
+  dubai: { la: 25.1955, lo: 55.276, r: 650, at: Date.UTC(2026, 11, 31, 20) },
+  paris: { la: 48.8731, lo: 2.297, r: 500, at: Date.UTC(2026, 11, 31, 23) },
+  london: { la: 51.5007, lo: -0.1225, r: 650, at: Date.UTC(2027, 0, 1, 0) },
+  newyork: { la: 40.758, lo: -73.9855, r: 450, at: Date.UTC(2027, 0, 1, 5) },
+};
+export const LIMIT = {
+  world: 10000, // 전체 동시 접속
+  street: 40, // 한 거리에서 서로 보이는 사람. 넘치면 같은 도시의 다른 거리로 간다
+  streets: 5, // 서버 한 칸(Block)이 맡는 거리 수. 칸 수가 요금을 정한다
+  perIp: 60, // 같은 IP의 동시 접속. 통신사와 학교는 여럿이 한 IP를 쓴다
+  bytes: 400,
+  rate: 10, // 초당 메시지
+  fireMs: 400,
+};
+const LOOK_SIZES = [4, 5, 4, 4, 6, 4]; // hair, hc, skin, top, tc, acc
+
+// 닉네임은 다른 사람 화면에 보인다. 완벽한 필터는 아니고 흔한 욕설과 링크만 막는다.
+const BAD = /씨발|시발|씨팔|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|개새|좆|존나|보지|자지|섹스|니미|느금|창녀|fuck|shit|bitch|cunt|nigg|faggot|https?|www\.|\.com/i;
+export function cleanName(v) {
+  if (typeof v !== 'string') return '';
+  const s = [...v.normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 10).join('');
+  return BAD.test(s.replace(/[\s._\-*~!0-9]/g, '')) || BAD.test(s) ? '' : s;
+}
+export function cleanLook(v) {
+  if (!Array.isArray(v) || v.length !== LOOK_SIZES.length) return null;
+  return v.every((n, i) => Number.isInteger(n) && n >= 0 && n < LOOK_SIZES[i]) ? v : null;
+}
+const num = (v, lim) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim ? Math.round(v * 100) / 100 : null);
+export function cleanPos(city, x, y, h) {
+  const r = CITIES[city].r, a = num(x, r), b = num(y, r), c = num(h, 1000);
+  return a === null || b === null || c === null ? null : [a, b, Math.round((c % (Math.PI * 2)) * 100) / 100];
+}
+export const canFire = (city, now) => now >= CITIES[city].at;
+
+// 거리 배정: 자리가 있는 거리 중 사람이 가장 많은 곳부터 채운다. 그래야 빈 거리에 혼자 남지 않는다.
+export function pickStreet(counts, limit) {
+  let best = -1, most = -1;
+  for (const [i, n] of counts) if (n < limit && n > most) { best = i; most = n; }
+  if (best >= 0) return best;
+  let i = 0; while (counts.has(i)) i++;
+  return i;
+}
+
+// Cloudflare 유료 요금(2026-12-29 확인). 기본 제공량은 빼지 않아 실제보다 조금 높게 잡힌다.
+const REQ = 0.15e-6, GBS = 12.5e-6;
+export const usage = {
+  block: (seconds, messages, people) => seconds * 0.128 * GBS + (messages + (people * seconds) / 25) / 20 * REQ + 3 * REQ,
+  request: 0.3e-6, // Worker 호출
+  call: REQ, // Lobby 호출
+  join: 4 * REQ,
+};
+
+export function cleanWeather(a) {
+  if (!Array.isArray(a) || a.length !== Object.keys(CITIES).length) return null;
+  const w = a.map(x => [x?.current?.temperature_2m, x?.current?.weather_code, x?.current?.cloud_cover]);
+  const ok = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  return w.every(([t, c, k]) => ok(t, -70, 60) && ok(c, 0, 99) && ok(k, 0, 100)) ? w : null;
+}

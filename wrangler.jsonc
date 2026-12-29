@@ -1,0 +1,16 @@
+{
+  // 실제 주소는 site.json의 address로 정한다
+  "name": "newyear-fireworks",
+  "main": "src/server.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public" },
+  "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }, { "name": "BLOCK", "class_name": "Block" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby", "Block"] }],
+  // 함께 보기 끄는 스위치: 0으로 바꾸면 모두 혼자 보기로 간다
+  // 함께 보기에 쓸 추정 사용료(달러). 닿으면 새 접속은 혼자 보기로 간다. 10만 원에서 기본료와 세금 여유를 뺀 값
+  "vars": { "BUDGET_USD": "50" },
+  // 한 IP에서 1분에 새 접속 120번까지. 통신사 공용 IP를 생각해 넉넉히 잡았다
+  "ratelimits": [{ "name": "JOIN_RATE", "namespace_id": "2027", "simple": { "limit": 120, "period": 60 } }],
+  // 위치 메시지마다 기록이 남으면 요금이 커져서 꺼 둔다
+  "observability": { "enabled": false }
+}
