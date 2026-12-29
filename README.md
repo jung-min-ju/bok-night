@@ -8,6 +8,7 @@
 - `npm install`, `npm run dev`(내 컴퓨터에서 실행), `npm test`, `npm run deploy`
 - `main`에 올리면 Cloudflare가 시험과 빌드를 거쳐 배포한다 (Workers Builds). 지금 배포된 커밋은 사이트의 `/version.txt`에서 본다
 - `HOW_I_USE_CLAUDE.md`: Claude를 어떻게 썼는지 적은 기록, `CLAUDE.md`: Claude가 따르는 작업 방식
+- [`specs/`](specs/README.md): 기능마다 한 쪽짜리 명세(동작, 예외, 완료 기준)
 - `PREVIEW=1 node build.mjs`: 주소 뒤 `?preview`로 시간과 날씨를 바꾸는 시험판. 배포본에는 들어가지 않는다
 
 ## 시험
