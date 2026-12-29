@@ -22,3 +22,5 @@ fs.writeFileSync(out+'/_headers',`/*
 /fonts/files/*
   Cache-Control: public, max-age=31536000, immutable
 `);
+// 지금 배포된 것이 어느 커밋인지 확인하는 파일
+fs.writeFileSync(out+'/version.txt',(process.env.WORKERS_CI_COMMIT_SHA||'local')+'\n');
