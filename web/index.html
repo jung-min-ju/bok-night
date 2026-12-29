@@ -369,6 +369,7 @@ const ten=s<=10&&s>0,hi=s<=0&&s>-12;$('ten').hidden=!(ten||hi);$('ten').classLis
 C.forEach((c,j)=>{const e=$('nav').children[j].lastChild,x=(t>=c.at?'새해 ':'')+F[j].t.format(t);if(e.textContent!==x)e.textContent=x})}
 $('jump').onclick=()=>{shift=cur.at-10900-Date.now()-skew;clearFx();$('hv').textContent='0시 직전';me.pitch=-.38;tick()};
 $('now').onclick=()=>{shift=0;$('hrs').value=0;$('hv').textContent='지금';clearFx();tick()};
+if(REHEARSAL){/* 임시 버튼: site.json의 rehearsal을 false로 바꾸면 이 줄이 배포본에서 빠진다. 잊어도 12월 31일 낮 12시(한국)부터는 숨는다 */const b=document.createElement('button'),e=document.createElement('button');b.id='reh';b.textContent='10초 카운트다운 보기';e.id='rehoff';e.textContent='지금 시간으로';e.hidden=true;b.onclick=()=>{$('jump').onclick();e.hidden=false;b.textContent='다시 보기';b.blur()};e.onclick=()=>{$('now').onclick();e.hidden=true;b.textContent='10초 카운트다운 보기';e.blur()};if(Date.now()<Date.UTC(2026,11,31,3))$('side').append(b,e)}
 $('hrs').oninput=e=>{const h=+e.target.value;shift=h*36e5;$('hv').textContent=h?(h>0?'+':'')+h+'시간':'지금';clearFx();tick()};
 $('wx').onchange=e=>{force=e.target.value;tick()};
 addEventListener('resize',size);addEventListener('hashchange',()=>{const c=C.find(c=>'#'+c.id===location.hash);if(c&&c!==(want||cur))go(c)});

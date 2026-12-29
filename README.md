@@ -15,3 +15,6 @@
 
 ## 함께 보기만 끄기
 Cloudflare 대시보드 > Workers > bok-night > Settings > Variables에서 `BUDGET_USD`를 `0`으로 바꾼다. 15초쯤 뒤 모두 혼자 보기로 넘어간다. 다음 배포 때는 wrangler.jsonc의 값으로 돌아간다.
+
+## 공개 전에 할 일
+- 임시 버튼(10초 카운트다운 보기) 지우기: `site.json`의 `rehearsal`을 `false`로 바꿔 올린다. 잊어도 12월 31일 낮 12시(한국)부터는 숨는다
