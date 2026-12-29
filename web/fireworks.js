@@ -82,18 +82,19 @@ const comet=(x,z,rx,rz,a,h,t,c)=>{const k=1,q=h*1.35;star(x,2,z,rx*Math.sin(a)*q
 
 /* v: 보는 사람. x z 위치, yaw 방향, up 올려다보는 각, hf 가로 시야각, sky 건물에 안 가리는 하늘 */
 const at=(v,a,e,d)=>({x:v.x+Math.sin(a)*Math.cos(e)*d,y:Math.sin(e)*d,z:v.z-Math.cos(a)*Math.cos(e)*d});
-const picture=(v,pts,wide,o)=>{const g=v.sky,D=300,want=Math.min(v.hf*wide,.95),fit=Math.min(1,Math.max(.35,g.w*1.05/(g.h*1.75))),w=D*Math.tan(want*fit/2),hh=Math.atan(w/D*pts.reduce((m,q)=>Math.max(m,Math.abs(q[1])),0)),a=v.yaw+(fit<1?g.m:0),e=Math.min(1.1,Math.max(g.e+hh+.03,Math.min(.95,v.up+.05))),c=at(v,a,e,D),rx=Math.cos(a),rz=Math.sin(a),ux=-Math.sin(a)*Math.sin(e),uy=Math.cos(e),uz=Math.cos(a)*Math.sin(e),k=o.k||3.4;
+const narrow=g=>g.w<g.h*1.7;
+const picture=(v,pts,wide,o)=>{const g=v.sky,D=300,want=Math.min(v.hf*wide,.95),fit=narrow(g)?Math.min(1,Math.max(.25,(g.w+g.h*.15)*Math.cos(g.e+.2)/want)):1,w=D*Math.tan(want*fit/2),hh=Math.atan(w/D*pts.reduce((m,q)=>Math.max(m,Math.abs(q[1])),0)),a=v.yaw+(narrow(g)?g.m:0),e=Math.min(1.3,Math.max(g.e+hh+(narrow(g)?.12:.03),Math.min(.95,v.up+.05))),c=at(v,a,e,D),rx=Math.cos(a),rz=Math.sin(a),ux=-Math.sin(a)*Math.sin(e),uy=Math.cos(e),uz=Math.cos(a)*Math.sin(e),k=o.k||3.4;
 if(o.rise!==false)rise(c.x,c.z,c.y,o.t,GOLD,3);const s=w*2/(o.cols||46);
-for(const[px,py,col,q=0,li=0]of pts){const t=o.t+(o.sweep?o.sweep(q,li):0),ox=o.from?o.from(q,li)*w:0,X=px*w-ox,Y=py*w,b=Math.sin(px*4)*w*.05;star(c.x+rx*ox,c.y,c.z+rz*ox,(rx*X+ux*Y-Math.sin(a)*b)*k,uy*Y*k,(rz*X+uz*Y+Math.cos(a)*b)*k,{t,life:o.life,k,g:o.g??9,hold:o.life*.72,size:s*(o.fat||1.15),tail:o.quiet?0:small?1:3,len:.16,glow:.35,tw:o.tw??.5},col,col)}
+for(const[px,py,col,q=0,li=0]of pts){const t=o.t+(o.sweep?o.sweep(q,li):0),ox=o.from?o.from(q,li)*w:0,X=px*w-ox,Y=py*w,b=Math.sin(px*4)*w*.05;star(c.x+rx*ox,c.y,c.z+rz*ox,(rx*X+ux*Y-Math.sin(a)*b)*k,uy*Y*k,(rz*X+uz*Y+Math.cos(a)*b)*k,{t,life:o.life,k,g:o.g??9,hold:o.life*.72,size:s*(o.fat||1.15),tail:o.quiet?(small?3:2):small?1:3,len:o.quiet?.04:.16,glow:o.quiet?1:.35,tw:o.tw??.5},col,col)}
 if(!o.quiet)flashes.push([o.t,GOLD])};
 
 /* ── 순서표 ── */
 let script=[],next=0,key='';
 const plan=(id,colors,rn,n)=>{const L=[],on=(t,f)=>L.push([t,f]),F=colors.map(hex),any=()=>rn()<.5?F[rn()*F.length|0]:PAL[rn()*8|0],pick=a=>a[rn()*a.length|0],keep=()=>!calm||rn()<.34;
-const sky=(t,kind,az,el,d,r,ex={})=>{if(!keep())return;const c=any(),e=any(),s=rn()*1e9|0;on(t-RISE,(v,now)=>{const p=at(v,v.yaw+az,el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
+const sky=(t,kind,az,el,d,r,ex={})=>{if(!ex.must&&!keep())return;const c=any(),e=any(),s=rn()*1e9|0;on(t-RISE,(v,now)=>{/* 건물 사이가 좁으면 앞쪽 불꽃을 트인 틈으로 모은다 */const g=v.sky,tight=t>20&&narrow(g)&&Math.abs(az)<1.2,p=at(v,v.yaw+(tight?g.m+az*g.w*.6:az),tight?Math.max(el,g.e+.12):el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
 const fan=(t,az,n,h,spread,c,gap)=>{if(!keep())return;on(t,(v,now)=>{const p=at(v,v.yaw+az,0,210),a=v.yaw+az;for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0;comet(p.x,p.z,Math.cos(a),Math.sin(a),q*spread,h,now+i*gap,c)}})};
 /* 0. 카운트다운 숫자: 0이 되는 순간 국기가 터진다 */
-if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1.8,.6+.55*y,.07+.4*y]),i>9?.5:.3,{t:now,life:1.06,k:9,cols:small?20:26,fat:1.8,rise:false,quiet:true,g:0,tw:0}));
+if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1.2,.38+.34*y,.04+.24*y]),i>9?.5:.3,{t:now,life:1.06,k:9,cols:small?20:26,fat:1.8,rise:false,quiet:true,g:0,tw:0}));
 /* 1. 국기 */
 on(-RISE,(v,now)=>picture(v,PICTURES[id](small?38:50),.74,{t:now+RISE,life:6.4,cols:small?38:50}));
 for(const s of[-1,1]){fan(.1,s*.62,7,150,.5,F[0],.05);fan(1.6,s*.85,7,170,.5,F[1],.05);fan(3.2,s*.62,7,150,.5,F[2],.05);sky(.9,'chrys',s*1.15,.62,310,72);sky(2.6,'peony',s*1.4,.7,320,80);sky(4.3,'rings3',s*1.1,.62,310,70)}
@@ -108,7 +109,7 @@ const all=['peony','chrys','rings3','palm','saturn','crossette','glitter','thous
 for(let i=0;i<9;i++)fan(20.6+i*.22,(i-4)*.2,1,210,0,F[i%3],0);
 for(let i=0;i<6;i++)fan(22.5+i*1.7,(i%2?1:-1)*(.2+rn()*.5),9,190,.62,any(),i%2?.05:0);
 for(let t=21.5;t<34;t+=.3){const front=rn()<.62;sky(t,pick(all),front?(rn()*2-1)*.8:rn()*TAU,.42+rn()*(front?.5:.65),270+rn()*90,95+rn()*60)}
-for(const[t,ring,n,el,r]of[[33.6,.0,3,.62,170],[35.2,.4,4,.85,185],[37,0,6,.6,190],[38.6,.5,5,1.12,200]])for(let i=0;i<n;i++)sky(t+i*.16,i%3===2?'willow':'kamuro',ring===0&&n===3?(i-1)*.62:i*TAU/n+ring,el,310,r);
+for(const[t,ring,n,el,r]of[[33.6,.0,3,.62,170],[35.2,.4,4,.85,185],[37,0,6,.6,190],[38.6,.5,5,1.12,200]])for(let i=0;i<n;i++)sky(t+i*.16,i%3===2?'willow':'kamuro',ring===0&&n===3?(i-1)*.62:i*TAU/n+ring,el,310,r,{must:!calm||i%2===0});
 /* 5. 잔잔하게 이어진다 */
 for(let t=45;t<CYCLE-4;t+=.95+rn()*.7)sky(t,rn()<.2?'kamuro':pick(all),rn()<.65?(rn()*2-1)*.8:rn()*TAU,.4+rn()*.5,290+rn()*70,62+rn()*45);
 return L.sort((a,b)=>a[0]-b[0])};

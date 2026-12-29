@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="밤의 보신각 앞에 선 빨간 외투의 캐릭터와 하늘의 불꽃놀이">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1730'/%3E%3Cg stroke='%23ffcf5c' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M16 5v6M16 21v6M5 16h6M21 16h6M8.2 8.2l4.2 4.2M19.6 19.6l4.2 4.2M23.8 8.2l-4.2 4.2M12.4 19.6l-4.2 4.2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="modulepreload" href="./three.module.min.js">
 <link rel="modulepreload" href="./fireworks.js">
 <link rel="stylesheet" href="./fonts/fonts.css">
@@ -25,24 +26,37 @@ body{margin:0;background:#0d1a33;color-scheme:dark;--ink:#fff;--sh:#050b1ccc;col
 body.day{--ink:#0f2233;--sh:#ffffffb0}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas#c:active{cursor:grabbing}
-header{position:fixed;left:max(3vw,16px);right:max(3vw,16px);top:max(2.4vh,14px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;text-shadow:0 0 14px var(--sh);pointer-events:none}
-header::before,footer::before{content:'';position:fixed;left:0;right:0;z-index:-1;pointer-events:none}
-header::before{top:0;height:190px;background:linear-gradient(var(--sh),transparent)}
-footer::before{bottom:0;height:150px;background:linear-gradient(transparent,#050b1c99)}
-h1{font:700 clamp(28px,4.4vw,48px)/1.15 "Hahmlet Variable",serif;margin:0}
+header{position:fixed;left:max(2.4vw,14px);right:max(2.4vw,14px);top:max(2vh,12px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;text-shadow:0 0 12px var(--sh);pointer-events:none;z-index:2}
+header>*{pointer-events:auto}
+header::before{content:'';position:fixed;left:0;right:0;top:0;height:110px;z-index:-1;pointer-events:none;background:linear-gradient(var(--sh),transparent);opacity:.75}
+h1{font:700 clamp(20px,2.2vw,26px)/1.2 "Hahmlet Variable",serif;margin:0}
 p{margin:0}
-#cd{text-align:right}
-#cd b{display:block;font:700 clamp(28px,4.4vw,48px)/1.15 "Hahmlet Variable",serif;font-variant-numeric:tabular-nums}
-@media(max-width:640px){#cd{text-align:left}}
+#pick{display:flex;align-items:center;gap:6px;padding:0 10px 0 0;background:none;color:inherit;text-shadow:inherit;text-align:left}
+#pick svg{width:18px;height:18px;transition:transform .2s}
+#pick[aria-expanded=true] svg{transform:rotate(180deg)}
+#loc{font-size:14px;margin-top:-6px}
+#right{display:flex;align-items:center;gap:12px}
+#cn{font:700 clamp(20px,2.2vw,26px)/44px "Hahmlet Variable",serif;font-variant-numeric:tabular-nums}
+#pop{font-size:14px;white-space:nowrap}
+body.on #loc{display:none}
+#pop{color:#fff;text-shadow:0 1px 4px #050b1c;pointer-events:none}
+#pop::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5fe08a}
+.ic{width:44px;height:44px;padding:10px;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:24px;height:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 카운트다운부터 불꽃이 끝날 때까지: 하늘의 숫자만 남긴다. 조이스틱은 안 보여도 움직인다 */
+header,#tags,#side,#nav,#note,#low,#act>*{transition:opacity .4s,visibility .4s}
+body.show:not(.touch) :is(header,#tags,#side,#nav,#note,#low,#act>:not(#stick)){opacity:0;visibility:hidden}
+body.show:not(.touch) #stick:not(:active){opacity:0}
 /* 숫자는 하늘에 불빛으로 그린다. 이 글자는 화면 읽기용이다 */
 #ten{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #note{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);width:max-content;max-width:88vw;padding:10px 16px;border-radius:8px;background:#fff;color:#0b1730}
-#tag,.tag{position:fixed;left:0;top:0;padding:2px 10px;border-radius:6px;background:#0b1730c0;color:#fff;font-size:14px;pointer-events:none;white-space:nowrap}
+.tag{position:fixed;left:0;top:0;padding:2px 10px;border-radius:6px;background:#0b1730c0;color:#fff;font-size:14px;pointer-events:none;white-space:nowrap}
 [hidden]{display:none!important}
-footer{position:fixed;left:0;right:0;bottom:0;padding:0 0 max(8px,env(safe-area-inset-bottom));display:grid;gap:8px}
-#act{display:flex;justify-content:flex-end;align-items:end;gap:8px;padding:0 max(3vw,16px);pointer-events:none}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 max(2.4vw,14px) max(6px,env(safe-area-inset-bottom));display:grid;gap:6px;pointer-events:none}
+#act{display:flex;justify-content:flex-end;align-items:end;gap:8px}
 #act>*{pointer-events:auto}
-#hint{margin:0 auto 0 0;color:#fff;text-shadow:0 1px 8px #050b1c;font-size:14px;pointer-events:none}
+#hint{margin:0 auto;color:#fff;text-shadow:0 1px 8px #050b1c;font-size:14px;pointer-events:none}
 #stick{display:none;margin-right:auto;width:116px;height:116px;border-radius:50%;background:#0b173080;border:2px solid #ffffff70;touch-action:none;position:relative}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff}
 @media(pointer:coarse){#stick{display:block}#hint{display:none}}
@@ -51,17 +65,21 @@ button,select,summary{cursor:pointer}
 button.go{background:#ffcf5c;color:#2b1a00;font-weight:600}
 button:disabled{opacity:.7;cursor:default}
 :focus-visible{outline:3px solid #ffcf5c;outline-offset:2px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:4px max(3vw,16px)}
-nav button{flex:1 0 108px;text-align:left;padding:6px 12px;line-height:1.35}
-nav button b{display:block;font-weight:600}
+nav{position:fixed;z-index:3;left:max(2.4vw,14px);top:calc(max(2vh,12px) + 72px);width:min(260px,calc(100vw - 28px));max-height:calc(100vh - 150px);overflow-y:auto;display:grid;gap:2px;padding:6px;border-radius:12px;background:#0b1730f0}
+nav button{display:flex;justify-content:space-between;align-items:center;background:none;padding:6px 12px}
+nav button:hover{background:#274064}
+nav button b{font-weight:600}
 nav button span{font-size:14px;font-variant-numeric:tabular-nums}
 nav button[aria-current=true]{background:#fff;color:#0b1730}
-#src{padding:0 max(3vw,16px);font-size:13px;color:#e6ecf5}
-#src a{color:inherit}
-#side{position:fixed;right:max(3vw,16px);top:clamp(118px,17vh,170px);width:270px;display:grid;justify-items:end;gap:8px;pointer-events:none}
-#side>*{pointer-events:auto}
-details{width:100%;display:grid;justify-items:end}
-summary{list-style:none;font-size:15px;width:max-content;margin-left:auto}
+#low{display:flex;justify-content:center;align-items:center;gap:4px 14px;flex-wrap:wrap}
+#src{font-size:12px;color:#e6ecf5;text-shadow:0 1px 4px #050b1c;opacity:.8;text-align:center}
+#src a{color:inherit;pointer-events:auto}
+#side{position:fixed;z-index:3;right:max(2.4vw,14px);top:calc(max(2vh,12px) + 52px);width:min(260px,calc(100vw - 28px));max-height:calc(100vh - 130px);overflow-y:auto;display:grid;gap:2px;padding:6px;border-radius:12px;background:#0b1730f0;color:#fff}
+#side>button,summary{width:100%;text-align:left;background:none}
+#side>button:hover,summary:hover{background:#274064}
+#info{padding:8px 16px;font-size:14px;color:#c9d4e6}
+#info:empty{display:none}
+summary{list-style:none;padding:10px 16px}
 summary::-webkit-details-marker{display:none}
 #ctl{background:#0b1730f0;color:#fff;border-radius:8px;padding:14px;margin-top:6px;display:grid;gap:10px;font-size:15px}
 #ctl button,#ctl select{background:#274064;width:100%}
@@ -77,19 +95,20 @@ legend{padding:0 0 6px;font-weight:600}
 #me button.sw{width:44px;padding:0;border-radius:50%;border:3px solid #0b1730;background:var(--c)}
 #me button.sw[aria-pressed=true]{outline:3px solid #fff;background:var(--c)}
 @media(max-width:640px){#me{top:auto;left:0;width:auto;height:56%;padding:18px 16px;gap:12px}}
-body.edit header,body.edit footer,body.edit #side,body.edit #tag,body.edit #tags,body.edit #ten{display:none}
+body.edit header,body.edit nav,body.edit footer,body.edit #side,body.edit #tags,body.edit #ten{display:none}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="걸어 다닐 수 있는 3D 거리"></canvas>
-<header><div><h1 id="city">__NAME__</h1><p id="loc">거리를 불러오는 중이에요.</p><p id="st"></p><p id="who" role="status"></p></div><div id="cd"><p id="cl"></p><b id="cn"></b></div></header>
-<div id="tags" aria-hidden="true"></div><div id="tag"></div><p id="note" role="status" hidden></p><div id="ten" aria-live="assertive" hidden></div>
-<div id="side"><button id="edit">내 캐릭터</button><details id="lab" hidden><summary>시안 조절</summary><div id="ctl">
+<header><div><button id="pick" aria-expanded="false" aria-controls="nav"><h1 id="city">__NAME__</h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="sr">도시 바꾸기</span></button><p id="loc">거리를 불러오는 중이에요.</p><p id="who" class="sr" role="status"></p></div><div id="right"><div><span id="cl" class="sr"></span><b id="cn"></b></div><button id="more" class="ic" aria-expanded="false" aria-controls="side" aria-label="메뉴" title="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<nav id="nav" aria-label="도시" hidden></nav>
+<div id="tags" aria-hidden="true"></div><p id="note" role="status" hidden></p><div id="ten" aria-live="assertive" hidden></div>
+<div id="side" hidden><p id="info"></p><button id="edit">내 캐릭터</button><details id="lab" hidden><summary>시안 조절</summary><div id="ctl">
 <button id="jump">0시 10초 전으로</button>
 <label>시간 옮기기 <output id="hv">지금</output><input id="hrs" type="range" min="-12" max="48" step="0.25" value="0"></label>
 <button id="now">실제 시간으로</button>
 <label>날씨 바꾸기<select id="wx"><option value="">받은 날씨</option><option value="clear">맑음</option><option value="cloud">흐림</option><option value="rain">비</option><option value="snow">눈</option><option value="fog">안개</option></select></label>
 </div></details></div>
-<footer><div id="act"><p id="hint">방향키나 WASD로 걷고 Shift로 달려요. 화면을 끌면 둘러봐요.</p><div id="stick" aria-hidden="true"><i></i></div><button id="fire" class="go" disabled>0시에 불꽃이 열려요</button></div><nav id="nav" aria-label="도시"></nav>
-<p id="src">지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, Overture Maps. 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></footer>
+<footer><div id="act"><p id="hint">방향키로 걷고, 끌어서 둘러봐요</p><div id="stick" aria-hidden="true"><i></i></div><button id="fire" class="go" hidden>불꽃 쏘기</button></div>
+<div id="low"><span id="pop" hidden></span><p id="src"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, Overture Maps, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div></footer>
 <section id="me" aria-label="내 캐릭터 꾸미기"><h2>내 캐릭터</h2><fieldset id="nick"><legend>별명 (다른 사람에게 이렇게 보여요)</legend><select id="nk0" aria-label="별명 앞말"></select><select id="nk1" aria-label="별명 동물"></select><button id="nkr" type="button">다시 뽑기</button></fieldset><div id="opts" style="display:grid;gap:14px"></div><button id="done" class="go">거리로 나가기</button></section>
 <script type="module">
 /* 첫 도시 지도는 three.js를 기다리지 않고 바로 받기 시작한다 */
@@ -249,7 +268,7 @@ for(const[q]of D.p){const b=new T.Box2().setFromPoints(ring(q)),n=Math.min(40,(b
 const thin=(b,n,a=b.filter(e=>open(e[0],e[1])))=>a.length>n?a.filter((_,i)=>i%Math.ceil(a.length/n)===0):a,LA=thin(lamps,small?260:480),TR=thin(trees,small?350:800);inst(GG.trunk,trunkM,TR);inst(c.id==='dubai'?GG.palm:GG.crown,leafM,TR);inst(GG.pole,poleM,LA);inst(GG.bulb,bulbM,LA,0);inst(GG.pool,poolM,LA,0,-3);
 /* 시작점과 거리 이름 표지 */
 me.yaw=Math.atan2(c.lm[0]-me.p[0],c.lm[1]-me.p[1]);me.head=me.yaw;me.pitch=-.12;me.v=0;
-const seen=new Set;const roads=D.s.filter(s=>s[2]>=0&&s[0]<2).map(s=>({n:s[2],p:ring(s[3]),w:s[1]}));LM.roads=roads;for(const s of roads.map(s=>{const m=s.p[s.p.length>>1];return{...s,m,d:Math.hypot(m.x-me.p[0],m.y-me.p[1])}}).sort((a,b)=>a.d-b.d)){if(seen.has(s.n)||s.d>260||seen.size>13)continue;const a=s.p[0],b=s.p[1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;let q=null;for(const z of[-1,1]){const o=(s.w/2+1.6)*z,X=s.m.x-(b.y-a.y)/l*o,Y=s.m.y+(b.x-a.x)/l*o;if(!cell(X,Y)&&Math.hypot(X-me.p[0],Y-me.p[1])>9){q=[X,Y];break}}if(!q)continue;seen.add(s.n);const name=D.n[s.n];const k=cv(512,96,g=>{g.fillStyle='#17508c';g.fillRect(0,0,512,96);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,500,84);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let z=50;do{g.font=`600 ${z}px "Noto Sans KR Variable",sans-serif`;z-=3}while(g.measureText(name).width>470&&z>16);g.fillText(name,256,50)}),m=new T.MeshBasicMaterial({map:tx(k),side:T.DoubleSide});
+const seen=new Set;const roads=D.s.filter(s=>s[2]>=0&&s[0]<2).map(s=>({n:s[2],p:ring(s[3]),w:s[1]}));for(const s of roads.map(s=>{const m=s.p[s.p.length>>1];return{...s,m,d:Math.hypot(m.x-me.p[0],m.y-me.p[1])}}).sort((a,b)=>a.d-b.d)){if(seen.has(s.n)||s.d>260||seen.size>13)continue;const a=s.p[0],b=s.p[1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;let q=null;for(const z of[-1,1]){const o=(s.w/2+1.6)*z,X=s.m.x-(b.y-a.y)/l*o,Y=s.m.y+(b.x-a.x)/l*o;if(!cell(X,Y)&&Math.hypot(X-me.p[0],Y-me.p[1])>9){q=[X,Y];break}}if(!q)continue;seen.add(s.n);const name=D.n[s.n];const k=cv(512,96,g=>{g.fillStyle='#17508c';g.fillRect(0,0,512,96);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,500,84);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let z=50;do{g.font=`600 ${z}px "Noto Sans KR Variable",sans-serif`;z-=3}while(g.measureText(name).width>470&&z>16);g.fillText(name,256,50)}),m=new T.MeshBasicMaterial({map:tx(k),side:T.DoubleSide});
 at(q[0],q[1],1,Math.atan2(b.y-a.y,b.x-a.x));cyl(.05,.06,3.4,signM,0,1.7,0,6);for(const z of[1,-1]){const o=new T.Mesh(new T.PlaneGeometry(2.9,.54),m);o.position.set(0,3.1,z*.08);o.rotation.y=z<0?Math.PI:0;o.userData.own=1;H.add(o)}}
 /* 행인: 이름표 없는 배경 인물 */
 for(const m of mobs)bin(m.o);mobs=[];rs=c.lo*1e3|0||5;rs=Math.abs(rs)+1;for(let i=0;i<(small?14:24);i++){const a=rnd()*6.28,d=5+rnd()*24,q=spot(me.p[0]+Math.cos(a)*d,me.p[1]+Math.sin(a)*d);const o=person({hair:OPT.hair[rnd()*4|0][0],hc:OPT.hc[rnd()*5|0],skin:OPT.skin[rnd()*4|0],top:OPT.top[rnd()*3|0][0],tc:OPT.tc[rnd()*6|0],acc:OPT.acc[rnd()*4|0][0]},LO);S.add(o);mobs.push({o,p:q,h:rnd()*6.28,s:.9+rnd()*.5,ph:rnd()*6,w:0})}}
@@ -295,7 +314,7 @@ const dress=()=>{if(me.o)bin(me.o);me.o=person(look);S.add(me.o)};
 const NAMES={hair:'머리 모양',hc:'머리 색',skin:'피부 색',top:'옷',tc:'옷 색',acc:'소품'};
 for(const k in NAMES){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=NAMES[k];f.append(l);OPT[k].forEach((e,i)=>{const b=document.createElement('button'),v=Array.isArray(e)?e[0]:e;b.type='button';b.dataset.k=k;b.dataset.v=v;if(Array.isArray(e))b.textContent=e[1];else{b.className='sw';b.style.setProperty('--c',e);b.setAttribute('aria-label',NAMES[k]+' '+(i+1))}b.onclick=()=>{look[k]=v;sync();dress()};f.append(b)});$('opts').append(f)}
 const sync=()=>{for(const b of $('opts').querySelectorAll('button'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)};sync();
-const showNick=()=>{const m=NICK[1].length;$('nk0').value=nk/m|0;$('nk1').value=nk%m;$('tag').textContent=nick(nk)};NICK.forEach((l,i)=>{const s=$('nk'+i);s.append(...l.map((t,j)=>new Option(t,j)));s.onchange=()=>{nk=+$('nk0').value*NICK[1].length+ +$('nk1').value;showNick()}});$('nkr').onclick=()=>{nk=roll();showNick()};showNick();
+const showNick=()=>{const m=NICK[1].length;$('nk0').value=nk/m|0;$('nk1').value=nk%m};NICK.forEach((l,i)=>{const s=$('nk'+i);s.append(...l.map((t,j)=>new Option(t,j)));s.onchange=()=>{nk=+$('nk0').value*NICK[1].length+ +$('nk1').value;showNick()}});$('nkr').onclick=()=>{nk=roll();showNick()};showNick();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let edit=true;const setEdit=v=>{edit=v;$('me').hidden=!v;document.body.classList.toggle('edit',v);if(!v){store.set({...look,nick:nk});$('c').focus({preventScroll:true});net.join()}size()};$('done').onclick=()=>setEdit(false);$('edit').onclick=()=>setEdit(true);
 
 /* 조작 */
@@ -309,7 +328,7 @@ $('c').addEventListener('wheel',e=>{e.preventDefault();me.dist=Math.max(2.4,Math
 const others=new Map(),IDX=['hair','hc','skin','top','tc','acc'],val=(k,i)=>{const e=OPT[k][i]??OPT[k][0];return Array.isArray(e)?e[0]:e};
 const net=(()=>{let ws=null,city='',tries=0,timer=0,sent='',at=0,beat=0,ok=false,open=false;
 const mine=()=>({x:+me.p[0].toFixed(2),y:+me.p[1].toFixed(2),h:+(me.head%6.28318).toFixed(2)});
-const show=(c,w)=>{if(!cur)return;$('who').textContent=ok?(c>1?`지금 ${cur.n.split(' ')[0]}에 ${c.toLocaleString()}명이 함께 있어요`:'이 도시에 가장 먼저 도착했어요')+(w>c?`. 전체 ${w.toLocaleString()}명`:''):'함께 보기에 자리가 나면 연결할게요.'};
+const show=(c,w)=>{if(!cur)return;$('who').textContent=ok?(c>1?`지금 ${cur.n.split(' ')[0]}에 ${c.toLocaleString()}명이 함께 있어요`:'')+(w>c?` 전체 ${w.toLocaleString()}명`:''):'함께 보기에 자리가 나면 연결할게요.';const n=Math.max(c||0,w||0);$('pop').hidden=!ok||n<2;if(ok)$('pop').textContent=n.toLocaleString()+'명 접속 중'};
 const clear=()=>{for(const o of others.values())drop(o);others.clear()},drop=o=>{bin(o.o);o.tag.remove()};
 const add=([id,n,l,x,y,h])=>{const v=others.get(id);if(v)drop(v);const o=person(Object.fromEntries(IDX.map((k,i)=>[k,val(k,l[i])])),LO),tag=document.createElement('div');tag.className='tag';tag.textContent=nick(n);$('tags').append(tag);S.add(o);o.rotation.y=Math.PI-h;others.set(id,{o,tag,x,y,h,p:[x,y],ph:0,v:0})};
 const shut=()=>{clearInterval(beat);clearTimeout(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}open=ok=false;clear()};
@@ -330,7 +349,7 @@ let noteT=0;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearT
 const soon=()=>[...C].filter(c=>c.at+36e5>Date.now()).sort((a,b)=>a.at-b.at)[0]||C[1];
 
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?70:58;const ph=w<=640;if(edit){const pw=ph?0:Math.min(400,w*.44),q=ph?h*.56:0;cam.setViewOffset(w,h,pw/2,q/2,w,h)}else cam.setViewOffset(w,h,0,h*(ph?.06:.085),w,h);cam.updateProjectionMatrix();R.getDrawingBufferSize(wat.uniforms.v.value);RT.setSize(wat.uniforms.v.value.x>>1,wat.uniforms.v.value.y>>1)}
-let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}cur=c;$('city').textContent=c.n;build(c);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);const n=$('nav'),b=n.children[C.indexOf(c)];n.scrollLeft=b.offsetLeft-(n.clientWidth-b.offsetWidth)/2;clearFx();try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
+let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}cur=c;$('city').textContent=c.n;build(c);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
 
 /* 불꽃: 종류와 순서는 fireworks.js */
 const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffffcc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)}));
@@ -340,11 +359,11 @@ const shootFrom=o=>shootAt(o.x,o.y,o.h,45,42,18,.3);
 /* 건물에 가리지 않는 하늘을 찾는다. e 높이각, m 가운데에서 비낀 각, w 폭. 건물 사이가 좁으면 그림을 그 틈에 맞춘다 */
 const ray=new T.Raycaster,rd=new T.Vector3;let gap=null;const hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);
 const openSky=()=>{const h=Math.min(hfov()*.4,.5);if(gap&&gap.h===h&&gap.c===cur&&Math.abs(me.yaw-gap.yaw)<.08&&Math.hypot(me.p[0]-gap.x,me.p[1]-gap.y)<4)return gap;let best={e:.5,m:0,w:0};
-for(let e=.12;e<.9;e+=.08){let run=0,top={w:0,m:0};for(let i=0;i<=8;i++){const q=(i/4-1)*h,a=me.yaw+q;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;if(ray.intersectObjects(G.children,false).length){run=0;continue}run++;const w=(run-1)*h/4;if(w>top.w)top={w,m:q-w/2}}if(top.w>best.w+.01)best={e,...top};if(top.w>h*1.7)break}
+for(let e=.12;e<1.1;e+=.08){let run=0,top={w:0,m:0};for(let i=0;i<=8;i++){const q=(i/4-1)*h,a=me.yaw+q;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;if(ray.intersectObjects(G.children,false).length){run=0;continue}run++;const w=(run-1)*h/4;if(w>top.w)top={w,m:q-w/2}}if(top.w>best.w+.01)best={e,...top};if(top.w>h*1.7)break}
 return gap={...best,h,c:cur,yaw:me.yaw,x:me.p[0],y:me.p[1]}};
 const viewer=()=>({x:me.p[0],z:-me.p[1],yaw:me.yaw,hf:hfov(),up:-me.pitch,get sky(){return openSky()}});
 /* 카운트다운이 시작되거나 불꽃놀이 중에 들어오면 하늘 쪽으로 천천히 올려다본다. 직접 화면을 돌리면 멈춘다 */
-let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){look0=sec;lookAt=calm?null:Math.max(-1,Math.min(me.pitch,.05-openSky().e-.3))}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
+let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){look0=sec;lookAt=Math.max(-1.1,Math.min(me.pitch,-Math.max(.34,openSky().e+.25)));/* 움직임 줄이기: 천천히 움직이는 대신 한 번에 바꾼다 */if(calm){me.pitch=lookAt;lookAt=null}}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
 $('fire').onclick=()=>{shootAt(me.p[0],me.p[1],me.yaw+(Math.random()-.5)*.5,75,48+Math.random()*14,26,.6);net.fire()};
 
 /* 비와 눈: 내 주변에만 */
@@ -362,23 +381,29 @@ for(const m of lit)m.emissiveIntensity=m.userData.e*(1-day*.94);for(const m of k
 wat.uniforms.c.value.copy(U.mid.value).multiplyScalar(.5).lerp(tmp.set(0x1f5a66),.3*day);wat.uniforms.fc.value.copy(S.fog.color);wat.uniforms.ff.value=S.fog.far;const wet=w==='snow';GS.color.set(wet?0xe3e8ee:0xb3ada2);GP.color.set(wet?0xe9eef2:0x6d8a56);G0.color.set(wet?0xd5dade:0x8d8f8c);roofM.color.set(wet?0xffffff:0xe8e8e8);rain.visible=w==='rain'&&!edit;snow.visible=w==='snow';document.body.classList.toggle('day',s.alt>1)}
 
 const F=C.map(c=>({d:new Intl.DateTimeFormat('ko-KR',{timeZone:c.z,month:'long',day:'numeric',weekday:'short'}),t:new Intl.DateTimeFormat('ko-KR',{timeZone:c.z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),p:new Intl.DateTimeFormat('en-US',{timeZone:c.z,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'})}));
-$('nav').append(...C.map(c=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');n.textContent=c.n.split(' ')[0];b.dataset.id=c.id;b.append(n,s);b.onclick=()=>{if(c!==(want||cur))go(c);b.blur()};return b}));
+$('nav').append(...C.map(c=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');n.textContent=c.n.split(' ')[0];b.dataset.id=c.id;b.append(n,s);b.onclick=()=>{menu(false);if(c!==(want||cur))go(c)};return b}));
+const drop=(b,l)=>{const f=v=>{$(l).hidden=!v;$(b).setAttribute('aria-expanded',v)};$(b).onclick=()=>f($(l).hidden);addEventListener('pointerdown',e=>{if(!$(l).hidden&&!e.target.closest(`#${l},#${b}`))f(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$(l).hidden){f(false);$(b).focus()}});return f},menu=drop('pick','nav'),more=drop('more','side');$('side').addEventListener('click',e=>{if(e.target.closest('#side>button'))more(false)});
+/* 미리 보기로 시간을 옮겼을 때만, 톡 누르면 3초 동안 다시 보여 준다. 진짜 0시에는 끝까지 숨긴다 */
+let shown=null,seenT=0,downP=null,shotAt=0;const peek=()=>{document.body.classList.add('touch');clearTimeout(seenT);seenT=setTimeout(()=>document.body.classList.remove('touch'),3000)};addEventListener('pointerdown',e=>downP=e.target.closest('#stick')?null:[e.clientX,e.clientY]);addEventListener('pointerup',e=>{if(!downP||Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>=8)return;if(shift)peek();/* 숨긴 동안에는 하늘을 톡 눌러 내 불꽃을 쏜다 */if(shown&&e.target===$('c')&&now()>=cur.at&&e.timeStamp-shotAt>800){shotAt=e.timeStamp;$('fire').onclick()}});
 const z2=n=>String(n).padStart(2,'0'),set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
-const weather=()=>{const l=live?.[C.indexOf(cur)];return{k:force||l?.k||'clear',txt:force?WX[force]+' (시안)':l?WX[l.k]+' '+l.t+'도':'날씨를 받지 못했어요'}};
-function street(){let b=30,n='';for(const r of LM.roads)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],q=r.p[i],dx=q.x-a.x,dy=q.y-a.y,t=Math.max(0,Math.min(1,((me.p[0]-a.x)*dx+(me.p[1]-a.y)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(me.p[0]-a.x-dx*t,me.p[1]-a.y-dy*t)-r.w/2;if(d<b){b=d;n=D.n[r.n]}}return n}
-function tick(){const t=now(),i=C.indexOf(cur),left=cur.at-t,s=Math.ceil(left/1000),wx=weather();mood(sun(t,cur.la,cur.lo),wx.k);set('loc',`${F[i].d.format(t)} ${F[i].t.format(t)} 현지, ${wx.txt}`);const sn=street();set('st',sn);
+const weather=()=>{const l=live?.[C.indexOf(cur)];return{k:force||l?.k||'clear',txt:force?WX[force]+' (시안)':l?WX[l.k]+' '+l.t+'도':''}};
+function tick(){const t=now(),i=C.indexOf(cur),left=cur.at-t,s=Math.ceil(left/1000),wx=weather();mood(sun(t,cur.la,cur.lo),wx.k);document.body.classList.toggle('on',want===cur);set('info',`현지 시각 ${F[i].t.format(t)}${wx.txt?', '+wx.txt:''}`);
 if(s>0){const d=s/86400|0;set('cl',cur.n.split(' ')[0]+'의 새해까지');set('cn',(d?d+'일 ':'')+z2((s%86400)/3600|0)+':'+z2((s%3600)/60|0)+':'+z2(s%60))}else{set('cl',cur.n.split(' ')[0]+'에 새해가 왔어요');set('cn','2027')}
-const ten=s<=10&&s>0,hi=s<=0&&s>-12;$('ten').hidden=!(ten||hi);if(ten)set('ten',String(s));if(hi)set('ten',cur.hi);const on=s<=0;if($('fire').disabled===on){$('fire').disabled=!on;$('fire').textContent=on?'불꽃 쏘기':'0시에 불꽃이 열려요'}
+const ten=s<=10&&s>0,hi=s<=0&&s>-12;const sh=s<=15&&s>-300;if(sh!==shown){if(sh&&shown===false){menu(false);more(false);if(edit)setEdit(false)}shown=sh;document.body.classList.toggle('show',sh)}$('ten').hidden=!(ten||hi);if(ten)set('ten',String(s));if(hi)set('ten',cur.hi);const on=s<=0;$('fire').hidden=!on;
 C.forEach((c,j)=>{const e=$('nav').children[j].lastChild,x=(t>=c.at?'새해 ':'')+F[j].t.format(t);if(e.textContent!==x)e.textContent=x})}
-$('jump').onclick=()=>{shift=cur.at-13000-Date.now()-skew;clearFx();$('hv').textContent='0시 직전';tick()};
+const toEve=()=>{shift=cur.at-13000-Date.now()-skew;clearFx();tick()};
+$('jump').onclick=()=>{toEve();$('hv').textContent='0시 직전'};
 $('now').onclick=()=>{shift=0;$('hrs').value=0;$('hv').textContent='지금';clearFx();tick()};
-if(REHEARSAL){/* 임시 버튼: site.json의 rehearsal을 false로 바꾸면 이 줄이 배포본에서 빠진다. 잊어도 12월 31일 낮 12시(한국)부터는 숨는다 */const b=document.createElement('button'),e=document.createElement('button');b.id='reh';b.textContent='10초 카운트다운 보기';e.id='rehoff';e.textContent='지금 시간으로';e.hidden=true;b.onclick=()=>{$('jump').onclick();e.hidden=false;b.textContent='다시 보기';b.blur()};e.onclick=()=>{$('now').onclick();e.hidden=true;b.textContent='10초 카운트다운 보기';e.blur()};if(Date.now()<Date.UTC(2026,11,31,3))$('side').append(b,e)}
+if(REHEARSAL){/* 운영자만 보는 불꽃 미리 보기: 주소 끝 #key=... 의 해시가 맞을 때만 만든다. 코드에는 해시만 있다 */const K='newyear-owner',ls=(...a)=>{try{return a.length?localStorage.setItem(K,a[0]):localStorage.getItem(K)}catch{return null}},k=location.hash.match(/^#key=([\w-]{20,})$/)?.[1]||ls();if(k)crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)).then(h=>{if([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')!==REHEARSAL)return;ls(k);const b=document.createElement('button'),e=document.createElement('button');b.id='reh';b.textContent='10초 카운트다운 보기';e.id='rehoff';e.textContent='지금 시간으로';e.hidden=true;b.onclick=()=>{toEve();e.hidden=false;b.textContent='다시 보기';b.blur()};e.onclick=()=>{shift=0;clearFx();tick();e.hidden=true;b.textContent='10초 카운트다운 보기';e.blur()};$('side').append(b,e)})}
 $('hrs').oninput=e=>{const h=+e.target.value;shift=h*36e5;$('hv').textContent=h?(h>0?'+':'')+h+'시간':'지금';clearFx();tick()};
 $('wx').onchange=e=>{force=e.target.value;tick()};
 addEventListener('resize',size);addEventListener('hashchange',()=>{const c=C.find(c=>'#'+c.id===location.hash);if(c&&c!==(want||cur))go(c)});
 
 dress();await go(C.find(c=>'#'+c.id===location.hash)||soon());setEdit(!store.get());setInterval(tick,200);
-if(PREVIEW)window.__t={get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,openSky};
+if(!PREVIEW)$('lab').remove();
+/* 기기 시계가 틀려도 0시가 맞게, 정적 파일 응답의 서버 시각으로 맞춘다 */
+const sync0=async()=>{try{const a=Date.now(),r=await fetch('./version.txt',{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'))+500-(a+Date.now())/2;if(Math.abs(d-skew)>3000){skew=d;clearFx();tick()}}catch{}};sync0();setInterval(sync0,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync0()});
+if(PREVIEW)window.__t={at:s=>{shift=cur.at+s*1000-Date.now()-skew;tick()},get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,openSky};
 const fwd=new T.Vector3,eye=new T.Vector3;let last=0,npcT=0;
 /* 느린 기기에서는 해상도를 단계별로 낮춘다. 낮춰도 빨라지지 않으면 되돌리고 멈춘다 */
 const pace={t:0,n:0,was:0,skip:0,done:false};function adapt(gap){if(pace.done)return;if(gap>250||document.hidden){pace.t=pace.n=0;pace.skip=30;return}if(pace.skip>0){pace.skip--;return}pace.t+=gap;if(++pace.n<90)return;const avg=pace.t/pace.n,q=R.getPixelRatio();pace.t=pace.n=0;if(pace.was&&avg>pace.was*.92){R.setPixelRatio(pace.q);size();pace.done=true;return}pace.was=0;if(avg<22)return;if(q<=1){pace.done=true;return}pace.was=avg;pace.q=q;pace.skip=15;R.setPixelRatio(Math.max(1,q*.8));size()}
@@ -388,7 +413,7 @@ let odd=false,wetAt=-1e9,wetNow=true;function seesWater(ms){if(ms-wetAt<200)retu
 R.setAnimationLoop(ms=>{adapt(ms-last);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sec=ms/1000;U.t.value=wat.uniforms.t.value=calm?0:sec;
 /* 걷기 */
 let x=mv.x+(key.has('r')?1:0)-(key.has('l')?1:0),y=mv.y+(key.has('u')?1:0)-(key.has('d')?1:0);if(edit)x=y=0;const l=Math.min(1,Math.hypot(x,y)),sp0=(key.has('run')||Math.hypot(mv.x,mv.y)>.92?7.5:3)*l;me.v+=(sp0-me.v)*Math.min(1,dt*9);
-if(l>.05){const h=me.yaw+Math.atan2(x,y);me.head=turn(me.head,h,Math.min(1,dt*11));const sx=Math.sin(h)*me.v*dt,sy=Math.cos(h)*me.v*dt;if(free(me.p[0]+sx,me.p[1]+sy)){me.p[0]+=sx;me.p[1]+=sy}else if(free(me.p[0]+sx,me.p[1]))me.p[0]+=sx;else if(free(me.p[0],me.p[1]+sy))me.p[1]+=sy;else me.v*=.5}
+if(l>.05){$('hint').hidden=true;const h=me.yaw+Math.atan2(x,y);me.head=turn(me.head,h,Math.min(1,dt*11));const sx=Math.sin(h)*me.v*dt,sy=Math.cos(h)*me.v*dt;if(free(me.p[0]+sx,me.p[1]+sy)){me.p[0]+=sx;me.p[1]+=sy}else if(free(me.p[0]+sx,me.p[1]))me.p[0]+=sx;else if(free(me.p[0],me.p[1]+sy))me.p[1]+=sy;else me.v*=.5}
 me.ph+=dt*(me.v>4?10.5:me.v*2.6);const o=me.o;pose(o,me.ph,Math.min(1,me.v/3));o.position.x=me.p[0];o.position.z=-me.p[1];if(edit)me.head=turn(me.head,me.yaw,1);o.rotation.y=Math.PI-me.head;shade.position.set(o.position.x,.02,o.position.z);if(!edit&&me.v<.2)o.scale.y=1.02+Math.sin(sec*2)*.004;
 const party=(now()-cur.at)/1000,cheer=party>=0&&party<90,crew=net.on()?Math.max(small?4:7,mobs.length-others.size*2):mobs.length;npcT-=dt;if(!net.on()&&party>=0&&party<300&&npcT<0&&mobs.length&&!FW.drawing(party)){npcT=1.2+Math.random()*2.5;const m=mobs[Math.random()*mobs.length|0];shootFrom({x:m.p[0],y:m.p[1],h:Math.random()*6.28})}
 mobs.forEach((m,i)=>m.o.visible=i<crew);
@@ -398,7 +423,6 @@ crowd(dt,ms);people();
 if(edit){const a=me.yaw+(calm?0:Math.sin(sec*.5)*.35),d=innerWidth<=640?4.4:3.4;cam.position.set(me.p[0]+Math.sin(a)*d,1.25,-(me.p[1]+Math.cos(a)*d));cam.rotation.set(-.08,Math.PI-a,0)}
 else{const pp=Math.max(me.pitch,-.06),cp=Math.cos(pp),bx=-Math.sin(me.yaw)*cp,by=-Math.cos(me.yaw)*cp;let d=.8;while(d<me.dist&&cell(me.p[0]+bx*(d+.5),me.p[1]+by*(d+.5))!==1)d+=.25;me.cd=me.cd===undefined?d:d<me.cd?d:me.cd+(d-me.cd)*Math.min(1,dt*4);cam.position.set(me.p[0]+bx*me.cd,1.75+Math.sin(pp)*me.cd,-(me.p[1]+by*me.cd));cam.rotation.set(-me.pitch,-me.yaw,0)}
 eye.copy(cam.position);sky.position.set(eye.x,0,eye.z);star.position.copy(sky.position);rain.position.set(eye.x,0,eye.z);snow.position.copy(rain.position);near.position.set(o.position.x,4.5,o.position.z+.5);dl.target.position.copy(o.position);dl.position.copy(o.position).addScaledVector(sunV,420);
-const nv=new T.Vector3(o.position.x,2.08,o.position.z).project(cam);$('tag').style.transform=`translate(${(nv.x+1)/2*innerWidth}px,${(1-nv.y)/2*innerHeight}px) translate(-50%,-100%)`;$('tag').style.visibility=nv.z<1?'visible':'hidden';
 /* 불꽃 */
 const past=(now()-cur.at)/1000;lookUp(sec,past,dt);FW.frame(sec,past,cur.id,cur.f,viewer,eye);flash.intensity*=Math.pow(.03,dt);
 if(rain.visible){for(let i=0;i<PN;i++){const j=i*6;let y=pp[j+1]-20*dt;if(y<0)y+=22;pp[j+1]=y;pp[j+4]=y+.6}pg.attributes.position.needsUpdate=true}
