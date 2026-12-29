@@ -337,13 +337,14 @@ const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.add
 const FW=FM.fireworks(T,S,{small,calm,sprite:dot,flash}),fx=FW.obj,clearFx=()=>FW.clear();
 const shootAt=(x,y,a,d,h,r,few)=>FW.one(x+Math.sin(a)*d,-(y+Math.cos(a)*d),h,r,few,cur.f);
 const shootFrom=o=>shootAt(o.x,o.y,o.h,45,42,18,.3);
-/* 건물 위로 트인 높이각을 찾아 그림 불꽃을 그 위에 띄운다 */
-const ray=new T.Raycaster,rd=new T.Vector3;let skyEl=.36;
-const openEl=()=>{let e=.12;const half=Math.min(.36,Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect)*.7);for(const q of[-1,0,1]){const a=me.yaw+q*half;for(;e<.85;e+=.07){rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;if(!ray.intersectObjects(G.children,false).length)break}}return e};
-const clearEl=()=>openEl()+Math.min(.27,Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect)*.5);
-const viewer=()=>{const hf=2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);return{x:me.p[0],z:-me.p[1],yaw:me.yaw,hf,get el(){return Math.max(skyEl=clearEl(),Math.min(.95,-me.pitch+.05))}}};
-/* 카운트다운이 시작되면 하늘 쪽으로 천천히 올려다본다. 직접 화면을 돌리면 멈춘다 */
-let lookAt=null;const lookUp=(past,dt)=>{if(past<-13||past>2){lookAt=null;return}if(lookAt===null){skyEl=clearEl();lookAt=calm||edit?false:Math.max(-1,Math.min(me.pitch,.05-skyEl))}if(drag)lookAt=false;if(lookAt!==false&&past<0)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
+/* 건물에 가리지 않는 하늘을 찾는다. e 높이각, m 가운데에서 비낀 각, w 폭. 건물 사이가 좁으면 그림을 그 틈에 맞춘다 */
+const ray=new T.Raycaster,rd=new T.Vector3;let gap=null;const hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);
+const openSky=()=>{const h=Math.min(hfov()*.4,.5);if(gap&&gap.h===h&&gap.c===cur&&Math.abs(me.yaw-gap.yaw)<.08&&Math.hypot(me.p[0]-gap.x,me.p[1]-gap.y)<4)return gap;let best={e:.5,m:0,w:0};
+for(let e=.12;e<.9;e+=.08){let run=0,top={w:0,m:0};for(let i=0;i<=8;i++){const q=(i/4-1)*h,a=me.yaw+q;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;if(ray.intersectObjects(G.children,false).length){run=0;continue}run++;const w=(run-1)*h/4;if(w>top.w)top={w,m:q-w/2}}if(top.w>best.w+.01)best={e,...top};if(top.w>h*1.7)break}
+return gap={...best,h,c:cur,yaw:me.yaw,x:me.p[0],y:me.p[1]}};
+const viewer=()=>({x:me.p[0],z:-me.p[1],yaw:me.yaw,hf:hfov(),up:-me.pitch,get sky(){return openSky()}});
+/* 카운트다운이 시작되거나 불꽃놀이 중에 들어오면 하늘 쪽으로 천천히 올려다본다. 직접 화면을 돌리면 멈춘다 */
+let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){look0=sec;lookAt=calm?null:Math.max(-1,Math.min(me.pitch,.05-openSky().e-.3))}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
 $('fire').onclick=()=>{shootAt(me.p[0],me.p[1],me.yaw+(Math.random()-.5)*.5,75,48+Math.random()*14,26,.6);net.fire()};
 
 /* 비와 눈: 내 주변에만 */
@@ -377,7 +378,7 @@ $('wx').onchange=e=>{force=e.target.value;tick()};
 addEventListener('resize',size);addEventListener('hashchange',()=>{const c=C.find(c=>'#'+c.id===location.hash);if(c&&c!==(want||cur))go(c)});
 
 dress();await go(C.find(c=>'#'+c.id===location.hash)||soon());setEdit(!store.get());setInterval(tick,200);
-if(PREVIEW)window.__t={get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,openEl};
+if(PREVIEW)window.__t={get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,openSky};
 const fwd=new T.Vector3,eye=new T.Vector3;let last=0,npcT=0;
 /* 느린 기기에서는 해상도를 단계별로 낮춘다. 낮춰도 빨라지지 않으면 되돌리고 멈춘다 */
 const pace={t:0,n:0,was:0,skip:0,done:false};function adapt(gap){if(pace.done)return;if(gap>250||document.hidden){pace.t=pace.n=0;pace.skip=30;return}if(pace.skip>0){pace.skip--;return}pace.t+=gap;if(++pace.n<90)return;const avg=pace.t/pace.n,q=R.getPixelRatio();pace.t=pace.n=0;if(pace.was&&avg>pace.was*.92){R.setPixelRatio(pace.q);size();pace.done=true;return}pace.was=0;if(avg<22)return;if(q<=1){pace.done=true;return}pace.was=avg;pace.q=q;pace.skip=15;R.setPixelRatio(Math.max(1,q*.8));size()}
@@ -399,7 +400,7 @@ else{const pp=Math.max(me.pitch,-.06),cp=Math.cos(pp),bx=-Math.sin(me.yaw)*cp,by
 eye.copy(cam.position);sky.position.set(eye.x,0,eye.z);star.position.copy(sky.position);rain.position.set(eye.x,0,eye.z);snow.position.copy(rain.position);near.position.set(o.position.x,4.5,o.position.z+.5);dl.target.position.copy(o.position);dl.position.copy(o.position).addScaledVector(sunV,420);
 const nv=new T.Vector3(o.position.x,2.08,o.position.z).project(cam);$('tag').style.transform=`translate(${(nv.x+1)/2*innerWidth}px,${(1-nv.y)/2*innerHeight}px) translate(-50%,-100%)`;$('tag').style.visibility=nv.z<1?'visible':'hidden';
 /* 불꽃 */
-const past=(now()-cur.at)/1000;lookUp(past,dt);FW.frame(sec,past,cur.id,cur.f,viewer,eye);flash.intensity*=Math.pow(.03,dt);
+const past=(now()-cur.at)/1000;lookUp(sec,past,dt);FW.frame(sec,past,cur.id,cur.f,viewer,eye);flash.intensity*=Math.pow(.03,dt);
 if(rain.visible){for(let i=0;i<PN;i++){const j=i*6;let y=pp[j+1]-20*dt;if(y<0)y+=22;pp[j+1]=y;pp[j+4]=y+.6}pg.attributes.position.needsUpdate=true}
 if(snow.visible){for(let i=0;i<PN;i++){const j=i*3;let y=sp[j+1]-1.4*dt;if(y<0)y+=22;sp[j+1]=y;sp[j]+=Math.sin(sec+i)*.3*dt}sg.attributes.position.needsUpdate=true}
 if(LM.hands.length&&ms-(LM.at||-1e9)>1000){LM.at=ms;const p=F[6].p.formatToParts(now()),g=k=>+p.find(x=>x.type===k).value,m=g('minute')+g('second')/60,h=g('hour')%12+m/60;for(const[q,k]of LM.hands)q.rotation.z=k==='h'?-h*Math.PI/6:-m*Math.PI/30}
