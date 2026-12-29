@@ -1,0 +1,24 @@
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif-kr/900.css"><body style="margin:0"><canvas id=c width=1024 height=512></canvas><script>
+const g=c.getContext('2d'),R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+const teal='#3f9c88',dt='#2b7466',red='#b8463c',or='#e08a4a',cr='#f1e6cf',bl='#3b5f96',yl='#e8c063',dk='#2b2522';
+function chev(x,y,w,h,dir){const cs=[cr,red,or,cr,bl,'#7fb7d6',cr,dt];const s=w/cs.length;cs.forEach((q,i)=>{g.fillStyle=q;const a=dir>0?x+i*s:x+w-i*s;g.beginPath();const d=dir*s,k=dir*14;g.moveTo(a,y);g.lineTo(a+d+dir,y);g.lineTo(a+d+dir+k,y+h/2);g.lineTo(a+d+dir,y+h);g.lineTo(a,y+h);g.lineTo(a+k,y+h/2);g.fill()})}
+function flower(x,y,r,p=8,a=red,b=yl,m=cr){for(let i=0;i<p;i++){g.fillStyle=i%2?a:m;g.beginPath();g.ellipse(x+Math.cos(i*6.283/p)*r*.55,y+Math.sin(i*6.283/p)*r*.55,r*.42,r*.26,i*6.283/p,0,7);g.fill()}g.fillStyle=b;g.beginPath();g.arc(x,y,r*.3,0,7);g.fill()}
+function strip(y,h){R(0,y,1024,h,teal);R(0,y,1024,h*.09,cr);R(0,y+h*.91,1024,h*.09,cr);R(0,y+h*.09,1024,h*.06,dt);R(0,y+h*.85,1024,h*.06,dt);const a=y+h*.15,b=h*.7;R(0,a,120,b,red);R(904,a,120,b,red);flower(60,a+b/2,b*.48);flower(964,a+b/2,b*.48);chev(120,a,150,b,1);chev(754,a,150,b,-1);}
+document.fonts.load('900 60px "Noto Serif KR"','普信閣').then(()=>{
+strip(0,96);
+// 도리 띠
+R(0,96,1024,64,dt);for(let i=0;i<8;i++){const x=i*128;R(x,96,128,64,i%2?teal:'#4aa892');R(x+4,100,120,4,cr);R(x+4,152,120,4,cr);R(x+16,112,96,32,i%2?red:or);R(x+20,116,88,24,i%2?'#cf6a50':cr);flower(x+64,128,15,6,bl,yl)}
+// 난간 판
+R(0,160,1024,64,red);for(let i=0;i<8;i++){const x=i*128+10;g.fillStyle=teal;g.beginPath();g.roundRect(x,176,108,32,14);g.fill();g.fillStyle=dk;g.beginPath();g.roundRect(x+16,184,76,16,8);g.fill();g.strokeStyle=cr;g.lineWidth=3;g.beginPath();g.roundRect(x,176,108,32,14);g.stroke()}
+// 기둥머리
+R(0,224,512,128,red);R(0,224,512,44,teal);R(0,224,512,6,cr);for(let i=0;i<8;i++){const x=i*64;g.fillStyle=cr;g.beginPath();g.moveTo(x,268);g.quadraticCurveTo(x+32,352,x+64,268);g.fill();g.fillStyle=bl;g.beginPath();g.moveTo(x+7,268);g.quadraticCurveTo(x+32,334,x+57,268);g.fill();g.fillStyle=or;g.beginPath();g.moveTo(x+16,268);g.quadraticCurveTo(x+32,314,x+48,268);g.fill();flower(x+32,247,14,6)}R(0,266,512,5,cr);
+// 현판: 오른쪽에서 왼쪽으로 普信閣
+R(512,224,256,128,'#5a5048');R(518,230,244,116,'#c9a06a');R(526,238,228,100,'#1d1a19');g.fillStyle='#e9dfc6';g.font='900 68px "Noto Serif KR"';g.textAlign='center';g.textBaseline='middle';['閣','信','普'].forEach((t,i)=>g.fillText(t,565+i*75,288));
+// 서까래, 부연 마구리
+R(768,224,64,64,teal);g.fillStyle=cr;g.beginPath();g.arc(800,256,28,0,7);g.fill();flower(800,256,25,8,red,yl,'#7fb7d6');R(832,224,64,64,cr);R(838,230,52,52,dt);flower(864,256,20,4,cr,red,cr);
+// 익공, 화반
+R(0,352,512,160,teal);g.lineWidth=7;for(let i=0;i<8;i++)for(let j=0;j<3;j++){const x=32+i*64+(j%2)*32,y=376+j*54;g.strokeStyle=['#8fd0b8',cr,'#1f5a50'][(i+j)%3];g.beginPath();g.arc(x,y,20,0,4.6);g.stroke();g.fillStyle=[red,or,bl][(i*2+j)%3];g.beginPath();g.arc(x,y,8,0,7);g.fill()}
+// 화강석 켜
+R(512,352,512,160,'#d8d5ce');for(let j=0;j<4;j++)for(let i=-1;i<5;i++){const x=512+i*128+(j%2)*64,y=352+j*40;g.save();g.beginPath();g.rect(512,352,512,160);g.clip();const v=205+Math.random()*28;R(x+1.5,y+1.5,125,37,`rgb(${v},${v-3},${v-9})`);for(let k=0;k<160;k++){const w=150+Math.random()*105;R(x+2+Math.random()*123,y+2+Math.random()*35,1.6,1.6,`rgba(${w},${w},${w-5},.45)`)}g.strokeStyle='#8f8c86';g.lineWidth=2;g.strokeRect(x,y,128,40);g.restore()}
+document.title='ok'})
+</script>
