@@ -41,7 +41,7 @@ for(const q of[snow,rain,breath]){q.frustumCulled=false;q.visible=false;o.add(q)
 const bend=(m,tree)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,{wind:U.wind,ph:U.ph});s.vertexShader=(tree?'':'attribute float sway;')+'uniform vec3 wind;uniform float ph;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 {float f=length(wind.xz);if(f>.001){${tree?'mat4 M=modelMatrix*instanceMatrix;float w=max(0.,position.y-2.4)*.5,q=ph*.35+M[3].x*.35+M[3].z*.27;':'mat4 M=modelMatrix;float w=sway,q=ph+M[3].x*1.7+M[3].z*1.3-position.y*7.+position.x*3.;'}
 vec3 u=wind*(.55+wind.y*(.35*sin(q)+.2*sin(q*2.3+1.)))+vec3(-wind.z,0.,wind.x)*wind.y*.3*sin(q*1.4);u.y=f*.25*wind.y*sin(q*1.7);
-mat3 R=mat3(M);transformed+=(u*R)/dot(R[0],R[0])*w;}}`)};m.customProgramCacheKey=()=>tree?'tree':'cloth'};
+mat3 R=mat3(M);transformed+=(u*R)/dot(R[0],R[0])*w;}}`)};m.customProgramCacheKey=()=>tree?'wind-tree':'wind-cloth'};
 
 /* 바람 소리: 잡음을 걸러 만든다. 누르기 전에는 브라우저가 막으므로 첫 누름에 준비해 두고, 바람이 셀 때만 켠다 */
 let ac=null,gain,low,hum,muted=false,vol=0;try{muted=localStorage.getItem('newyear-mute')==='1'}catch{}
