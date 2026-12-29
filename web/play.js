@@ -88,6 +88,7 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
       for (const [i, o] of others) if (o === to) id = i;
     }
     start(me, k, to); send(k, id);
+    if (k === BALL) acts.get(me).h = me.head;
     if (k !== BALL) crowd([3, 4, 2][k]).forEach((m, i) => answer(m, k, .4 + i * .35 + Math.random() * .3));
     return true;
   }
@@ -106,13 +107,14 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
         a.o.rotation.z = w * .07 * e; hd.rotation.z = w * .13 * e; if (!calm) a.o.position.y = Math.abs(w) * .07 * e;
       } else if (s.k === SPARKLER) {
         mix(A[1].rotation, -2 + Math.sin(t * 2.6) * .22); A[1].rotation.z = .14 + (.2 + Math.sin(t * 1.9) * .3) * e;
-        s.rod.visible = s.glow.visible = a.o.visible;
-        if (a.o.visible) {
+        s.rod.visible = s.glow.visible = a.o.visible && dist(a, me) < (small ? 18 : 30); // 멀면 보이지 않으니 그리지 않는다
+        if (s.rod.visible) {
           a.o.updateWorldMatrix(true, false); A[1].updateWorldMatrix(false, false); s.rod.matrix.copy(A[1].matrixWorld);
           s.glow.position.copy(tip.set(0, -.97, 0).applyMatrix4(A[1].matrixWorld));
           s.n = (s.n || 0) + dt * (calm ? 12 : small ? 40 : 70); while (s.n > 1) { s.n--; sparks.add(tip, 1.3, .38); }
         }
       } else if (s.k === BALL) {
+        if (s.h !== undefined) a.o.rotation.y = Math.PI - s.h; // 걷고 있어도 던지는 쪽을 본다
         const u = t / TOSS; mix(A[1].rotation, u < 1 ? -3 * Math.min(1, u * 1.6) : -3 + Math.min(1, (t - TOSS) / .2) * 2.3);
         if (u >= 1 && !s.out) { s.out = 1; throwBall(a, s.to); }
       } else hd.rotation.x = -.35 * e;

@@ -348,7 +348,7 @@ $('fire').onclick=()=>{shoot(1);net.fire()};
 
 /* 기다리며 놀기: 첫 화면을 늦추지 않게 따로 받는다. 못 받으면 버튼이 나오지 않는다 */
 let play=null;import('./play.js').then(m=>{play=m.default({T,S,dot,calm,small,me,mobs:()=>mobs,others,send:net.play});$('play').hidden=false}).catch(e=>console.warn(e));
-{const box=$('toys'),b=$('play'),use=(k,e)=>{if(e?.detail)e.currentTarget.blur();if(edit||!play?.mine(k))return;box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),play.cool)};b.onclick=e=>{box.hidden=!box.hidden;b.setAttribute('aria-expanded',!box.hidden);if(e.detail)b.blur()};[...box.children].forEach((x,k)=>x.onclick=e=>use(k,e));
+{const box=$('toys'),b=$('play'),use=(k,e)=>{if(e?.detail)e.currentTarget.blur();if(edit||document.body.classList.contains('noplay')||!play?.mine(k))return;box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),play.cool)};b.onclick=e=>{box.hidden=!box.hidden;b.setAttribute('aria-expanded',!box.hidden);if(e.detail)b.blur()};[...box.children].forEach((x,k)=>x.onclick=e=>use(k,e));
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;const k=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(k>=0)use(k)})}
 
 /* 비와 눈: 내 주변에만 */
