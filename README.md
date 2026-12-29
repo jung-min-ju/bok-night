@@ -12,7 +12,7 @@
 
 ## 시험
 - `sh test/serve.sh`로 서버를 띄우고 `node test/load.mjs`(부하), `node test/attack.mjs`(조작한 요청)
-- 시험판을 띄우고 `BASE=주소 node test/together.mjs`(두 사람), `test/solo.mjs`(예산 0일 때)
+- 시험판을 띄우고 `BASE=주소 node test/together.mjs`(두 사람), `test/solo.mjs`(예산 0일 때), `test/quiet.mjs`(0시에 글자 숨기기)
 
 ## 함께 보기만 끄기
 Cloudflare 대시보드 > Workers > bok-night > Settings > Variables에서 `BUDGET_USD`를 `0`으로 바꾼다. 15초쯤 뒤 모두 혼자 보기로 넘어간다. 다음 배포 때는 wrangler.jsonc의 값으로 돌아간다.
