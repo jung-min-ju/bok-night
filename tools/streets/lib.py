@@ -179,7 +179,7 @@ class City:
         if w > 2:
             for x, y in p: q = [(x + math.cos(i * math.pi / 4) * w / 2, y + math.sin(i * math.pi / 4) * w / 2) for i in range(8)]; s.face(mat, [(a, b, z) for a, b in q], [(a * sc, b * sc) for a, b in q], c, z=0)
     def paving(s, R0, sc=.25):
-        x, y = s.spawn; P = [(x - R0, y - R0), (x + R0, y - R0), (x + R0, y + R0), (x - R0, y + R0)]
+        x, y = s.spawn; B = 6000; P = [(-B, -B), (B, -B), (B, B), (-B, B)]   # 화면의 단순한 땅(G0)을 대신한다
         s.face('flat_base', [(a, b, 0) for a, b in P], [(a * sc, b * sc) for a, b in P], z=0)
         for w, p, _ in s.roads:
             if min(math.hypot(a - x, b - y) for a, b in p) < R0: s.ribbon('flat_walk', p, w + 5, sc=sc)

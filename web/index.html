@@ -9,7 +9,7 @@
 <meta property="og:title" content="__NAME__: __TAG__">
 <meta property="og:description" content="내 캐릭터로 거리를 걷다가 0시에 불꽃놀이를 봐요. 시드니는 한국 시간 12월 31일 밤 10시, 서울은 0시예요.">
 <meta property="og:url" content="__URL__/">
-<meta property="og:image" content="__URL__/og.jpg">
+<meta property="og:image" content="__URL__/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -265,7 +265,7 @@ if(shop){const k=Math.max(1,Math.round(l/6));SB.quad(A,E,0,shop,nx,nz,l<4?.01:o,
 RB.tri(p,T.ShapeUtils.triangulateShape(p,[]),h,rc)}
 for(const[z,m]of[[wa,wallM],[gl,glassM],[sh,shopM],[rf,roofM]])for(const[k,b]of Object.entries(z))if(b.i.length){const o=add(b.geo(),m);if(k==='Q')LM.old.push(o)}
 /* 바닥 */
-FL=new T.Group();G.add(FL);const g0=new T.PlaneGeometry(12000,12000).rotateX(-Math.PI/2);add(g0,G0,FL);if(D.p.length)add(flatGeo(D.p),GP,FL);if(D.w.length)add(flatGeo(D.w),wat,FL);
+FL=new T.Group();G.add(FL);const g0=new T.PlaneGeometry(12000,12000).rotateX(-Math.PI/2);if(!K)add(g0,G0,FL);if(D.p.length)add(flatGeo(D.p),GP,FL);if(D.w.length)add(flatGeo(D.w),wat,FL);
 const s=new Rib,r=new Rib,f=new Rib,l=new Rib;for(const[k,w,,q]of D.s){const p=ring(q);if(k===2)along(p,1.1,.4,(x,y,dx,dy)=>l.q(x,y,x+dx*.55,y+dy*.55,3.6));else if(k)f.line(p,w);else{s.line(p,w+5);r.line(p,w);if(w>=8)along(p,9,2,(x,y,dx,dy)=>l.q(x,y,x+dx*3,y+dy*3,.16))}}
 for(const[b,m]of[[s,GS],[r,GR],[f,GF],[l,GL]])if(b.i.length)add(b.geo(),m,FL);
 const k0=G.children.length;LM.blocks.push(...Q?.blocks(c.id)||[]);H=G;const nyLate=c.id==='newyork';if(!nyLate&&(!K||K.J.keepLand))land[c.id]();makeGrid(c);if(nyLate){land.newyork();makeGrid(c)}weld();LM.land=G.children.filter(o=>o!==FL&&!o.material?.vertexColors);LM.old.push(...G.children.slice(k0).filter(o=>o.isMesh))
@@ -278,7 +278,7 @@ if(!K){me.yaw=c.s[2]!=null?c.s[2]*rad:Math.atan2(c.lm[0]-me.p[0],c.lm[1]-me.p[1]
 const seen=new Set;const roads=D.s.filter(s=>s[2]>=0&&s[0]<2).map(s=>({n:s[2],p:ring(s[3]),w:s[1]}));for(const s of roads.map(s=>{const m=s.p[s.p.length>>1];return{...s,m,d:Math.hypot(m.x-me.p[0],m.y-me.p[1])}}).sort((a,b)=>a.d-b.d)){if(seen.has(s.n)||s.d>260||seen.size>13)continue;const a=s.p[0],b=s.p[1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;let q=null;for(const z of[-1,1]){const o=(s.w/2+1.6)*z,X=s.m.x-(b.y-a.y)/l*o,Y=s.m.y+(b.x-a.x)/l*o;if(!cell(X,Y)&&Math.hypot(X-me.p[0],Y-me.p[1])>9){q=[X,Y];break}}if(!q)continue;seen.add(s.n);const name=D.n[s.n];const k=cv(512,96,g=>{g.fillStyle='#17508c';g.fillRect(0,0,512,96);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,500,84);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let z=50;do{g.font=`600 ${z}px "Noto Sans KR Variable",sans-serif`;z-=3}while(g.measureText(name).width>470&&z>16);g.fillText(name,256,50)}),m=new T.MeshBasicMaterial({map:tx(k),side:T.DoubleSide});
 at(q[0],q[1],1,Math.atan2(b.y-a.y,b.x-a.x));cyl(.05,.06,3.4,signM,0,1.7,0,6);for(const z of[1,-1]){const o=new T.Mesh(new T.PlaneGeometry(2.9,.54),m);o.position.set(0,3.1,z*.08);o.rotation.y=z<0?Math.PI:0;o.userData.own=1;H.add(o)}}
 /* 행인: 이름표 없는 배경 인물 */
-if(K){K.into(G,lit);unstick();return}
+if(K){K.into(G,FL,lit);unstick();return}
 for(const m of mobs)bin(m.o);mobs=[];rs=c.lo*1e3|0||5;rs=Math.abs(rs)+1;for(let i=0;i<(small?14:24);i++){const a=rnd()*6.28,d=5+rnd()*24,q=spot(me.p[0]+Math.cos(a)*d,me.p[1]+Math.sin(a)*d);const o=person({hair:OPT.hair[rnd()*4|0][0],hc:OPT.hc[rnd()*5|0],skin:OPT.skin[rnd()*4|0],top:OPT.top[rnd()*3|0][0],tc:OPT.tc[rnd()*6|0],acc:OPT.acc[rnd()*4|0][0]},LO);S.add(o);mobs.push({o,p:q,h:rnd()*6.28,s:.9+rnd()*.5,ph:rnd()*6,w:0})}}
 
 /* 캐릭터 */
@@ -360,13 +360,13 @@ let noteT=0;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearT
 const soon=()=>[...C].filter(c=>c.at+36e5>Date.now()).sort((a,b)=>a.at-b.at)[0]||C[1];
 
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?70:58;const ph=w<=640;if(edit){const pw=ph?0:Math.min(400,w*.44),q=ph?h*.56:0;cam.setViewOffset(w,h,pw/2,q/2,w,h)}else cam.setViewOffset(w,h,0,h*(ph?.06:.085),w,h);cam.updateProjectionMatrix();R.getDrawingBufferSize(wat.uniforms.v.value);RT.setSize(wat.uniforms.v.value.x>>1,wat.uniforms.v.value.y>>1)}
-/* 자세한 구역은 단순한 거리를 보여 준 뒤에 받는다. 가까운 곳을 먼저, 먼 곳은 나중에 넣고, 폰은 가까운 곳만 넣는다. 못 받으면 단순한 거리로 남는다 */
-async function district(c){const g=G;let K;try{const V=await import('./district.js');if(!V.HAVE.includes(c.id)||G!==g)return;K=await V.open(T,c.id,o=>R.compileAsync(o,cam,S));if(G!==g)return K.free();build(c,K);tick();if(!small&&await K.more(()=>LM.K===K&&G,lit)){LM.blocks.push(...K.J.farBlocks);makeGrid(c);unstick()}}catch(e){if(LM.K!==K)K?.free();console.warn('자세한 거리를 받지 못했어요.',e)}}
 /* 자세한 거리: 뒤에서 받아 준비되면 단순한 조각과 바꾼다. 못 받으면 그대로 둔다 */
 async function detail(c){if(!Q||c!==cur||LM.detail!=null)return;LM.detail=false;const g=G,L=LM;try{const r=await Q.street({T,mat,id:c.id,D,near:L.near,lamps:L.lamps,trees:L.trees,hands:L.hands,floor:FLR,me:me.p,cell,small,alive:()=>G===g});if(!r)return;for(const o of L.old){o.removeFromParent();if(!Object.values(GG).includes(o.geometry))o.geometry.dispose()}G.add(r.G);lit.push(...r.lit);L.ball=r.ball||null;L.free=r.free;L.move=r.move;L.detail=true;tick()}catch(e){console.warn('자세한 거리를 받지 못했어요.',e)}}
+/* 타이베이, 홍콩, 두바이의 자세한 구역(web/district.js)도 뒤에서 받는다. 가까운 곳을 먼저, 먼 곳은 나중에 넣고, 폰은 가까운 곳만 넣는다. 못 받으면 단순한 거리로 남는다 */
+async function district(c){if(c!==cur||LM.K||LM.asked)return;LM.asked=true;const g=G;let K;try{const V=await import('./district.js');if(!V.HAVE.includes(c.id)||G!==g)return;K=await V.open(T,c.id,o=>R.compileAsync(o,cam,S));if(G!==g)return K.free();build(c,K);tick();if(!small&&await K.more(()=>LM.K===K&&G,()=>FL,lit)){LM.blocks.push(...K.J.farBlocks);makeGrid(c);unstick()}}catch(e){if(LM.K!==K)K?.free();console.warn('자세한 거리를 받지 못했어요.',e)}}
 /* 거리 꾸미기(web/streets.js)는 첫 화면이 나온 뒤에 받는다. 실패하면 지금 거리가 그대로 남는다 */
 let ST=null,stq=null;const finish=c=>{clearTimeout(stq);stq=setTimeout(async()=>{try{ST??=(await import('./streets.js')).streets({T,S,small,lit,me,add,ring,zone,along,cell,free,spot,cv,tx,Buf,Rib,M:{wallM,glassM,shopM,roofM,G0,GP,GR,GS,GF,GL,trunkM,leafM,poleM,bulbM},regrid:()=>makeGrid(cur),get G(){return G},get D(){return D},get FL(){return FL},get LM(){return LM},get mobs(){return mobs},get night(){return nightK}});if(c===cur)ST.enter(c)}catch(e){console.warn(e)}},300)};
-let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}cur=c;$('city').textContent=c.n;build(c);district(c);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);setTimeout(detail,250,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
+let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}cur=c;$('city').textContent=c.n;build(c);for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);setTimeout(detail,250,c);setTimeout(district,250,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
 
 /* 불꽃 */
 const N=9000,fp=new Float32Array(N*3).fill(-9999),fc=new Float32Array(N*3),fv=new Float32Array(N*3),fl=new Float32Array(N),fm=new Float32Array(N),fb=new Float32Array(N*3);let fi=0;
