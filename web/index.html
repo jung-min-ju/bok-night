@@ -442,6 +442,8 @@ crowd(dt,ms);play?.step(dt);people();ST?.tick();
 /* 카메라 */
 if(edit){const a=me.yaw+(calm?0:Math.sin(sec*.5)*.35),d=innerWidth<=640?4.4:3.4;cam.position.set(me.p[0]+Math.sin(a)*d,1.25,-(me.p[1]+Math.cos(a)*d));cam.rotation.set(-.08,Math.PI-a,0)}
 else{const pp=Math.max(me.pitch,-.06),cp=Math.cos(pp),bx=-Math.sin(me.yaw)*cp,by=-Math.cos(me.yaw)*cp;let d=.8;while(d<me.dist&&cell(me.p[0]+bx*(d+.5),me.p[1]+by*(d+.5))!==1)d+=.25;me.cd=me.cd===undefined?d:d<me.cd?d:me.cd+(d-me.cd)*Math.min(1,dt*4);cam.position.set(me.p[0]+bx*me.cd,1.75+Math.sin(pp)*me.cd,-(me.p[1]+by*me.cd));cam.rotation.set(-me.pitch,-me.yaw,0)}
+/* 카메라 바로 앞을 지나는 사람은 화면을 가리므로 그리지 않는다 */
+if(!edit){const off=p=>Math.hypot(cam.position.x-p[0],cam.position.z+p[1])<1.4;for(const m of mobs)if(m.o.visible&&off(m.p))m.o.visible=false;for(const m of others.values())m.o.visible=!off(m.p)}
 eye.copy(cam.position);sky.position.set(eye.x,0,eye.z);star.position.copy(sky.position);near.position.set(o.position.x,4.5,o.position.z+.5);dl.target.position.copy(o.position);dl.position.copy(o.position).addScaledVector(sunV,420);
 /* 불꽃 */
 const past=(now()-cur.at)/1000;if(past>=0&&past<300){const k=past<25?past/.3|0:84+((past-25)/.9|0);if(k!==slot){slot=k;if(!calm||k%3===0){const rn=seeded(k*7919+C.indexOf(cur));shoot(0,rn);if(past<25)shoot(0,rn)}}}
