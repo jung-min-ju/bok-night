@@ -14,7 +14,7 @@ const ao=new Uint8Array(m.buffer,m.byteOffset,v*4);for(let j=0;j<v;j++)c[j*4+3]=
 
 export function streets(E){const{T,S,small}=E,V=T.Vector3;let now=null;
 const lit=(m,e)=>{m.userData.e=e;m.emissiveIntensity=e*E.night;E.lit.push(m);now.mats.push(m);return m};
-const tex=async(u,rep)=>{const t=new T.Texture(await img(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;now?.tex.push(t);return t};
+const tex=async(u,rep)=>{const t=new T.Texture(await img(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=small?2:4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;now?.tex.push(t);return t};
 const patch=(m,key,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>key;return m};
 const rep=(s,...l)=>{for(const[a,b]of l)s=s.replace(`#include <${a}>`,b);return s};
 
@@ -32,7 +32,7 @@ const g=new T.BufferGeometry;for(const[w,b,s,z]of[['position',p,3],['normal',q,3
 
 /* 외벽: 다섯 가지 무늬를 한 재질로 (낮, 밤) */
 async function wall(){const z=small?512:1024,arr=async n=>{const i=await img(`${KIT}wall-${n}-${z}.webp`),k=document.createElement('canvas');k.width=z;k.height=z*5;const g=k.getContext('2d',{willReadFrequently:true});for(let j=0;j<5;j++){g.setTransform(1,0,0,-1,0,(j+1)*z);g.drawImage(i,0,j*z,z,z,0,0,z,z)}
-const t=new T.DataArrayTexture(new Uint8Array(g.getImageData(0,0,z,z*5).data.buffer),z,z,5);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;k.width=1;now.tex.push(t);return t};
+const t=new T.DataArrayTexture(new Uint8Array(g.getImageData(0,0,z,z*5).data.buffer),z,z,5);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=small?2:4;t.needsUpdate=true;k.width=1;now.tex.push(t);return t};
 const d=await arr('d');await rest();const n=await arr('n');return lit(patch(new T.MeshLambertMaterial({vertexColors:true,emissive:0xffffff}),'wall',s=>{s.uniforms.wd={value:d};s.uniforms.wn={value:n};
 s.vertexShader=rep('attribute float aF;varying vec3 vF;\n'+s.vertexShader,['begin_vertex','#include <begin_vertex>\nvF=vec3(uv,aF);']);
 s.fragmentShader=rep('varying vec3 vF;uniform mediump sampler2DArray wd,wn;\n'+s.fragmentShader,['map_fragment','vec3 f3=vec3(vF.xy,floor(vF.z+.5));diffuseColor.rgb*=texture(wd,f3).rgb;'],['emissivemap_fragment','totalEmissiveRadiance*=texture(wn,f3).rgb;'])}),1.15)}
