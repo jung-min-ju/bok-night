@@ -4,7 +4,8 @@ const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const mk=async(o={})=>{const p=await(await b.newContext({viewport:{width:640,height:420},...o})).newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts|ERR_|404/.test(m.text())&&p.errs.push(m.text()));await p.goto(BASE+'/?preview#seoul');await p.waitForFunction(()=>window.__t?.play,null,{timeout:60000});await p.click('#done');return p};
 const has=(p,who,k)=>p.waitForFunction(([w,k])=>__t.play.state().acts.some(a=>a[0]===w&&a[1]===k),[who,k],{timeout:20000,polling:50});
-const quiet=p=>p.waitForFunction(()=>{const s=__t.play.state();return!s.acts.length&&!s.balls},null,{timeout:60000});
+// 소프트웨어 렌더링에서는 18초짜리 불꽃 막대가 몇 분 걸리므로 놀이 시간만 앞당긴다
+const quiet=async p=>{await p.evaluate(()=>{for(let i=0;i<4;i++)__t.play.step(20)});return p.waitForFunction(()=>{const s=__t.play.state();return!s.acts.length&&!s.balls},null,{timeout:30000})};
 // 화면이 느린 시험 환경에서도 같게: 행인을 앞에 세운다
 const line=p=>p.evaluate(()=>{const m=__t.me;__t.mobs.slice(0,3).forEach((e,i)=>{const a=m.yaw+(i-1)*.45;e.p=[m.p[0]+Math.sin(a)*4,m.p[1]+Math.cos(a)*4];e.go=false;e.w=99})});
 const A=await mk();assert.equal(await A.isVisible('#toys'),false);await line(A);await A.click('#play');assert.equal(await A.locator('#toys button').count(),4);
