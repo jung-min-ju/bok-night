@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { CITIES, LIMIT, cleanNick, cleanLook, cleanPos, canFire, pickStreet, usage, cleanWeather } from './rules.js';
+import { CITIES, LIMIT, cleanNick, cleanLook, cleanPos, cleanPlay, canFire, pickStreet, usage, cleanWeather } from './rules.js';
 
 /* 구조
    Lobby 1개: 거리마다 몇 명인지 알고 새 접속을 배정한다. 쓴 돈을 추정해 예산에서 멈추고, 날씨도 10분마다 받는다.
@@ -117,6 +117,7 @@ export class Block extends DurableObject {
     this.who = new Map(); // 소켓 -> 상태. 잠들었다 깨면 소켓에 붙여 둔 값으로 되살린다
     this.rooms = new Map(); // 거리 이름 -> 소켓 모음
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) this.enter(ws, a); }
+    this.plays = new Map(); // 거리 이름 -> 이번 묶음에 실을 놀이
     this.dirty = new Set(); this.timer = null; this.rep = null; this.msgs = 0; this.since = Date.now(); this.gone = new Set();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q'));
   }
@@ -188,6 +189,14 @@ export class Block extends DurableObject {
     } else if (d.t === 'f' && canFire(city, now) && now - (a.f || 0) >= LIMIT.fireMs) {
       a.f = a.t = now;
       this.cast(a.room, { t: 'f', id: a.id }, ws);
+    } else if (d.t === 'e' && cleanPlay(d.k) !== null && now - (a.e || 0) >= LIMIT.playMs) {
+      a.e = a.t = now;
+      let to; // 없으면 앞으로 던진다
+      // 눈 뭉치를 받을 사람은 같은 거리에 입장한 사람만. 받은 글자가 아니라 서버가 아는 id를 보낸다
+      if (d.k === 3 && typeof d.to === 'string') for (const w of this.rooms.get(a.room)) { const b = this.who.get(w); if (b.l && b.id === d.to) { to = b.id; break; } }
+      if (!this.plays.has(a.room)) this.plays.set(a.room, []);
+      this.plays.get(a.room).push(to ? [a.id, d.k, to] : [a.id, d.k]);
+      this.timer ??= setTimeout(() => this.flush(), TICK);
     }
   }
   flush() {
@@ -195,7 +204,8 @@ export class Block extends DurableObject {
     const by = new Map();
     for (const w of this.dirty) { const b = this.who.get(w); if (!b) continue; if (!by.has(b.room)) by.set(b.room, []); by.get(b.room).push([b.id, ...b.p]); try { w.serializeAttachment(b); } catch {} }
     this.dirty.clear();
-    for (const [k, p] of by) this.cast(k, { t: 's', p });
+    const plays = this.plays; this.plays = new Map();
+    for (const k of new Set([...by.keys(), ...plays.keys()])) this.cast(k, { t: 's', p: by.get(k) || [], e: plays.get(k) });
   }
 
   leave(ws) {
