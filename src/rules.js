@@ -17,6 +17,7 @@ export const LIMIT = {
   bytes: 400,
   rate: 10, // 초당 메시지
   fireMs: 400,
+  playMs: 1200, // 놀이. 화면은 1.5초에 한 번으로 막는다
 };
 const LOOK_SIZES = [4, 5, 4, 4, 6, 4]; // hair, hc, skin, top, tc, acc
 
@@ -36,6 +37,8 @@ export function cleanPos(city, x, y, h) {
   const r = CITIES[city].r, a = num(x, r), b = num(y, r), c = num(h, 1000);
   return a === null || b === null || c === null ? null : [a, b, Math.round((c % (Math.PI * 2)) * 100) / 100];
 }
+// 기다리며 놀기: 0 손 흔들기, 1 춤추기, 2 불꽃 막대, 3 눈 뭉치. 번호만 오간다
+export const cleanPlay = k => (Number.isInteger(k) && k >= 0 && k < 4 ? k : null);
 export const canFire = (city, now) => now >= CITIES[city].at;
 
 // 거리 배정: 자리가 있는 거리 중 사람이 가장 많은 곳부터 채운다. 그래야 빈 거리에 혼자 남지 않는다.

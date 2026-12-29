@@ -113,8 +113,9 @@ const CELL=50,key=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
 async function enter(c){leave();if(!HAS.includes(c.id)||navigator.deviceMemory<=2)return;const W=now={on:true,mats:[],tex:[],tick:null,D:E.D,b:E.D.b},dir=`./assets/${c.id}/`;t0=performance.now();
 try{const j=W.j=await get(dir+'street.json');if(!W.on)return;const got=await Promise.all((j.put||[]).map(async p=>({p,d:await bin(dir+p.m+'.bin.gz'),t:p.tex&&await tex(dir+p.tex+'.webp')})));if(!W.on)return;await rest();
 for(const{p,d,t}of got){const o=model(d,lit(baked(t),p.e??1.7));o.position.set(p.at[0],p.z||0,-p.at[1]);o.rotation.y=(p.r||0)*Math.PI/180;o.scale.multiplyScalar(p.s||1);E.G.add(o)}
-if(!j.keepLand&&(j.put?.length||j.district)){for(const o of E.LM.land){o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}E.LM.blocks.length=0}if(j.drop)E.D.b=W.b.filter(b=>!j.drop.some(([x,y])=>inside(x,y,b[1])));if(j.blocks)E.LM.blocks.push(...j.blocks);if(j.drop||j.blocks){E.regrid();for(const m of[E.me,...E.mobs])if(!E.free(...m.p))m.p=E.spot(...m.p)}
-if(j.district){const{load}=await import('./district.js');for(const k of small?['near']:['near','far']){const g=await load(T,j.district,k,E);if(!W.on)return;g.traverse(o=>{for(const m of[o.material].flat())if(m&&!W.mats.includes(m)){W.mats.push(m);if(m.userData.e){m.emissiveIntensity=m.userData.e*E.night;E.lit.push(m)}for(const v of Object.values(m))if(v?.isTexture)W.tex.push(v)}});E.G.add(g)}}
-if(!j.own)await dress(c,W);if(W.on)W.done=true}catch(e){if(W.on)console.warn('거리 꾸미기를 건너뜀',e)}}
+if(!j.keepLand&&j.put?.length){for(const o of E.LM.land){o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}E.LM.blocks.length=0}if(j.drop)E.D.b=W.b.filter(b=>!j.drop.some(([x,y])=>inside(x,y,b[1])));if(j.blocks)E.LM.blocks.push(...j.blocks);/* 큰 소품도 뚫고 지나가지 않는다 */
+for(const[k,x,y,r=0]of j.props||[]){const z={bus:[3.75,.95],fence:[1.65,.3],bench:[1,.35]}[k];if(!z)continue;const a=r*Math.PI/180,C=Math.cos(a),N=Math.sin(a);E.LM.blocks.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*z[0]*C-v*z[1]*N,y+u*z[0]*N+v*z[1]*C]))}
+if(j.drop||j.blocks||j.props){E.regrid();for(const m of[E.me,...E.mobs])if(!E.free(...m.p))m.p=E.spot(...m.p)}
+await dress(c,W);if(W.on)W.done=true}catch(e){if(W.on)console.warn('거리 꾸미기를 건너뜀',e)}}
 function leave(){if(!now)return;now.on=false;now.D.b=now.b;for(const m of now.mats)m.dispose();for(const t of now.tex)t.dispose();now=null}
 return{enter,leave,tick:()=>now?.tick?.(),get done(){return!!now?.done}}}
