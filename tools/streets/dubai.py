@@ -9,6 +9,7 @@ def archwall(a, b, h, step=4.6, dep=2.4):
     l = math.dist(a, b); n = max(1, round(l / step)); w = l / n; ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; nx, ny = uy, -ux; r = math.atan2(uy, ux)
     P = lambda t, d, z: (a[0] + ux * t + nx * d, a[1] + uy * t + ny * d, z)
     lod = min(c.dist(*a), c.dist(*b)) > 110; m = w * .36; prof = [(-m, 0), (-m, h * .48), (-m * .93, h * .6), (-m * .6, h * .74), (0, h * .86), (m * .6, h * .74), (m * .93, h * .6), (m, h * .48), (m, 0)]
+    for i in range(n + 1): c.block(*P(min(l - .3, max(.3, i * w)), dep - .25, 0)[:2], w * .26, .6, r)
     for i in range(n):
         x = (i + .5) * w; s = c.Sh(R.randrange(8))
         for s0 in (-1, 1): c.face('paint', [P(x + (-w / 2 if s0 < 0 else m), dep, 0), P(x + (-m if s0 < 0 else w / 2), dep, 0), P(x + (-m if s0 < 0 else w / 2), dep, h * .48), P(x + (-w / 2 if s0 < 0 else m), dep, h * .48)], c=[shade(SA, .8)] * 2 + [SA] * 2)
@@ -165,5 +166,5 @@ n = [0]
 def cars(x, y, r, s):
     if R.random() < .4 and n[0] < 10: n[0] += 1; k = R.random(); c.car(x, y, r + (0 if s < 0 else math.pi), hexc('#e8dcc0' if k < .5 else R.choice(['#f3f3f1', '#23272b', '#b9bcbe'])), hexc('#b01f26') if k < .5 else None, sign=1 if k < .5 else None)
 c.walk_road(280, 17, -1.9, cars, minw=6)
-c.start = [-128, 20, -20]; c.paving(420)
+c.start = [-128, 20, -20]; c.cover = [[[-128, 40, 150]], [[-128, 14, 260]]]; c.paving(420)
 c.export({'sand': ('db_sand', 1.05), 'tower': ('db_tower', .95), 'spire': ('db_spire', 1), 'sign': ('db_sign', 1.2), 'flat_base': ('pave_db', 0), 'flat_walk': ('pave_db', 0), 'flat_path': ('pave_db', 0)}, {'flat_base': -9.5, 'flat_walk': -6.9, 'flat_path': -4.9, 'line': -3.5}, sys.argv[-1])

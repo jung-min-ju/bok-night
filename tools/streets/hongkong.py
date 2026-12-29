@@ -44,7 +44,7 @@ def buttress(p, h=9, gap=6.5):
         ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; nx, ny = uy, -ux; r = math.atan2(uy, ux); n = round(l / gap)
         c.rect('glass', (a[0] + nx * .1, a[1] + ny * .1), (b[0] + nx * .1, b[1] + ny * .1), .2, 4.7, (0, round(l / 2) / 16), (1 / 16, 3 / 16)); c.lit((a[0] + b[0]) / 2 + nx * .9, (a[1] + b[1]) / 2 + ny * .9, 5.0, l * .97, .25, .12, 0, r)
         for i in range(n):
-            t = (i + .5) * l / n; x, y = a[0] + ux * t, a[1] + uy * t; w = .55; O = 3.4
+            t = (i + .5) * l / n; x, y = a[0] + ux * t, a[1] + uy * t; w = .55; O = 3.4; c.block(x + nx * 3.35, y + ny * 3.35, 1.1, 1.9, r)
             A = lambda s, d, z: (x + ux * s + nx * d, y + uy * s + ny * d, z)
             for s in (-w, w):
                 q = [A(s, .1, h), A(s, O, 0), A(s, O + .9, 0), A(s, .1, h + 2)]; c.face('tile', q if s < 0 else q[::-1], [(0, 0), (.6, 0), (.8, 0), (0, 2)], TI)
@@ -176,11 +176,11 @@ c.spawn = (40, 110); Z = hexc('#e0b62c')
 c.walk_road(150, 4, -.35, lambda x, y, r, s: c.stripe(x, y, r, .1, 4.03, Z)); c.walk_road(150, 4, -.62, lambda x, y, r, s: c.stripe(x, y, r, .1, 4.03, Z))
 n = [0]
 def traffic(x, y, r, s):
-    if R.random() < .62 and n[0] < 22 and c.crossing(x, y) > 7 and all(math.hypot(x - q[0][0], y - q[0][1]) > 9 for q in c.blocks if abs(q[0][0]) < 400):
+    if R.random() < .62 and n[0] < 22 and c.crossing(x, y) > 7 and all(math.hypot(x - q[0][0], y - q[0][1]) > 9 for q in c.blocks + c.far_blocks if abs(q[0][0]) < 400):
         n[0] += 1; k = R.random(); a = r + (0 if s > 0 else math.pi)
         c.car(x, y, a, hexc('#b5121b') if k < .75 else hexc('#c9ced2'), hexc('#dfe3e4') if k < .5 else None, bus=k > .5 and k < .72, sign=1 if k < .5 else None)
 c.walk_road(140, 14, -2.2, traffic, minw=6)
 c.walk_road(140, 24, 1.0, lambda x, y, r, s: (c.lamp(x, y, 8.5, r - s * math.pi / 2, 1.8, '#8a9094', 0), c.box('sign', x, y, 2.5, 1.7, .06, .46, r, uv=c.Hs(8), bottom=True) if R.random() < .35 else None) if not c.inside(x, y, .5) else None)
 c.walk_road(140, 16, 2.4, lambda x, y, r, s: (c.tree(x, y, 6, 1.9), c.block(x, y, .5, .5)) if not c.inside(x, y, 2.4) and R.random() < .5 else None)
-c.spawn = (-101, 46); c.keep = True; c.start = [-101, 46, -170]; c.paving(330)
+c.spawn = (-101, 46); c.keep = True; c.cover = [[[-60, 0, 130]], [[40, 110, 140], [-60, 0, 130]]]; c.start = [-101, 46, -170]; c.paving(330)
 c.export({'old': ('hk_old', 1), 'glass': ('hk_glass', .95), 'tile': ('hk_tile', 0), 'brick': ('hk_brick', .8), 'stone': ('hk_stone', .8), 'sign': ('hk_sign', 1.35), 'flat_base': ('pave_hk', 0), 'flat_walk': ('pave_hk', 0), 'flat_path': ('pave_hk', 0)}, {'flat_base': -8.5, 'flat_walk': -6.9, 'flat_path': -4.9, 'line': -3.5}, sys.argv[-1])

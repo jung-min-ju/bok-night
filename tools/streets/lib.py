@@ -20,7 +20,7 @@ class City:
     CORE = {'flat', 'office', 'glass', 'tower', 'old', 'tile', 'brick', 'stone', 'sand', 'spire'}; core = False
     def __init__(s, cid, spawn):
         s.id, s.spawn, s.D = cid, spawn, MAP[cid]
-        s.m = {}; s.hide = []; s.blocks = []
+        s.m = {}; s.hide = []; s.blocks = []; s.far_blocks = []   # far_blocks는 먼 구역이 화면에 들어온 뒤에만 막는다
         s.roads = [(w, pts(q), k) for k, w, _, q in s.D['s'] if k == 0]
         s.cross = [pts(q) for k, w, _, q in s.D['s'] if k == 2]
     # --- 기본 도형 ---
@@ -143,7 +143,7 @@ class City:
         return abs(d) < deg + 90 / max(6, math.hypot(x - a, y - b)) and math.hypot(x - a, y - b) < math.hypot(lm[0] - a, lm[1] - b)
     def block(s, x, y, w, d, r=0):
         C, S = math.cos(r), math.sin(r)
-        s.blocks.append([[round(x + a * C - b * S, 2), round(y + a * S + b * C, 2)] for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))])
+        (s.blocks if s.core or s.zone(x, y) == 0 else s.far_blocks).append([[round(x + a * C - b * S, 2), round(y + a * S + b * C, 2)] for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))])
     # --- 그림 칸 ---
     @staticmethod
     def V(i): return (i % 16 / 16 + .001, .7510, (i % 16 + 1) / 16 - .001, .9990)
@@ -193,7 +193,7 @@ class City:
             L, B, Hh = 11.4, 2.5, 4.3
             s.box('paint', x, y, .35, L, B, 1.0, r, body); s.box('paint', x, y, 1.35, L - .06, B - .06, .85, r, dk); s.box('paint', x, y, 2.2, L, B, .5, r, body); s.box('paint', x, y, 2.7, L - .06, B - .06, .85, r, dk); s.box('paint', x, y, 3.55, L, B, .55, r, body, top=roof)
             for z in (1.4, 2.75):
-                for q in (-1, 1): s.face('sign', [(*at(a, q * (B / 2 - .0)), z + e) for a, e in ((-5.3 * q, .1), (5.3 * q, .1), (5.3 * q, .7), (-5.3 * q, .7))][:: -1 if q > 0 else 1][:: -1 if q > 0 else 1], [(s.Lt(0)[0], s.Lt(0)[1])] * 4, W) if q < 0 else s.face('sign', [(*at(a, B / 2), z + e) for a, e in ((5.3, .1), (-5.3, .1), (-5.3, .7), (5.3, .7))], [(s.Lt(0)[0], s.Lt(0)[1])] * 4, W)
+                for q in (-1, 1): s.face('sign', [(*at(q * a, q * (B / 2 + .01)), z + e) for a, e in ((5.3, .1), (-5.3, .1), (-5.3, .7), (5.3, .7))], [(s.Lt(0)[0], s.Lt(0)[1])] * 4, W)
             wh = (-3.9, 3.7); ww = 1.05; s.block(x, y, L, B, r)
         else:
             L, B = 4.6, 1.75
@@ -298,5 +298,5 @@ class City:
                 im = Image.open(f'{TEX}/{k}.png').convert('RGB')
                 if k.endswith('_e') and 'sign' not in k: im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
                 im.save(f'{out}/{k}.webp', quality=72 if 'sign' in k else 58, method=6); size += os.path.getsize(f'{out}/{k}.webp')
-        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks), open(f'{out}/street.json', 'w'), separators=(',', ':'))
+        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks, farBlocks=s.far_blocks, cover=s.cover), open(f'{out}/street.json', 'w'), separators=(',', ':'))
         print(s.id, 'textures', size // 1024, 'KB  json', os.path.getsize(f'{out}/street.json') // 1024, 'KB  total', sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out)) // 1024, 'KB', 'hide', len(set(s.hide)), 'blocks', len(s.blocks))

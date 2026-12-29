@@ -2,13 +2,13 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 c = City('taipei', (177.5, -240))
-c.start = [177.5, -240, -18]
+c.start = [177.5, -240, -18]; c.cover = [[[177.5, -240, 110]], [[179, -199, 135]]]
 WALL = [hexc(h) for h in ('#ffffff', '#f3ead9', '#e9d8c4', '#dfe4e2', '#f0d9c8')]
 def arcade(a, b, h, vi):
     """1층을 2.6m 안으로 들이고 기둥과 가게, 가로 간판을 둔다."""
     l = math.hypot(b[0] - a[0], b[1] - a[1]); ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; nx, ny = uy, -ux; D = 2.6; r = math.atan2(uy, ux)
     P = lambda t, d: (a[0] + ux * t + nx * d, a[1] + uy * t + ny * d); n = max(1, round(l / 4.4)); w = l / n
-    c.face('paint', [(*P(l, 0), 3.7), (*P(0, 0), 3.7), (*P(0, -D), 3.7), (*P(l, -D), 3.7)][::-1], c=hexc('#8d877b'))
+    c.face('paint', [(*P(l, 0), 3.7), (*P(0, 0), 3.7), (*P(0, -D), 3.7), (*P(l, -D), 3.7)], c=hexc('#8d877b'))
     for i in range(n):
         s = c.Sh(R.randrange(8)); shut = R.random() < .14
         c.rect('sign', P(i * w, -D), P(i * w + w, -D), 0, 3.7, (s[0], s[2]) if not shut else (c.SLAT[0], c.SLAT[2]), (s[1], s[3]) if not shut else (c.SLAT[1], c.SLAT[3]))

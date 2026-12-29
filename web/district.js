@@ -20,11 +20,12 @@ return G}
 /* 도시를 떠날 때: 모양과 무늬를 모두 내린다 */
 export function drop(G){const ms=new Set;G.traverse(o=>{if(o.isMesh){o.geometry.dispose();ms.add(o.material)}});for(const m of ms){m.map?.dispose();m.emissiveMap?.dispose();for(const[k,p]of cache)p.then(t=>{if(t===m.map||t===m.emissiveMap)cache.delete(k)});m.dispose()}G.removeFromParent()}
 
-/* 한 도시를 연다. free: 내린다, rest: 모델이 대신하는 단순한 건물을 뺀 목록, into: 가까운 구역을 화면에 넣기, more: 먼 구역을 받아 넣기 */
+/* 한 도시를 연다. free: 내린다, rest: 모델이 대신하는 단순한 건물을 뺀 목록, covers: 모델이 나무와 가로등까지 대신하는 자리인가, into: 가까운 구역을 화면에 넣기, more: 먼 구역을 받아 넣기 */
 const holds=(q,x,y)=>{let k=false;for(let i=0,j=q.length-2;i<q.length;j=i,i+=2){const ax=q[i]/5,ay=q[i+1]/5,bx=q[j]/5,by=q[j+1]/5;if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)k=!k}return k};
 export async function open(T,id,warm){const[J,near]=await Promise.all([fetch(`./assets/${id}/street.json`).then(r=>{if(!r.ok)throw new Error('street.json');return r.json()}),load(T,id,'near')]);let gone=false;const all=[near];
 const put=(g,G,lit)=>{G.add(g);const s=new Set;g.traverse(o=>o.isMesh&&s.add(o.material));lit.push(...s)};await warm?.(near);
 return{J,free(){gone=true;for(const g of all)drop(g);all.length=0},
 rest:b=>b.filter(e=>!J.drop.some(([x,y])=>holds(e[1],x,y))),
+covers:(x,y,near)=>J.cover[near?0:1].some(([a,b,r])=>Math.hypot(x-a,y-b)<r),
 into:(G,lit)=>put(near,G,lit),
-async more(at,lit){const far=await load(T,id,'far');await warm?.(far);const G=!gone&&at();if(!G)return drop(far);all.push(far);put(far,G,lit)}}}
+async more(at,lit){const far=await load(T,id,'far');await warm?.(far);const G=!gone&&at();if(!G){drop(far);return false}all.push(far);put(far,G,lit);return true}}}
