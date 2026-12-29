@@ -1,0 +1,12 @@
+// 자세한 거리: 받은 양, 그리기 양, 막힘, 자료를 막았을 때, 도시를 옮길 때. BASE=... CITIES=sydney,paris node test/quarter.mjs
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE,L=(process.env.CITIES||'sydney,paris,london,newyork').split(',');
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const open=async(id,cut)=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),p=await c.newPage(),e=[];let n=0;p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()==='error'&&!/503|ERR_FAILED/.test(m.text())&&e.push(m.text()));
+p.on('response',async r=>{if(/\/assets\/|quarter\.js/.test(r.url()))n+=(await r.body().catch(()=>'')).length});if(cut)await p.route(cut,r=>r.abort());const t=Date.now();await p.goto(BASE+'/?preview#'+id);await p.waitForFunction(()=>window.__t,null,{timeout:40000});return{c,p,e,first:Date.now()-t,bytes:()=>n}};
+const walk=p=>p.evaluate(async()=>{const m=__t.me,a=[...m.p];document.activeElement?.blur();let d=0;for(const k of['KeyW','KeyA','KeyS','KeyD']){dispatchEvent(new KeyboardEvent('keydown',{code:k}));await new Promise(r=>setTimeout(r,700));dispatchEvent(new KeyboardEvent('keyup',{code:k}));d=Math.max(d,Math.hypot(m.p[0]-a[0],m.p[1]-a[1]));if(!__t.free(...m.p,.3))return -1}return d});
+await Promise.all(L.map(async id=>{const s=await open(id);await s.p.waitForFunction(()=>__t.LM.detail,null,{timeout:40000});await s.p.click('#done');await s.p.waitForTimeout(800);const d=await walk(s.p),i=await s.p.evaluate(()=>({...__t.info()}));console.log(id,'첫 화면',s.first+'ms','받은 양',(s.bytes()/1024|0)+'KB','호출',i.calls,'삼각형',i.triangles,'걸은 거리',d.toFixed(1),'오류',s.e.length?s.e:'없음');
+assert.ok(d>.5,id+' 걷기');assert.ok(s.bytes()<1.5*1024*1024,id+' 용량');assert.equal(s.e.length,0);
+await s.p.evaluate(()=>{location.hash='seoul'});await s.p.waitForFunction(()=>/서울/.test(document.getElementById('city').textContent),null,{timeout:20000});await s.p.waitForTimeout(500);assert.ok(await s.p.evaluate(()=>!__t.LM.detail),id+' 옮긴 뒤 남음');await s.c.close();
+for(const cut of['**/assets/**','**/quarter.js']){const q=await open(id,cut);await q.p.click('#done');await q.p.waitForTimeout(600);const w=await walk(q.p);assert.ok(w>.5,id+' '+cut);assert.equal(q.e.length,0,q.e.join());await q.c.close()}console.log(id,'자료를 막아도 걷기 됨')}));
+await b.close();
