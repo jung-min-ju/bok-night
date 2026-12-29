@@ -10,14 +10,29 @@ const steps=[];for(let i=0;i<8;i++){const t=(i*10+6)/86;steps.push([451+84*t,31-
 many('umbrella',CITY.sydney.tables.map(([x,y])=>[x,y,1,rnd()*.5]));const f=[],p=[];trees.forEach((t,i)=>(i%4||t[0]>440?f:p).push([t[0],t[1],t[2]*.95,t[3]]));many('fig',f);many('palm',p);
 one('ferry',262,70,.5);one('ferry',256,-190,1.45);one('ferry',40,150,-.7);one('ferry',-150,330,.9);
 /* 물가를 따라 난간. 시작점 앞은 트여 있다 */
-const R=[],L=[];shore(D,(x,y,r,nx,ny)=>{if(Math.hypot(x-380,y+60)>210)return;const X=x+nx*.5,Y=y+ny*.5;if(cell(X+nx,Y+ny)!==0||cell(x-nx*1.5,y-ny*1.5)!==2)return;R.push([X,Y,1,r]);if(R.length%10===5&&Math.hypot(X-me[0],Y-me[1])>14)L.push([X+nx*.9,Y+ny*.9,1,r])});many('rail',R,0);many('globe',[...L,...lamps.filter(e=>!L.some(q=>Math.hypot(q[0]-e[0],q[1]-e[1])<16))])}}};
+const R=[],L=[];shore(D,(x,y,r,nx,ny)=>{if(Math.hypot(x-380,y+60)>210)return;const X=x+nx*.5,Y=y+ny*.5;if(cell(X+nx,Y+ny)!==0||cell(x-nx*1.5,y-ny*1.5)!==2)return;R.push([X,Y,1,r]);if(R.length%10===5&&Math.hypot(X-me[0],Y-me[1])>14)L.push([X+nx*.9,Y+ny*.9,1,r])});many('rail',R,0);many('globe',[...L,...lamps.filter(e=>!L.some(q=>Math.hypot(q[0]-e[0],q[1]-e[1])<16))])}},
+paris:{at:[-20,30],r:330,lod:48,start:[34,-11],pave:{G0:[.85,5],GS:[.85,5],GF:[.85,5]},
+/* 광장 위에 잘못 놓인 건물 둘을 빼고, 샹젤리제를 실제 너비로 넓힌다 */
+fix:d=>{d.b=d.b.filter(b=>Math.hypot(...mid(b[1],-144,75))>95);const n=d.n.indexOf('Avenue des Champs-Élysées');for(const s of d.s)if(!s[0]&&s[2]===n)s[1]=24},
+axis:(t,o)=>[-81+.9003*t+.4353*o,45-.4353*t+.9003*o],
+spots(){const A=this.axis,o={tree:[],lamp:[],morris:[],kiosk:[],cafe:[],bench:[]};
+for(let t=108;t<470;t+=9)for(const w of[-24,-17,17,24]){if([[222,232],[300,316]].some(q=>t>q[0]&&t<q[1]))continue;o.tree.push([...A(t,w),1,.4504])}
+for(let t=112;t<470;t+=27)for(const w of[-14,14])o.lamp.push([...A(t+4.5,w),1,-.4504]);
+for(let t=121;t<470;t+=72){o.morris.push([...A(t+4,20.5),1,.3]);o.kiosk.push([...A(t+31,-20.5),1,-.4504])}
+for(let t=130;t<470;t+=18)for(const w of[-29.5,29.5])if(t%54>14)o.cafe.push([...A(t,w),1,-.4504]);
+for(let t=126;t<470;t+=27)o.bench.push([...A(t+9,-20.5),1,-.4504],[...A(t-4,20.5),1,-.4504+Math.PI]);return o},
+size:{tree:.35,lamp:.4,morris:1,kiosk:1.8,cafe:1.6,bench:.7},
+style:(h,x,y)=>h<8?null:(Math.abs(Math.round(x*7+y*3))%3?'haussmann':'boulevard'),
+dress({one,many,lamps,trees}){one('arc',-144,75,65*Math.PI/180);const o=CITY.paris.spots(),far=(l,d)=>l.filter(e=>{const t=(e[0]+81)*.9003-(e[1]-45)*.4353,w=(e[0]+81)*.4353+(e[1]-45)*.9003;return t<100||Math.abs(w)>d});
+many('tree',[...o.tree,...far(trees,38).filter((_,i)=>i%2).map(e=>[e[0],e[1],.8,e[3]])]);many('lamp',[...o.lamp,...far(lamps,34)]);for(const k of['morris','kiosk','cafe','bench'])many(k,o[k])}}};
+const mid=(q,x,y)=>{let a=0,b=0;for(let i=0;i<q.length;i+=2){a+=q[i];b+=q[i+1]}return[a/q.length*2/5-x,b/q.length*2/5-y]};
 /* 물가 선을 3m씩 따라간다. n은 땅 쪽 */
 const shore=(D,f)=>{for(const w of D.w)for(const h of w){const n=h.length/2;let s=1.5;for(let i=0;i<n;i++){const j=(i+1)%n,ax=h[i*2]/5,ay=h[i*2+1]/5,dx=h[j*2]/5-ax,dy=h[j*2+1]/5-ay,l=Math.hypot(dx,dy);if(!l)continue;const r=Math.atan2(dy,dx);for(;s<l;s+=3)for(const q of[1,-1])f(ax+dx*s/l,ay+dy*s/l,r,-dy/l*q,dx/l*q);s-=l}}};
 /* 지도 자료의 잘못된 조각을 뺀다 */
 export const fix=(id,d)=>CITY[id]?.fix?.(d);
 const sq=(x,y,r)=>[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]];
 /* 걸을 수 없는 자리 */
-export const blocks=id=>{const c=CITY[id];return!c?[]:[...(c.tables||[]).map(([x,y])=>sq(x,y,1.25)),...(id==='sydney'?[[[450,31],[536,11],[534,2.5],[448,22.5]]]:[]),...c.blocks||[]]};
+export const blocks=id=>{const c=CITY[id];return!c?[]:[...(c.tables||[]).map(([x,y])=>sq(x,y,1.25)),...(id==='sydney'?[[[450,31],[536,11],[534,2.5],[448,22.5]]]:[]),...Object.entries(c.spots?.()||{}).flatMap(([k,l])=>c.size[k]?l.map(e=>sq(e[0],e[1],c.size[k])):[])]};
 /* 바꿀 건물이면 외벽 이름, 아니면 null. index.html이 이 건물들을 따로 묶어 두었다가 자료가 오면 숨긴다 */
 export const styleOf=(id,h,ring,far)=>{const c=CITY[id];if(!c||far)return null;let x=0,y=0;for(const p of ring){x+=p.x;y+=p.y}x/=ring.length;y/=ring.length;return Math.hypot(x-c.at[0],y-c.at[1])>c.r?null:c.style(h,x,y,ring)};
 
@@ -59,10 +74,13 @@ let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647;const names=[...new Set(
 const[K,pave,...M]=await Promise.all([once(x.id+'.kit',()=>kit(base+'kit.bin')),c.pave?once(x.id+'.pave',()=>pic(base+'pave.webp')):null,...names.map(s=>wallMat(x.id,s))]);
 if(!x.alive())return null;
 const G=new T.Group,lit=[mats.kit],R=new Wall,box=(g,m,sh=1)=>{const o=new T.Mesh(g,m);o.castShadow=!!sh;o.receiveShadow=true;G.add(o);return o};
-const M4=new T.Matrix4,many=(n,l,sh=1)=>{/* 이름 뒤에 ~가 붙은 간단한 모양이 있으면 시작점에서 먼 것은 그것으로 */if(K[n+'~']){const d=e=>Math.hypot(e[0]-x.me[0],e[1]-x.me[1])<(x.small?45:75);many(n+'~',l.filter(e=>!d(e)),0);l=l.filter(d)}const g=K[n];if(!g||!l.length)return null;const o=new T.InstancedMesh(g,mats.kit,l.length);l.forEach(([X,Y,s=1,r=0,z=0],i)=>{const k=g.userData.s*s;M4.makeRotationY(r).scale(new T.Vector3(k,k,k)).setPosition(X,z,-Y);o.setMatrixAt(i,M4)});o.castShadow=!!sh;o.receiveShadow=true;o.computeBoundingSphere();G.add(o);return o};
+const M4=new T.Matrix4,V=new T.Vector3,set=(o,l)=>{l.forEach(([X,Y,s=1,r=0,z=0],i)=>{const k=o.geometry.userData.s*s;M4.makeRotationY(r).scale(V.set(k,k,k)).setPosition(X,z,-Y);o.setMatrixAt(i,M4)});o.count=l.length;o.visible=l.length>0;o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere()},mesh=(n,l,sh)=>{const o=new T.InstancedMesh(K[n],mats.kit,l.length);o.castShadow=!!sh;o.receiveShadow=true;set(o,l);G.add(o);return o};
+/* 이름 뒤에 ~가 붙은 간단한 모양이 있으면 먼 것은 그것으로 그리고, 걸어가면 바꾼다 */
+const lods=[],many=(n,l,sh=1)=>{if(!K[n]||!l.length)return null;if(!K[n+'~'])return mesh(n,l,sh);const e={l,a:mesh(n,l,sh),b:mesh(n+'~',l,0)};lods.push(e);return e.a};let lx=1e9,ly=1e9;
+const move=([X,Y])=>{if(Math.hypot(X-lx,Y-ly)<10)return;lx=X;ly=Y;const r=(c.lod||75)*(x.small?.6:1);for(const e of lods){const d=q=>Math.hypot(q[0]-X,q[1]-Y)<r;set(e.a,e.l.filter(d));set(e.b,e.l.filter(q=>!d(q)))}};
 const one=(n,X=0,Y=0,r=0,s=1,z=0)=>{const g=K[n];if(!g)return null;const o=box(g,mats.kit);o.scale.setScalar(g.userData.s*s);o.position.set(X,z,-Y);o.rotation.y=r;return o};
 const tops=[];names.forEach((s,i)=>{const W=new Wall;for(const b of x.near)if(b.s===s){const w=.9+rnd()*.14,k=(info.walls[s].tints||[[1,1,1]])[rnd()*(info.walls[s].tints?.length||1)|0];tops.push({s,...raise(b.h,b.p,info.walls[s],W,R,rnd,k.map(v=>v*w))})}if(W.i.length)box(W.geo(),M[i]);lit.push(M[i])});
 if(R.i.length)box(R.geo(),mats.roof);
 for(const[m,k]of Object.entries(c.pave||{})){const p=x.floor[m]?.userData.pave;if(p){p.tPave.value=pave;p.kPave.value=k[0];p.sPave.value=k[1]}}
 const r=c.dress?.({...x,G,K,T,one,many,tops,box,pic,info,mats,lit,once,base,rnd})||{};
-return{G,lit,...r,free(){for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}
+move(x.me);return{G,lit,move,...r,free(){for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}

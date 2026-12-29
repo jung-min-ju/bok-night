@@ -54,7 +54,7 @@ def bake(f, out, px=1024, spp=24, sun=1.0, flood=()):
     S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 3; S.view_settings.view_transform = 'Standard'; S.render.image_settings.file_format = 'PNG'
     from PIL import Image
     def shot(p, w_, h_):
-        S.render.filepath = '/tmp/bake.png'; bpy.ops.render.render(write_still=True); im = Image.open('/tmp/bake.png').convert('RGB').resize((w_, h_), Image.LANCZOS); im.save(p, quality=78, method=6); return im
+        S.render.filepath = f'/tmp/bake{os.getpid()}.png'; bpy.ops.render.render(write_still=True); im = Image.open(f'/tmp/bake{os.getpid()}.png').convert('RGB').resize((w_, h_), Image.LANCZOS); im.save(p, quality=78, method=6); return im
     for m, p, em, off in mats.values():
         if off: p.inputs['Base Color'].default_value = (*hexc(off), 1)
     bg.inputs[1].default_value = .62; a = shot(out+'.webp', 1024, 1024)
