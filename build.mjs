@@ -9,7 +9,7 @@ if(!process.env.PREVIEW){const cut=(a,b)=>{if(html.split(a).length!==2)throw new
 cut("new URLSearchParams(location.search).has('preview')",'false');html=html.replace(/if\(PREVIEW\)window\.__t=\{.*?\};\n/s,'');if(html.includes('__t'))throw new Error('빌드: 시험용 도구가 남음')}
 if(site.rehearsal)html=html.replace('if(REHEARSAL){','{');else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 임시 버튼 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
-fs.copyFileSync('web/og.jpg',out+'/og.jpg');
+fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.copyFileSync('web/fireworks.js',out+'/fireworks.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
 fs.copyFileSync(nm+'three/build/three.module.min.js',out+'/three.module.min.js');fs.copyFileSync(nm+'three/LICENSE',out+'/three.LICENSE.txt');
 let css='';for(const f of['hahmlet','noto-sans-kr']){const d=nm+'@fontsource-variable/'+f;css+=fs.readFileSync(d+'/index.css','utf8');fs.cpSync(d+'/files',out+'/fonts/files',{recursive:true});fs.copyFileSync(d+'/LICENSE',`${out}/fonts/${f}.LICENSE.txt`)}
