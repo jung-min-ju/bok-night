@@ -1,6 +1,8 @@
 {
-  // 실제 주소는 site.json의 address로 정한다
-  "name": "newyear-fireworks",
+  // site.json의 address와 같아야 한다
+  "name": "bok-night",
+  // GitHub에서 자동 배포할 때도 시험을 통과해야 배포된다
+  "build": { "command": "npm test && npm run build" },
   "main": "src/server.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "public" },

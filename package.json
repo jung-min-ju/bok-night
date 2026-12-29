@@ -6,11 +6,12 @@
     "build": "node build.mjs",
     "dev": "npm run build && wrangler dev",
     "test": "node --test test/rules.test.mjs",
-    "deploy": "npm test && npm run build && wrangler deploy --name $(node -p \"require('./site.json').address\")"
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "@fontsource-variable/hahmlet": "^6.0.1",
     "@fontsource-variable/noto-sans-kr": "^6.0.1",
+    "https-proxy-agent": "^9.1.2",
     "playwright": "^1.0.0",
     "three": "0.170.0",
     "wrangler": "^4.0.0",
