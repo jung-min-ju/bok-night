@@ -2,7 +2,7 @@
 import WebSocket from 'ws';import {HttpsProxyAgent} from 'https-proxy-agent';import fs from 'node:fs';
 const U=process.env.URL,SECS=+process.env.SECS||70,px=process.env.HTTPS_PROXY,opt={origin:U,...(px?{agent:new HttpsProxyAgent(px)}:{}),...(process.env.NODE_EXTRA_CA_CERTS?{ca:fs.readFileSync(process.env.NODE_EXTRA_CA_CERTS)}:{})},t0=Date.now(),s=()=>((Date.now()-t0)/1000).toFixed(1);
 let bad=0,okN=0,ver='';const gaps=[];
-const go=(i,down=0)=>{const w=new WebSocket(U.replace('https','wss')+'/api/live?c=seoul',opt);let iv,seen=0;w.on('open',()=>{w.send(JSON.stringify({t:'j',n:'시험',l:[0,0,0,0,0,0],x:i,y:1,h:0,k:Date.now()}));iv=setInterval(()=>w.readyState===1&&w.send('p'),5000)});
+const go=(i,down=0)=>{const w=new WebSocket(U.replace('https','wss')+'/api/live?c=seoul',opt);let iv,seen=0;w.on('open',()=>{w.send(JSON.stringify({t:'j',n:0,l:[0,0,0,0,0,0],x:i,y:1,h:0,k:Date.now()}));iv=setInterval(()=>w.readyState===1&&w.send('p'),5000)});
 w.on('message',m=>{const d=m.toString();if(d[0]!=='{')return;const j=JSON.parse(d);if(j.t==='w'){if(down)gaps.push((Date.now()-down)/1000);console.log(s(),'#'+i,'입장',down?'(끊긴 뒤 '+((Date.now()-down)/1000).toFixed(1)+'초)':'','다른 사람',j.p.length)}});
 w.on('error',e=>console.log(s(),'#'+i,'오류',e.message));w.on('close',c=>{clearInterval(iv);console.log(s(),'#'+i,'끊김',c);const at=down||Date.now();setTimeout(()=>go(i,at),2000*(.7+Math.random()*.6))})};
 for(let i=0;i<3;i++)go(i);

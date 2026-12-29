@@ -4,6 +4,7 @@
 
 - `site.json`: 이름, 주소. 여기만 바꾸면 화면, 제목, 공유 태그가 모두 바뀐다. `url`은 첫 배포 뒤 실제 주소로 채운다
 - `web/`: 화면 원본과 도시 지도. `src/server.js`: 서버, `src/rules.js`: 입력 검사, 정원, 요금 계산
+- `tools/fix-walls.py`: 지도에서 겹친 건물 정리. `web/data.json`을 새로 만들면 다시 실행한다 (`npm test`가 겹친 벽을 찾아낸다)
 - `npm install`, `npm run dev`(내 컴퓨터에서 실행), `npm test`, `npm run deploy`
 - `main`에 올리면 Cloudflare가 시험과 빌드를 거쳐 배포한다 (Workers Builds). 지금 배포된 커밋은 사이트의 `/version.txt`에서 본다
 - `HOW_I_USE_CLAUDE.md`: Claude를 어떻게 썼는지 적은 기록, `CLAUDE.md`: Claude가 따르는 작업 방식

@@ -46,7 +46,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:0 0 max(8px,env(safe-area-
 #stick{display:none;margin-right:auto;width:116px;height:116px;border-radius:50%;background:#0b173080;border:2px solid #ffffff70;touch-action:none;position:relative}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff}
 @media(pointer:coarse){#stick{display:block}#hint{display:none}}
-button,select,summary,input[type=text]{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:#0b1730d9;color:#fff}
+button,select,summary{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:#0b1730d9;color:#fff}
 button,select,summary{cursor:pointer}
 button.go{background:#ffcf5c;color:#2b1a00;font-weight:600}
 button:disabled{opacity:.7;cursor:default}
@@ -69,7 +69,7 @@ input[type=range]{width:100%;height:32px;accent-color:#ffcf5c}
 #me{position:fixed;right:0;top:0;bottom:0;width:min(400px,44vw);background:#0b1730f2;color:#fff;padding:24px;overflow-y:auto;display:grid;gap:16px;align-content:start}
 #done{position:sticky;bottom:0;box-shadow:0 0 0 12px #0b1730}
 #me h2{font:700 28px/1.3 "Hahmlet Variable",serif;margin:0}
-#me input{width:100%;background:#fff;color:#0b1730}
+#nick select{background:#fff;color:#0b1730}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
 legend{padding:0 0 6px;font-weight:600}
 #me fieldset button{background:#274064;padding:8px 14px}
@@ -90,7 +90,7 @@ body.edit header,body.edit footer,body.edit #side,body.edit #tag,body.edit #tags
 </div></details></div>
 <footer><div id="act"><p id="hint">방향키나 WASD로 걷고 Shift로 달려요. 화면을 끌면 둘러봐요.</p><div id="stick" aria-hidden="true"><i></i></div><button id="fire" class="go" disabled>0시에 불꽃이 열려요</button></div><nav id="nav" aria-label="도시"></nav>
 <p id="src">지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, Overture Maps. 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></footer>
-<section id="me" aria-label="내 캐릭터 꾸미기"><h2>내 캐릭터</h2><label>이름<input id="nm" type="text" maxlength="10" autocomplete="off" placeholder="다른 사람에게도 보여요"></label><div id="opts" style="display:grid;gap:14px"></div><button id="done" class="go">거리로 나가기</button></section>
+<section id="me" aria-label="내 캐릭터 꾸미기"><h2>내 캐릭터</h2><fieldset id="nick"><legend>별명 (다른 사람에게 이렇게 보여요)</legend><select id="nk0" aria-label="별명 앞말"></select><select id="nk1" aria-label="별명 동물"></select><button id="nkr" type="button">다시 뽑기</button></fieldset><div id="opts" style="display:grid;gap:14px"></div><button id="done" class="go">거리로 나가기</button></section>
 <script type="module">
 /* 첫 도시 지도는 three.js를 기다리지 않고 바로 받기 시작한다 */
 const first={},early=id=>first[id]=fetch('./data/'+id+'.json').catch(()=>null);{const h=location.hash.slice(1);const at=[['sydney',13],['seoul',15],['taipei',16],['dubai',20],['paris',23],['london',24],['newyork',29]];early(/^(sydney|seoul|taipei|hongkong|dubai|paris|london|newyork)$/.test(h)?h:(at.find(([,t])=>Date.UTC(2026,11,31,t+1)>Date.now())||at[1])[0])}
@@ -288,14 +288,15 @@ const bin=o=>{S.remove(o);for(const g of[...o.userData.hi||[],...o.userData.lo||
 const pose=(o,ph,a)=>{const{L,A,hd,hb}=o.userData,s=Math.sin(ph);L[0].rotation.x=s*a*(hb?.45:.75);L[1].rotation.x=-s*a*(hb?.45:.75);A[0].rotation.x=-s*a*.65;A[1].rotation.x=s*a*.65;o.position.y=Math.abs(Math.cos(ph))*a*.035;hd.rotation.z=s*a*.03};
 
 const store={get(){try{return JSON.parse(localStorage.getItem('newyear-me'))}catch{return null}},set(v){try{localStorage.setItem('newyear-me',JSON.stringify(v))}catch{}}};
-const look={hair:'bob',hc:OPT.hc[0],skin:OPT.skin[0],top:'coat',tc:OPT.tc[0],acc:'scarf',name:''};
-{const v=store.get();if(v)for(const k in look){if(k==='name'?typeof v.name==='string':OPT[k].some(e=>(Array.isArray(e)?e[0]:e)===v[k]))look[k]=k==='name'?v.name.slice(0,10):v[k]}}
+const look={hair:'bob',hc:OPT.hc[0],skin:OPT.skin[0],top:'coat',tc:OPT.tc[0],acc:'scarf'};const NICK=__NICK__,NN=NICK[0].length*NICK[1].length,nick=n=>Number.isInteger(n)&&n>=0&&n<NN?NICK[0][n/NICK[1].length|0]+' '+NICK[1][n%NICK[1].length]:'손님',roll=()=>Math.random()*NN|0;let nk=roll();
+{const v=store.get();if(v){for(const k in look)if(OPT[k].some(e=>(Array.isArray(e)?e[0]:e)===v[k]))look[k]=v[k];if(nick(v.nick)!=='손님')nk=v.nick;else store.set({...look,nick:nk})}}
 const me={p:[0,0],yaw:0,pitch:-.1,head:0,v:0,ph:0,dist:4.6,o:null},shade=new T.Mesh(new T.CircleGeometry(.42,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));shade.position.y=.02;S.add(shade);
-const dress=()=>{if(me.o)bin(me.o);me.o=person(look);S.add(me.o);$('tag').textContent=look.name||'나'};
+const dress=()=>{if(me.o)bin(me.o);me.o=person(look);S.add(me.o)};
 const NAMES={hair:'머리 모양',hc:'머리 색',skin:'피부 색',top:'옷',tc:'옷 색',acc:'소품'};
 for(const k in NAMES){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=NAMES[k];f.append(l);OPT[k].forEach((e,i)=>{const b=document.createElement('button'),v=Array.isArray(e)?e[0]:e;b.type='button';b.dataset.k=k;b.dataset.v=v;if(Array.isArray(e))b.textContent=e[1];else{b.className='sw';b.style.setProperty('--c',e);b.setAttribute('aria-label',NAMES[k]+' '+(i+1))}b.onclick=()=>{look[k]=v;sync();dress()};f.append(b)});$('opts').append(f)}
-const sync=()=>{for(const b of $('opts').querySelectorAll('button'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)};sync();$('nm').value=look.name;$('nm').oninput=e=>{look.name=e.target.value.trim();$('tag').textContent=look.name||'나'};
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let edit=true;const setEdit=v=>{edit=v;$('me').hidden=!v;document.body.classList.toggle('edit',v);if(!v){store.set(look);$('c').focus({preventScroll:true});net.join()}size()};$('done').onclick=()=>setEdit(false);$('edit').onclick=()=>setEdit(true);
+const sync=()=>{for(const b of $('opts').querySelectorAll('button'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)};sync();
+const showNick=()=>{const m=NICK[1].length;$('nk0').value=nk/m|0;$('nk1').value=nk%m;$('tag').textContent=nick(nk)};NICK.forEach((l,i)=>{const s=$('nk'+i);s.append(...l.map((t,j)=>new Option(t,j)));s.onchange=()=>{nk=+$('nk0').value*NICK[1].length+ +$('nk1').value;showNick()}});$('nkr').onclick=()=>{nk=roll();showNick()};showNick();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let edit=true;const setEdit=v=>{edit=v;$('me').hidden=!v;document.body.classList.toggle('edit',v);if(!v){store.set({...look,nick:nk});$('c').focus({preventScroll:true});net.join()}size()};$('done').onclick=()=>setEdit(false);$('edit').onclick=()=>setEdit(true);
 
 /* 조작 */
 const key=new Set,mv={x:0,y:0};const KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run'};
@@ -310,15 +311,15 @@ const net=(()=>{let ws=null,city='',tries=0,timer=0,sent='',at=0,beat=0,ok=false
 const mine=()=>({x:+me.p[0].toFixed(2),y:+me.p[1].toFixed(2),h:+(me.head%6.28318).toFixed(2)});
 const show=(c,w)=>{if(!cur)return;$('who').textContent=ok?(c>1?`지금 ${cur.n.split(' ')[0]}에 ${c.toLocaleString()}명이 함께 있어요`:'이 도시에 가장 먼저 도착했어요')+(w>c?`. 전체 ${w.toLocaleString()}명`:''):'함께 보기에 자리가 나면 연결할게요.'};
 const clear=()=>{for(const o of others.values())drop(o);others.clear()},drop=o=>{bin(o.o);o.tag.remove()};
-const add=([id,n,l,x,y,h])=>{const v=others.get(id);if(v)drop(v);const o=person(Object.fromEntries(IDX.map((k,i)=>[k,val(k,l[i])])),LO),tag=document.createElement('div');tag.className='tag';tag.textContent=n||'손님';$('tags').append(tag);S.add(o);o.rotation.y=Math.PI-h;others.set(id,{o,tag,x,y,h,p:[x,y],ph:0,v:0})};
+const add=([id,n,l,x,y,h])=>{const v=others.get(id);if(v)drop(v);const o=person(Object.fromEntries(IDX.map((k,i)=>[k,val(k,l[i])])),LO),tag=document.createElement('div');tag.className='tag';tag.textContent=nick(n);$('tags').append(tag);S.add(o);o.rotation.y=Math.PI-h;others.set(id,{o,tag,x,y,h,p:[x,y],ph:0,v:0})};
 const shut=()=>{clearInterval(beat);clearTimeout(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}open=ok=false;clear()};
 const later=()=>{clearTimeout(timer);const d=Math.min(++tries>9?600:60,2**tries)*(.7+Math.random()*.6);timer=setTimeout(()=>join(),d*1000)};
-const hello=()=>{if(!open)return;const p=mine();sent='';ws.send(JSON.stringify({t:'j',n:look.name,l:IDX.map(k=>OPT[k].findIndex(e=>(Array.isArray(e)?e[0]:e)===look[k])),k:Date.now(),...p}))};
+const hello=()=>{if(!open)return;const p=mine();sent='';ws.send(JSON.stringify({t:'j',n:nk,l:IDX.map(k=>OPT[k].findIndex(e=>(Array.isArray(e)?e[0]:e)===look[k])),k:Date.now(),...p}))};
 function join(){if(edit||!G)return;if(ws&&city===cur.id)return hello();shut();city=cur.id;let live=0;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live?c='+city);
 w.onopen=()=>{open=true;live=performance.now();hello();beat=setInterval(()=>{if(performance.now()-live>75000)return w.onclose();w.send('p')},25000)};
 w.onclose=()=>{shut();show();later()};
 w.onmessage=e=>{live=performance.now();if(e.data==='q')return;const d=JSON.parse(e.data);
-if(d.t==='w'){tries=0;ok=true;if(d.k)skew=d.now-(Date.now()+d.k)/2;clear();d.p.forEach(add);$('who').textContent='';if(d.n!==look.name)note('그 이름은 다른 사람에게 "손님"으로 보여요.')}
+if(d.t==='w'){tries=0;ok=true;if(d.k)skew=d.now-(Date.now()+d.k)/2;clear();d.p.forEach(add);$('who').textContent='';}
 else if(d.t==='a')add(d.p);else if(d.t==='l'){const o=others.get(d.id);if(o){drop(o);others.delete(d.id)}}
 else if(d.t==='s')for(const[id,x,y,h]of d.p){const o=others.get(id);if(o){if(Math.hypot(x-o.p[0],y-o.p[1])>25)o.p=[x,y];o.x=x;o.y=y;o.h=h}}
 else if(d.t==='f'){const o=others.get(d.id);if(o)shootFrom(o)}else if(d.t==='n')show(d.c,d.w)}}

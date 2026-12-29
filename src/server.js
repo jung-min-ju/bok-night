@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { CITIES, LIMIT, cleanName, cleanLook, cleanPos, canFire, pickStreet, usage, cleanWeather } from './rules.js';
+import { CITIES, LIMIT, cleanNick, cleanLook, cleanPos, canFire, pickStreet, usage, cleanWeather } from './rules.js';
 
 /* 구조
    Lobby 1개: 거리마다 몇 명인지 알고 새 접속을 배정한다. 쓴 돈을 추정해 예산에서 멈추고, 날씨도 10분마다 받는다.
@@ -174,7 +174,7 @@ export class Block extends DurableObject {
     if (d.t === 'j') {
       const l = cleanLook(d.l), p = cleanPos(city, d.x, d.y, d.h);
       if (!l || !p) return;
-      Object.assign(a, { n: cleanName(d.n), l, p, t: now }); ws.serializeAttachment(a);
+      Object.assign(a, { n: cleanNick(d.n), l, p, t: now }); ws.serializeAttachment(a);
       const o = []; for (const w of this.rooms.get(a.room)) { const b = this.who.get(w); if (w !== ws && b.l) o.push([b.id, b.n, b.l, ...b.p]); }
       ws.send(JSON.stringify({ t: 'w', id: a.id, n: a.n, now, k: typeof d.k === 'number' ? d.k : 0, p: o }));
       this.cast(a.room, { t: 'a', p: [a.id, a.n, a.l, ...a.p] }, ws);
