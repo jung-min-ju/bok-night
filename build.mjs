@@ -1,10 +1,11 @@
 // web/ 원본을 public/ 배포본으로 만든다. 도시 지도는 하나씩 따로 받게 나눈다.
 // PREVIEW=1 이면 시험용 도구(?preview)를 남긴다. 배포본에는 들어가지 않는다.
 import fs from 'node:fs';import {createHash} from 'node:crypto';
+import {NICK} from './src/rules.js';
 const out=process.env.OUT||'public',nm='node_modules/';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out+'/data',{recursive:true});fs.mkdirSync(out+'/fonts/files',{recursive:true});
 const site=JSON.parse(fs.readFileSync('site.json','utf8')),esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let html=fs.readFileSync('web/index.html','utf8').replaceAll('__NAME__',()=>esc(site.name)).replaceAll('__TAG__',()=>esc(site.tagline)).replaceAll('__URL__',()=>esc(site.url));
+let html=fs.readFileSync('web/index.html','utf8').replaceAll('__NAME__',()=>esc(site.name)).replaceAll('__TAG__',()=>esc(site.tagline)).replaceAll('__URL__',()=>esc(site.url)).replace('__NICK__',()=>JSON.stringify(NICK));
 if(!process.env.PREVIEW){const cut=(a,b)=>{if(html.split(a).length!==2)throw new Error('빌드: '+a.slice(0,40));html=html.replace(a,()=>b)};
 cut("new URLSearchParams(location.search).has('preview')",'false');html=html.replace(/if\(PREVIEW\)window\.__t=\{.*?\};\n/s,'');if(html.includes('__t'))throw new Error('빌드: 시험용 도구가 남음')}
 if(site.rehearsal)html=html.replace('if(REHEARSAL){','{');else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 임시 버튼 처리 실패');

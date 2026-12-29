@@ -20,13 +20,13 @@ export const LIMIT = {
 };
 const LOOK_SIZES = [4, 5, 4, 4, 6, 4]; // hair, hc, skin, top, tc, acc
 
-// 닉네임은 다른 사람 화면에 보인다. 완벽한 필터는 아니고 흔한 욕설과 링크만 막는다.
-const BAD = /씨발|시발|씨팔|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|개새|좆|존나|보지|자지|섹스|니미|느금|창녀|fuck|shit|bitch|cunt|nigg|faggot|https?|www\.|\.com/i;
-export function cleanName(v) {
-  if (typeof v !== 'string') return '';
-  const s = [...v.normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 10).join('');
-  return BAD.test(s.replace(/[\s._\-*~!0-9]/g, '')) || BAD.test(s) ? '' : s;
-}
+// 다른 사람에게 보이는 별명: 앞말 + 동물. 브라우저는 번호만 보내서 글자를 보낼 길이 없다.
+// 어떤 조합도 놀리는 말이 되지 않게 고른다. 화면(web/index.html)에는 build.mjs가 넣어 준다.
+export const NICK = [
+  ['졸린', '신난', '설레는', '포근한', '반짝이는', '느긋한', '씩씩한', '다정한', '용감한', '노래하는', '춤추는', '산책하는', '별 보는', '떡국 먹는', '꿈꾸는', '웃는', '달리는', '여행하는', '행복한', '명랑한', '상냥한', '손 흔드는', '목도리 두른', '소원 비는'],
+  ['고양이', '펭귄', '토끼', '다람쥐', '수달', '여우', '부엉이', '고슴도치', '판다', '코알라', '사슴', '참새', '거북이', '돌고래', '햄스터', '알파카', '기린', '너구리', '병아리', '아기 양', '두루미', '해달', '나무늘보', '쿼카'],
+];
+export const cleanNick = v => (Number.isInteger(v) && v >= 0 && v < NICK[0].length * NICK[1].length ? v : null);
 export function cleanLook(v) {
   if (!Array.isArray(v) || v.length !== LOOK_SIZES.length) return null;
   return v.every((n, i) => Number.isInteger(n) && n >= 0 && n < LOOK_SIZES[i]) ? v : null;
