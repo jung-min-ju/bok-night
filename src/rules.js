@@ -61,7 +61,9 @@ export const usage = {
 
 export function cleanWeather(a) {
   if (!Array.isArray(a) || a.length !== Object.keys(CITIES).length) return null;
-  const w = a.map(x => [x?.current?.temperature_2m, x?.current?.weather_code, x?.current?.cloud_cover]);
   const ok = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  // 바람(m/s, 불어오는 방향)은 없어도 되는 값이라, 이상하면 그 값만 비우고 기온과 날씨는 쓴다
+  const or = (v, lo, hi) => (ok(v, lo, hi) ? v : null);
+  const w = a.map(x => x?.current).map(c => [c?.temperature_2m, c?.weather_code, c?.cloud_cover, or(c?.wind_speed_10m, 0, 90), or(c?.wind_direction_10m, 0, 360), or(c?.wind_gusts_10m, 0, 120)]);
   return w.every(([t, c, k]) => ok(t, -70, 60) && ok(c, 0, 99) && ok(k, 0, 100)) ? w : null;
 }

@@ -100,7 +100,7 @@ export class Lobby extends DurableObject {
     this.wxTry = Date.now();
     try {
       const c = Object.values(CITIES), base = this.env.WEATHER_URL || 'https://api.open-meteo.com/v1/forecast';
-      const r = await fetch(`${base}?latitude=${c.map(x => x.la)}&longitude=${c.map(x => x.lo)}&current=temperature_2m,weather_code,cloud_cover`, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(`${base}?latitude=${c.map(x => x.la)}&longitude=${c.map(x => x.lo)}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms`, { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error('weather ' + r.status);
       const w = cleanWeather(await r.json());
       if (!w) throw new Error('weather value');
