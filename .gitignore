@@ -3,3 +3,4 @@ public/
 .wrangler/
 .dev.vars
 *.tgz
+__pycache__/

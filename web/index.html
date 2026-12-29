@@ -55,6 +55,7 @@ body.show:not(.touch) #stick:not(:active){opacity:0}
 footer{position:fixed;left:0;right:0;bottom:0;padding:0 max(2.4vw,14px) max(6px,env(safe-area-inset-bottom));display:grid;gap:6px;pointer-events:none}
 #act{display:flex;justify-content:flex-end;align-items:end;gap:8px}
 #act>*{pointer-events:auto}
+#act{position:relative}#toys{position:absolute;right:0;bottom:52px;display:flex;gap:8px}@media(max-width:350px){#toys{bottom:calc(100% + 8px)}}#toys button{width:44px;padding:0;font-size:22px;line-height:1}#toys.wait button{opacity:.55}
 #hint{margin:0 auto;color:#fff;text-shadow:0 1px 8px #050b1c;font-size:14px;pointer-events:none}
 #stick{display:none;margin-right:auto;width:116px;height:116px;border-radius:50%;background:#0b173080;border:2px solid #ffffff70;touch-action:none;position:relative}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff}
@@ -106,7 +107,7 @@ body.edit header,body.edit nav,body.edit footer,body.edit #side,body.edit #tags,
 <button id="now">실제 시간으로</button>
 <label>날씨 바꾸기<select id="wx"><option value="">받은 날씨</option><option value="clear">맑음</option><option value="cloud">흐림</option><option value="rain">비</option><option value="snow">눈</option><option value="fog">안개</option></select></label>
 </div></details></div>
-<footer><div id="act"><p id="hint">방향키로 걷고, 끌어서 둘러봐요</p><div id="stick" aria-hidden="true"><i></i></div><button id="fire" class="go" hidden>불꽃 쏘기</button></div>
+<footer><div id="act"><p id="hint">방향키로 걷고, 끌어서 둘러봐요</p><div id="stick" aria-hidden="true"><i></i></div><div id="toys" role="group" aria-label="놀기" hidden><button aria-label="손 흔들기">👋</button><button aria-label="춤추기">💃</button><button aria-label="불꽃 막대">🎇</button><button aria-label="눈 뭉치 던지기">❄️</button></div><button id="play" aria-expanded="false" aria-controls="toys" hidden>놀기</button><button id="fire" class="go" hidden>불꽃 쏘기</button></div>
 <div id="low"><span id="pop" hidden></span><p id="src"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, Overture Maps, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div></footer>
 <section id="me" aria-label="내 캐릭터 꾸미기"><h2>내 캐릭터</h2><fieldset id="nick"><legend>별명 (다른 사람에게 이렇게 보여요)</legend><select id="nk0" aria-label="별명 앞말"></select><select id="nk1" aria-label="별명 동물"></select><button id="nkr" type="button">다시 뽑기</button></fieldset><div id="opts" style="display:grid;gap:14px"></div><button id="done" class="go">거리로 나가기</button></section>
 <script type="module">
@@ -325,7 +326,7 @@ $('c').addEventListener('wheel',e=>{e.preventDefault();me.dist=Math.max(2.4,Math
 
 /* 함께 보기 */
 const others=new Map(),IDX=['hair','hc','skin','top','tc','acc'],val=(k,i)=>{const e=OPT[k][i]??OPT[k][0];return Array.isArray(e)?e[0]:e};
-const net=(()=>{let ws=null,city='',tries=0,timer=0,sent='',at=0,beat=0,ok=false,open=false;
+const net=(()=>{let ws=null,city='',tries=0,timer=0,sent='',at=0,beat=0,my='',ok=false,open=false;
 const mine=()=>({x:+me.p[0].toFixed(2),y:+me.p[1].toFixed(2),h:+(me.head%6.28318).toFixed(2)});
 const show=(c,w)=>{if(!cur)return;$('who').textContent=ok?(c>1?`지금 ${cur.n.split(' ')[0]}에 ${c.toLocaleString()}명이 함께 있어요`:'')+(w>c?` 전체 ${w.toLocaleString()}명`:''):'함께 보기에 자리가 나면 연결할게요.';const n=Math.max(c||0,w||0);$('pop').hidden=!ok||n<2;if(ok)$('pop').textContent=n.toLocaleString()+'명 접속 중'};
 const clear=()=>{for(const o of others.values())drop(o);others.clear()},drop=o=>{bin(o.o);o.tag.remove()};
@@ -337,11 +338,11 @@ function join(){if(edit||!G)return;if(ws&&city===cur.id)return hello();shut();ci
 w.onopen=()=>{open=true;live=performance.now();hello();beat=setInterval(()=>{if(performance.now()-live>75000)return w.onclose();w.send('p')},25000)};
 w.onclose=()=>{shut();show();later()};
 w.onmessage=e=>{live=performance.now();if(e.data==='q')return;const d=JSON.parse(e.data);
-if(d.t==='w'){tries=0;ok=true;if(d.k)skew=d.now-(Date.now()+d.k)/2;clear();d.p.forEach(add);$('who').textContent='';}
+if(d.t==='w'){tries=0;ok=true;my=d.id;if(d.k)skew=d.now-(Date.now()+d.k)/2;clear();d.p.forEach(add);$('who').textContent='';}
 else if(d.t==='a')add(d.p);else if(d.t==='l'){const o=others.get(d.id);if(o){drop(o);others.delete(d.id)}}
-else if(d.t==='s')for(const[id,x,y,h]of d.p){const o=others.get(id);if(o){if(Math.hypot(x-o.p[0],y-o.p[1])>25)o.p=[x,y];o.x=x;o.y=y;o.h=h}}
+else if(d.t==='s'){for(const[id,x,y,h]of d.p){const o=others.get(id);if(o){if(Math.hypot(x-o.p[0],y-o.p[1])>25)o.p=[x,y];o.x=x;o.y=y;o.h=h}}for(const[id,k,to]of d.e||[]){const o=others.get(id);if(o)play?.start(o,k,to===my?me:others.get(to))}}
 else if(d.t==='f'){const o=others.get(d.id);if(o)shootFrom(o)}else if(d.t==='n')show(d.c,d.w)}}
-return{on:()=>ok,join,fire(){if(ok&&!shift)ws.send('{"t":"f"}')},move(ms){if(!ok||ms-at<350||edit)return;const s=JSON.stringify({t:'m',...mine()});if(s!==sent){at=ms;sent=s;ws.send(s)}}}})();
+return{on:()=>ok,join,fire(){if(ok&&!shift)ws.send('{"t":"f"}')},play(k,to){if(ok)ws.send(JSON.stringify({t:'e',k,to}))},move(ms){if(!ok||ms-at<350||edit)return;const s=JSON.stringify({t:'m',...mine()});if(s!==sent){at=ms;sent=s;ws.send(s)}}}})();
 const nv2=new T.Vector3;function crowd(dt,ms){net.move(ms);const near=[];for(const o of others.values()){const dx=o.x-o.p[0],dy=o.y-o.p[1],d=Math.hypot(dx,dy),k=Math.min(1,dt*5);o.p[0]+=dx*k;o.p[1]+=dy*k;o.v+=(Math.min(7.5,d*5)-o.v)*Math.min(1,dt*8);o.ph+=dt*(o.v>4?10.5:o.v*2.6);pose(o.o,o.ph,Math.min(1,o.v/3));o.o.position.x=o.p[0];o.o.position.z=-o.p[1];o.o.rotation.y=turn(o.o.rotation.y,Math.PI-o.h,Math.min(1,dt*9));o.d=Math.hypot(o.p[0]-me.p[0],o.p[1]-me.p[1]);near.push(o)}
 near.sort((a,b)=>a.d-b.d).forEach((o,i)=>{let v=!edit&&i<12&&o.d<35;if(v){nv2.set(o.o.position.x,2.08,o.o.position.z).project(cam);v=nv2.z<1&&Math.abs(nv2.x)<1.1;if(v)o.tag.style.transform=`translate(${(nv2.x+1)/2*innerWidth}px,${(1-nv2.y)/2*innerHeight}px) translate(-50%,-100%)`}o.tag.style.visibility=v?'visible':'hidden'})}
 let noteT=0;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>$('note').hidden=true,5000)};
@@ -365,6 +366,11 @@ const seeded=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imu
 const shootFrom=o=>{if(rockets.length>40)return;const a=o.h,x=o.x+Math.sin(a)*45,y=o.y+Math.cos(a)*45;rockets.push({x,z:-y,y:2,h:42,s:40,k:16,c:col(cur.f[Math.random()*3|0])})};
 let flashAt=0;const burst=r=>{const n=130+Math.random()*80|0,rg=Math.random()<.25,w=col(cur.f[Math.random()*3|0]);for(let i=0;i<n;i++){const a=Math.random()*6.283,u=rg?(Math.random()-.5)*.15:Math.random()*2-1,s=Math.sqrt(1-u*u),q=r.k*1.15*(rg?1:.75+Math.random()*.3);spark(r.x,r.y,r.z,Math.cos(a)*s*q,u*q,Math.sin(a)*s*q,i%4?r.c:w,1.8+Math.random()*1.1)}const t=performance.now();if(!calm&&t-flashAt>450){flashAt=t;flash.color.copy(r.c);flash.intensity=.4}};
 $('fire').onclick=()=>{shoot(1);net.fire()};
+
+/* 기다리며 놀기: 첫 화면을 늦추지 않게 따로 받는다. 못 받으면 버튼이 나오지 않는다 */
+let play=null;import('./play.js').then(m=>{play=m.default({T,S,dot,calm,small,me,mobs:()=>mobs,others,send:net.play});$('play').hidden=false}).catch(e=>console.warn(e));
+{const box=$('toys'),b=$('play'),use=(k,e)=>{if(e?.detail)e.currentTarget.blur();if(edit||document.body.classList.contains('show')||!play?.mine(k))return;box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),play.cool)};b.onclick=e=>{box.hidden=!box.hidden;b.setAttribute('aria-expanded',!box.hidden);if(e.detail)b.blur()};[...box.children].forEach((x,k)=>x.onclick=e=>use(k,e));
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;const k=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(k>=0)use(k)})}
 
 /* 비와 눈: 내 주변에만 */
 const PN=1600,pp=new Float32Array(PN*6),sp=new Float32Array(PN*3);for(let i=0;i<PN;i++){const x=(Math.random()-.5)*44,y=Math.random()*22,z=(Math.random()-.5)*44;pp.set([x,y,z,x+.03,y+.6,z],i*6);sp.set([x,y,z],i*3)}
@@ -403,7 +409,7 @@ dress();await go(C.find(c=>'#'+c.id===location.hash)||soon());setEdit(!store.get
 if(!PREVIEW)$('lab').remove();
 /* 기기 시계가 틀려도 0시가 맞게, 정적 파일 응답의 서버 시각으로 맞춘다 */
 const sync0=async()=>{try{const a=Date.now(),r=await fetch('./version.txt',{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'))+500-(a+Date.now())/2;if(Math.abs(d-skew)>3000){skew=d;clearFx();tick()}}catch{}};sync0();setInterval(sync0,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync0()});
-if(PREVIEW)window.__t={get LM(){return LM},cam,S,at:s=>{shift=cur.at+s*1000-Date.now()-skew;tick()},get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render};
+if(PREVIEW)window.__t={get LM(){return LM},cam,S,get play(){return play},get mobs(){return mobs},others,at:s=>{shift=cur.at+s*1000-Date.now()-skew;tick()},get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render};
 const fwd=new T.Vector3,eye=new T.Vector3;let last=0,npcT=0;
 /* 느린 기기에서는 해상도를 단계별로 낮춘다. 낮춰도 빨라지지 않으면 되돌리고 멈춘다 */
 const pace={t:0,n:0,was:0,skip:0,done:false};function adapt(gap){if(pace.done)return;if(gap>250||document.hidden){pace.t=pace.n=0;pace.skip=30;return}if(pace.skip>0){pace.skip--;return}pace.t+=gap;if(++pace.n<90)return;const avg=pace.t/pace.n,q=R.getPixelRatio();pace.t=pace.n=0;if(pace.was&&avg>pace.was*.92){R.setPixelRatio(pace.q);size();pace.done=true;return}pace.was=0;if(avg<22)return;if(q<=1){pace.done=true;return}pace.was=avg;pace.q=q;pace.skip=15;R.setPixelRatio(Math.max(1,q*.8));size()}
@@ -418,7 +424,7 @@ me.ph+=dt*(me.v>4?10.5:me.v*2.6);const o=me.o;pose(o,me.ph,Math.min(1,me.v/3));o
 const party=(now()-cur.at)/1000,cheer=party>=0&&party<90,crew=net.on()?Math.max(small?4:7,mobs.length-others.size*2):mobs.length;npcT-=dt;if(!net.on()&&party>=0&&party<300&&npcT<0&&mobs.length){npcT=1.2+Math.random()*2.5;const m=mobs[Math.random()*mobs.length|0];shootFrom({x:m.p[0],y:m.p[1],h:Math.random()*6.28})}
 mobs.forEach((m,i)=>m.o.visible=i<crew);
 for(const m of mobs){if(!m.o.visible)continue;if(Math.hypot(m.p[0]-me.p[0],m.p[1]-me.p[1])>42){const a=Math.random()*6.28,d=16+Math.random()*16,q=spot(me.p[0]+Math.cos(a)*d,me.p[1]+Math.sin(a)*d);if(Math.hypot(q[0]-me.p[0],q[1]-me.p[1])<40)m.p=q}m.w-=dt;if(m.w<0){m.w=2+Math.random()*6;m.go=Math.random()<(cheer?.12:.65);m.h+=(Math.random()-.5)*1.6}const a=m.go?1:0;if(a){const X=m.p[0]+Math.sin(m.h)*m.s*dt,Y=m.p[1]+Math.cos(m.h)*m.s*dt;if(free(X,Y,.8)&&cell(X,Y)!==3)m.p=[X,Y];else m.h+=2.2*dt*3}m.ph+=dt*m.s*3*a;pose(m.o,m.ph,a*.7);{const A=m.o.userData.A;if(cheer&&!a){const k=Math.abs(Math.sin(sec*4+m.s*20));A[0].rotation.x=A[1].rotation.x=-2.7-k*.25;m.o.position.y=calm?0:k*.12}}m.o.position.x=m.p[0];m.o.position.z=-m.p[1];m.o.rotation.y=turn(m.o.rotation.y,Math.PI-m.h,Math.min(1,dt*6))}
-crowd(dt,ms);people();
+crowd(dt,ms);play?.step(dt);people();
 /* 카메라 */
 if(edit){const a=me.yaw+(calm?0:Math.sin(sec*.5)*.35),d=innerWidth<=640?4.4:3.4;cam.position.set(me.p[0]+Math.sin(a)*d,1.25,-(me.p[1]+Math.cos(a)*d));cam.rotation.set(-.08,Math.PI-a,0)}
 else{const pp=Math.max(me.pitch,-.06),cp=Math.cos(pp),bx=-Math.sin(me.yaw)*cp,by=-Math.cos(me.yaw)*cp;let d=.8;while(d<me.dist&&cell(me.p[0]+bx*(d+.5),me.p[1]+by*(d+.5))!==1)d+=.25;me.cd=me.cd===undefined?d:d<me.cd?d:me.cd+(d-me.cd)*Math.min(1,dt*4);cam.position.set(me.p[0]+bx*me.cd,1.75+Math.sin(pp)*me.cd,-(me.p[1]+by*me.cd));cam.rotation.set(-me.pitch,-me.yaw,0)}
@@ -433,7 +439,7 @@ if(snow.visible){for(let i=0;i<PN;i++){const j=i*3;let y=sp[j+1]-1.4*dt;if(y<0)y
 if(LM.hands.length&&ms-(LM.at||-1e9)>1000){LM.at=ms;const p=F[6].p.formatToParts(now()),g=k=>+p.find(x=>x.type===k).value,m=g('minute')+g('second')/60,h=g('hour')%12+m/60;for(const[q,k]of LM.hands)q.rotation.z=k==='h'?-h*Math.PI/6:-m*Math.PI/30}
 if(LM.ball){LM.ball.position.y=111-Math.max(0,Math.min(1,(past+60)/60))*20;LM.ball.rotation.y=sec*.4}
 /* 물에 비친 모습 */
-if(D.w.length&&(cur.id!=='seoul'&&cur.id!=='taipei'&&cur.id!=='newyork')&&seesWater(ms)&&(!small||(odd=!odd))){const flip=[G,fx],folk=[me.o,...mobs.map(m=>m.o),...[...others.values()].map(m=>m.o)].filter(o=>o.visible);for(const o of folk)o.visible=false;FL.visible=false;rain.visible&&(rain.userData.v=1);const rv=rain.visible,sv=snow.visible;rain.visible=snow.visible=shade.visible=false;for(const q of flip)q.scale.y*=-1;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setRenderTarget(RT);R.render(S,cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;for(const q of flip)q.scale.y*=-1;for(const o of folk)o.visible=true;FL.visible=shade.visible=true;rain.visible=rv;snow.visible=sv;wat.uniforms.r.value=RT.texture}
+if(D.w.length&&(cur.id!=='seoul'&&cur.id!=='taipei'&&cur.id!=='newyork')&&seesWater(ms)&&(!small||(odd=!odd))){const flip=[G,fx],folk=[me.o,...(play?[play.g]:[]),...mobs.map(m=>m.o),...[...others.values()].map(m=>m.o)].filter(o=>o.visible);for(const o of folk)o.visible=false;FL.visible=false;rain.visible&&(rain.userData.v=1);const rv=rain.visible,sv=snow.visible;rain.visible=snow.visible=shade.visible=false;for(const q of flip)q.scale.y*=-1;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setRenderTarget(RT);R.render(S,cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;for(const q of flip)q.scale.y*=-1;for(const o of folk)o.visible=true;FL.visible=shade.visible=true;rain.visible=rv;snow.visible=sv;wat.uniforms.r.value=RT.texture}
 R.render(S,cam)});
 }
 </script></body></html>
