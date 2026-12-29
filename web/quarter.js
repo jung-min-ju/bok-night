@@ -41,7 +41,7 @@ function setup(t,mat){if(T)return;T=t;
 const glow=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.a;')};m.userData.e=1.7;return m};
 mats={kit:glow(mat(0xffffff,{vertexColors:true,emissive:0xffffff})),roof:mat(0xffffff,{vertexColors:true}),tex:new Map}}
 /* 바닥 재질 셋에 도시별 무늬를 곱한다. 무늬가 없으면 원래 색 그대로 */
-export function paveable(m){m.userData.pave={tPave:{value:null},kPave:{value:0},sPave:{value:4}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.pave);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPave=(modelMatrix*vec4(position,1.)).xz;');
+function paveable(m){m.userData.pave={tPave:{value:null},kPave:{value:0},sPave:{value:4}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.pave);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPave=(modelMatrix*vec4(position,1.)).xz;');
 s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;uniform sampler2D tPave;uniform float kPave,sPave;').replace('#include <color_fragment>','#include <color_fragment>\nif(kPave>0.)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tPave,vPave/sPave).rgb,kPave);')};return m}
 
 const once=(k,f)=>{if(!cache.has(k)){const p=f();cache.set(k,p);p.catch(()=>cache.delete(k))}return cache.get(k)};
@@ -81,6 +81,6 @@ const move=([X,Y])=>{if(Math.hypot(X-lx,Y-ly)<10)return;lx=X;ly=Y;const r=(c.lod
 const one=(n,X=0,Y=0,r=0,s=1,z=0)=>{const g=K[n];if(!g)return null;const o=box(g,mats.kit);o.scale.setScalar(g.userData.s*s);o.position.set(X,z,-Y);o.rotation.y=r;return o};
 const tops=[];names.forEach((s,i)=>{const W=new Wall;for(const b of x.near)if(b.s===s){const w=.9+rnd()*.14,k=(info.walls[s].tints||[[1,1,1]])[rnd()*(info.walls[s].tints?.length||1)|0];tops.push({s,...raise(b.h,b.p,info.walls[s],W,R,rnd,k.map(v=>v*w))})}if(W.i.length)box(W.geo(),M[i]);lit.push(M[i])});
 if(R.i.length)box(R.geo(),mats.roof);
-for(const[m,k]of Object.entries(c.pave||{})){const p=x.floor[m]?.userData.pave;if(p){p.tPave.value=pave;p.kPave.value=k[0];p.sPave.value=k[1]}}
+for(const[m,k]of Object.entries(c.pave||{})){const f=x.floor[m];if(f&&!f.userData.pave){paveable(f);f.needsUpdate=true}const p=f?.userData.pave;if(p){p.tPave.value=pave;p.kPave.value=k[0];p.sPave.value=k[1]}}
 const r=c.dress?.({...x,G,K,T,one,many,tops,box,pic,info,mats,lit,once,base,rnd})||{};
 move(x.me);return{G,lit,move,...r,free(){for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}
