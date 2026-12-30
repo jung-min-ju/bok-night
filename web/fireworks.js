@@ -9,7 +9,7 @@ const PAL=[0xff4b4b,0xff8a2b,0xffd23f,0x59e36b,0x37d6d0,0x4a86ff,0x9a62ff,0xff62
 const grid=(cols,ratio,f)=>{const o=[],s=2/cols,h=1/ratio;for(let y=h-s/2;y>-h;y-=s)for(let x=-1+s/2;x<1;x+=s){const c=f(x,y,h);if(c)o.push([x,y,c])}return o};
 const frame=(o,ratio,n,c)=>{const h=1/ratio,s=2/n;for(let x=-1;x<=1.001;x+=s)o.push([x,h,c],[x,-h,c]);for(let y=h-s;y>-h+s/2;y-=s)o.push([-1,y,c],[1,y,c]);return o};
 const RED=hex(0xff2a3c),BLUE=hex(0x2f5bff),NAVY=hex(0x2447d8),GREEN=hex(0x18c060),WHITE=[.8,.84,.9],EDGE=[.3,.32,.38];
-const jack=(x,y)=>{/* 가로 60, 세로 30 */const X=Math.abs(x),Y=Math.abs(y);if(X<3||Y<3)return RED;if(X<5||Y<5)return WHITE;const s=x*y>0?1:-1,d=(y-s*x/2)/Math.hypot(1,.5),a=Math.abs(d);if(a>3)return NAVY;const side=x>0?-1:1;return a<2.1&&d*side>=-.15?RED:WHITE};
+const jack=(x,y)=>{/* 가로 60, 세로 30 */const X=Math.abs(x),Y=Math.abs(y);if(X<3||Y<3)return RED;if(X<5||Y<5)return WHITE;const s=x*y>0?1:-1,d=(y-s*x/2)/Math.hypot(1,.5),a=Math.abs(d);if(a>3)return NAVY;/* 깃대 쪽 위에서는 넓은 흰 띠가 붉은 띠보다 위에 온다. 바뀌면 거꾸로 단 깃발이 된다 */const side=x>0?1:-1;return a<2.1&&d*side>=-.15?RED:WHITE};
 const starIn=(x,y,r,n)=>{const d=Math.hypot(x,y);if(d>r)return false;const a=((Math.atan2(x,y)%(TAU/n))+TAU/n)%(TAU/n),k=Math.abs(a-TAU/n/2)/(TAU/n/2);return d<r*(.45+.55*k**1.6)};
 const flower=(petals,wide,c0,c1,mid)=>n=>{const o=[];for(let i=0;i<petals;i++){const a=i*TAU/petals;for(let r=.16;r<=1;r+=2.1/n){const w=wide*Math.sin(Math.PI*Math.min(1,(r-.04)/1.0)**1.25)**.6*.62,s=2.1/n;for(let t=-w;t<=w+1e-6;t+=s){const x=Math.sin(a)*r+Math.cos(a)*t,y=Math.cos(a)*r-Math.sin(a)*t,k=Math.abs(t)<s*.6&&r<.7?1:r;o.push([x*.72,y*.72,k===1&&r<.7?c1:c0.map((v,j)=>v*(.55+.45*r)+c1[j]*.12)])}}}for(let i=0;i<14;i++){const a=i*TAU/14;o.push([Math.sin(a)*.09,Math.cos(a)*.09,mid])}return o};
 export const PICTURES={
@@ -89,20 +89,20 @@ for(const[px,py,col,q=0,li=0]of pts){const t=o.t+(o.sweep?o.sweep(q,li):0),ox=o.
 if(!o.quiet)flashes.push([o.t,GOLD])};
 
 /* ── 순서표 ── */
-let script=[],next=0,key='';
-const plan=(id,colors,rn,n)=>{const L=[],on=(t,f)=>L.push([t,f]),F=colors.map(hex),any=()=>rn()<.5?F[rn()*F.length|0]:PAL[rn()*8|0],pick=a=>a[rn()*a.length|0],keep=()=>!calm||rn()<.34;
-const sky=(t,kind,az,el,d,r,ex={})=>{if(!ex.must&&!keep())return;const c=any(),e=any(),s=rn()*1e9|0;on(t-RISE,(v,now)=>{/* 건물 사이가 좁으면 앞쪽 불꽃을 트인 틈으로 모으고, 한곳이 번쩍이지 않게 반만 쏜다 */const g=v.sky,tight=t>20&&narrow(g)&&Math.abs(az)<1.2,half=tight&&t<34&&s%2;if(half)return;const p=at(v,v.yaw+(tight?g.m+az*g.w*.6:az),tight?Math.max(el,g.e+.12):el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
+let script=[],next=0,key='',base=0,was=['',0];
+const plan=(id,colors,rn,n)=>{const L=[],kr=seeded(n*31+7),on=(t,f,late=.7)=>L.push([t,f,late]),F=colors.map(hex),any=()=>rn()<.5?F[rn()*F.length|0]:PAL[rn()*8|0],pick=a=>a[rn()*a.length|0],/* 줄일지는 따로 뽑아, 남은 불꽃은 모두에게 같게 한다 */keep=()=>!calm||kr()<.34;
+const sky=(t,kind,az,el,d,r,ex={})=>{const c=any(),e=any(),s=rn()*1e9|0;if(!ex.must&&!keep())return;on(t-RISE,(v,now)=>{/* 건물 사이가 좁으면 앞쪽 불꽃을 트인 틈으로 모으고, 한곳이 번쩍이지 않게 반만 쏜다 */const g=v.sky,tight=t>20&&narrow(g)&&Math.abs(az)<1.2,half=tight&&t<34&&s%2;if(half)return;const p=at(v,v.yaw+(tight?g.m+az*g.w*.6:az),tight?Math.max(el,g.e+.12):el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
 const fan=(t,az,n,h,spread,c,gap)=>{if(!keep())return;on(t,(v,now)=>{const p=at(v,v.yaw+az,0,210),a=v.yaw+az;for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0;comet(p.x,p.z,Math.cos(a),Math.sin(a),q*spread,h,now+i*gap,c)}})};
 /* 0. 카운트다운 숫자: 0이 되는 순간 국기가 터진다 */
 if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1.2,.38+.34*y,.04+.24*y]),i>9?.5:.3,{t:now,life:1.06,k:9,cols:small?20:26,fat:1.8,rise:false,quiet:true,g:0,tw:0}));
 /* 1. 국기 */
-on(-RISE,(v,now)=>picture(v,PICTURES[id](small?38:50),.74,{t:now+RISE,life:6.4,cols:small?38:50}));
+on(-RISE,(v,now)=>picture(v,PICTURES[id](small?38:50),.74,{t:now+RISE,life:6.4,cols:small?38:50}),RISE+.7);
 for(const s of[-1,1]){fan(.1,s*.62,7,150,.5,F[0],.05);fan(1.6,s*.85,7,170,.5,F[1],.05);fan(3.2,s*.62,7,150,.5,F[2],.05);sky(.9,'chrys',s*1.15,.62,310,72);sky(2.6,'peony',s*1.4,.7,320,80);sky(4.3,'rings3',s*1.1,.62,310,70)}
 /* 2. 2027: 숫자가 하나씩 */
-on(7-RISE,(v,now)=>{const p=words(['2027'],small?14:17,(q,l,y)=>[1,.38+.42*y,.06+.38*y]);picture(v,p,.76,{t:now+RISE,life:6.2,cols:small?42:50,fat:1.3,sweep:q=>Math.floor(q*4)*.32,from:q=>(Math.floor(q*4)-1.5)*.5})});
+on(7-RISE,(v,now)=>{const p=words(['2027'],small?14:17,(q,l,y)=>[1,.38+.42*y,.06+.38*y]);picture(v,p,.76,{t:now+RISE,life:6.2,cols:small?42:50,fat:1.3,sweep:q=>Math.floor(q*4)*.32,from:q=>(Math.floor(q*4)-1.5)*.5})},RISE+.7);
 for(const s of[-1,1]){sky(8.6,'palm',s*1.05,.6,310,85);sky(10.4,'crossette',s*1.2,.7,310,85);fan(9.4,s*.7,5,150,.4,GOLD,.06)}
 /* 3. HAPPY NEW YEAR */
-on(14.2-RISE,(v,now)=>{const lines=v.hf<.9?['HAPPY','NEW','YEAR']:['HAPPY','NEW YEAR'],tone=[hex(0xff6fae),hex(0xffd76a),hex(0x6fd8ff)];picture(v,words(lines,small?11:13,(q,l)=>tone[l]),v.hf<.9?.8:.72,{t:now+RISE,life:6.4,cols:v.hf<.9?44:66,fat:1.2,sweep:(q,l)=>l*.7})});
+on(14.2-RISE,(v,now)=>{const lines=v.hf<.9?['HAPPY','NEW','YEAR']:['HAPPY','NEW YEAR'],tone=[hex(0xff6fae),hex(0xffd76a),hex(0x6fd8ff)];picture(v,words(lines,small?11:13,(q,l)=>tone[l]),v.hf<.9?.8:.72,{t:now+RISE,life:6.4,cols:v.hf<.9?44:66,fat:1.2,sweep:(q,l)=>l*.7})},RISE+.7);
 for(const s of[-1,1]){sky(16,'saturn',s*1.15,.66,310,80);sky(17.6,'glitter',s*1.3,.7,310,85)}
 /* 4. 피날레: 부채, 온갖 모양, 마지막에 금빛이 사방을 덮는다 */
 const all=['peony','chrys','rings3','palm','saturn','crossette','glitter','thousand'];
@@ -133,13 +133,17 @@ fragmentShader:`varying vec3 v;void main(){gl_FragColor=vec4(v,1.);
 const rainOn=(p)=>{const c=Math.floor(p/CYCLE),q=p-c*CYCLE;return p>=0&&p<LENGTH&&q>=21&&q<80?q-21:-1};
 
 const one=(x,z,h,r,few,colors)=>{const F=colors.map(hex),k=names[Math.random()*names.length|0];shell(k,{x,z,y:h,r,few,t:clock+RISE*.8,c:F[Math.random()*3|0],d:PAL[Math.random()*8|0],rise:true})};
+const wipe=()=>{data.fill(0);count=N;mark=head=0;end=0;flashAt=-9;flashes.length=0;upload();obj.visible=false},clear=()=>{wipe();key='';paper.visible=false};
 return{obj,paper,one,
-clear(){data.fill(0);count=N;mark=head=0;end=0;key='';flashes.length=0;upload();obj.visible=paper.visible=false},
+clear,
 /* 지금 그림이 하늘에 있는가. 다른 작은 불꽃이 가리지 않게 할 때 쓴다 */
-drawing:p=>p>=-11&&p<LENGTH&&(p<0||(p+RISE)%CYCLE<21),
-frame(sec,past,id,colors,view,eye){clock=sec;U.t.value=sec;
-if(past>=-11&&past<LENGTH){const n=Math.max(0,Math.floor((past+RISE+.2)/CYCLE)),p=past-n*CYCLE,k=id+n;if(k!==key){key=k;script=plan(id,colors,seeded(n*7919+id.length*31+id.charCodeAt(0)),n);next=0}
-let v=null;while(next<script.length&&script[next][0]<=p){const[t,f]=script[next++];if(p-t<.7)f(v||(v=view()),sec-(p-t))}}
+drawing:p=>p>=-11&&p<LENGTH-RISE&&(p<0||(p+RISE)%CYCLE<21),
+frame(now,past,id,colors,view,eye){
+/* 며칠 켜 둔 화면에서도 매끄럽게: 시각은 32비트로 넘기므로, 하늘이 비었을 때 기준을 새로 잡는다 */if(!obj.visible&&now-base>300&&now-base>=end){wipe();base=now}
+/* 시계가 뒤로 고쳐지면 지나친 순서를 다시 맞춘다 */if(id===was[0]&&past<was[1]-.5)clear();was=[id,past];
+const sec=now-base;clock=sec;U.t.value=sec;
+if(past>=-11&&past<LENGTH){const n=Math.min(LENGTH/CYCLE-1,Math.max(0,Math.floor((past+RISE+.2)/CYCLE))),p=past-n*CYCLE,k=id+n;if(k!==key){key=k;script=plan(id,colors,seeded(n*7919+id.length*31+id.charCodeAt(0)),n);next=0}
+let v=null;while(next<script.length&&script[next][0]<=p){const[t,f,late]=script[next++];if(p-t<late)f(v||(v=view()),sec-(p-t))}}
 const c=rainOn(past);paper.visible=c>=0;if(c>=0){CU.t.value=c;CU.stop.value=37;CU.eye.value.copy(eye)}
 /* 번쩍임은 0.45초에 한 번까지. 움직임 줄이기에서는 없다 */
 flashes=flashes.filter(([t,co])=>{if(t>sec)return true;if(!calm&&sec-t<.2&&sec-flashAt>.45){flashAt=sec;flash.color.setRGB(...co);flash.intensity=.4}return false});

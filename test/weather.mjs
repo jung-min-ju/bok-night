@@ -16,6 +16,6 @@ await p.context().close();
 p=await open({reducedMotion:'reduce'},[5,3,100,4,280,20]);await p.click('#opts button');await p.waitForTimeout(1500);assert.equal((await snd(p))[0],'suspended','꾸미기 화면에서는 조용하다');await p.click('#done');await p.waitForTimeout(6000);assert.equal(await p.evaluate(()=>__t.wz.flutter()),0);let top=0;for(let i=0;i<30&&!top;i++){top=(await snd(p))[1]>.002?1:0;await p.waitForTimeout(500)}assert.ok(top,'움직임 줄이기에서도 돌풍 소리는 난다');await p.context().close();
 p=await open({},[5,75,100]);await info(p,/눈 5도/);await p.context().close();
 for(const[t,want]of[[-.4,true],[.4,false]]){p=await open({},[t,0,0,1,0,2]);await p.click('#done');await p.waitForTimeout(5000);await info(p,/맑음 0도/);assert.equal((await vis(p)).breath,want,t+'도');await p.context().close()}console.log('입김: -0.4도에 나오고 0.4도에 안 나온다');
-p=await open({},[5,75,100],true);await p.click('#done');await p.evaluate(()=>document.querySelector('#jump').click());await p.waitForTimeout(13500);assert.equal(await p.textContent('#cn'),'2027');console.log('날씨 파일이 없어도 0시가 온다');
+p=await open({},[5,75,100],true);await p.click('#done');await p.evaluate(()=>document.querySelector('#jump').click());await p.waitForTimeout(18000);assert.equal(await p.textContent('#cn'),'2027');console.log('날씨 파일이 없어도 0시가 온다');
 p=await b.newPage();await p.route('**/weather.js',()=>{});await p.goto(BASE+'/?preview#'+id);await p.waitForFunction(()=>window.__t,null,{timeout:30000});console.log('날씨 파일이 멈춰 있어도 거리가 열린다');
 console.log('오류',errs.length?errs:'없음');assert.equal(errs.length,0);await b.close();
