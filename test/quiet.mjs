@@ -3,7 +3,7 @@ import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const errs=[],open=async o=>{const p=await(await b.newContext(o)).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(BASE+'/?preview#seoul');await p.waitForFunction(()=>window.__t,null,{timeout:40000});await p.click('#done');await p.waitForTimeout(800);return p};
-const seen=p=>p.evaluate(()=>['#left','#edit','#snd','#tip','#toys','#low','#tags','#fire','#hint'].filter(q=>{const e=document.querySelector(q);return e&&!e.hidden&&getComputedStyle(e).visibility==='visible'}));
+const seen=p=>p.evaluate(()=>['#left','#edit','#snd','#tip','#toys','#low','#tags','#fire','#help'].filter(q=>{const e=document.querySelector(q);return e&&!e.hidden&&getComputedStyle(e).visibility==='visible'}));
 /* 시간을 -20초, 290초로 옮긴다 */
 const views=p=>p.evaluate(()=>[...document.querySelectorAll('#view button')].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility==='visible').map(e=>e.textContent).join());
 const at=(p,s)=>p.evaluate(s=>__t.at(s),s);

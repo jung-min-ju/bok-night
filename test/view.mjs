@@ -1,4 +1,4 @@
-// 관람 구역(MV-V): 시작점에서 걸어 갈 수 있는 곳이 상징 건물에서 너무 멀지 않은지, 울타리를 밀고 나가지 못하는지. BASE=... node test/view.mjs (PREVIEW 빌드)
+// 관람 구역(MV-8): 시작점에서 걸어 갈 수 있는 곳이 상징 건물에서 너무 멀지 않은지, 울타리를 밀고 나가지 못하는지. BASE=... node test/view.mjs (PREVIEW 빌드)
 import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const BASE=process.env.BASE||'http://localhost:8790',b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 // 가장 먼 거리(m), 울타리 앞에 세울 자리와 바깥 방향

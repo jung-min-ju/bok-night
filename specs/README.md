@@ -10,6 +10,7 @@
 | 실제 날씨 | [weather.md](weather.md) | 배포함 |
 | 소리 | [sound.md](sound.md) | 배포함 |
 | 걷기와 둘러보기 | [move.md](move.md) | 배포함 |
+| 처음 들어온 화면 | [first-visit.md](first-visit.md) | 배포함 |
 | 도시별 거리 | [streets.md](streets.md) | 배포함 |
 | 배경 디테일 | [backdrop.md](backdrop.md) | 배포함 |
 | 캐릭터 꾸미기 | [character.md](character.md) | 배포함 |
