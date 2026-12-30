@@ -4,13 +4,13 @@
 
 | 기능 | 명세 | 상태 |
 | --- | --- | --- |
-| 0시 불꽃놀이 | [fireworks.md](fireworks.md) | 만드는 중 |
-| 화면 글자 숨기기 | [screen-text.md](screen-text.md) | 만드는 중 |
-| 기다리며 놀기 | [play.md](play.md) | 만드는 중 |
-| 실제 날씨 | [weather.md](weather.md) | 만드는 중 |
-| 소리 | [sound.md](sound.md) | 만드는 중 |
-| 걷기와 둘러보기 | [move.md](move.md) | 만드는 중 |
-| 도시별 거리 | [streets.md](streets.md) | 만드는 중 |
+| 0시 불꽃놀이 | [fireworks.md](fireworks.md) | 배포함 |
+| 화면 글자 숨기기 | [screen-text.md](screen-text.md) | 배포함 |
+| 기다리며 놀기 | [play.md](play.md) | 배포함 |
+| 실제 날씨 | [weather.md](weather.md) | 배포함 |
+| 소리 | [sound.md](sound.md) | 배포함 |
+| 걷기와 둘러보기 | [move.md](move.md) | 배포함 |
+| 도시별 거리 | [streets.md](streets.md) | 배포함 |
 
 소리와 걷기를 뺀 다섯 개는 구현이 시작된 뒤에 썼다. 다음 기능부터는 명세를 먼저 쓴다.
 
