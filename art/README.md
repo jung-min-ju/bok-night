@@ -17,6 +17,4 @@
 - `blocks`: 걸어서 못 들어가는 다각형. `drop`: 이 점을 품은 지도 건물을 뺀다. `keepLand`: 참이면 옛 명소를 남긴다
 - `props`: 공용 소품 `["bus",x,y,r]` (lamp, bollard, signal, bus, bench, fence)
 - `tower`: 몸통, 기둥, 떠 있는 꼭대기로 나뉜 건물
-- `own`: 참이면 공용 외벽, 소품, 간판, 나무, 바닥을 넣지 않는다
-- `district`: `web/district.js`의 `load(T, 이름, 'near'|'far', E)`를 부른다. 휴대폰은 near만 받는다. district.js도 `build.mjs`에서 복사해야 한다
 - 간판의 상호는 모두 지어낸 일반 낱말이다. 실제 가게 이름과 상표는 쓰지 않는다
