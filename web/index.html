@@ -50,9 +50,8 @@ body.on #loc{display:none}
 .ic svg{width:24px;height:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 카운트다운부터 불꽃이 끝날 때까지: 하늘의 숫자만 남긴다. 조이스틱은 안 보여도 움직인다 */
-#left,#right,#right>*,#tags,#side,#nav,#note,#tip,#toys,#low,#act>*{transition:opacity .4s,visibility .4s,background .4s,border-color .4s}
-body.show:not(.touch) :is(#left,#right>:not(#snd),#tags,#side,#nav,#note,#tip,#toys,#low,#act>:not(#stick)){opacity:0;visibility:hidden}
-body.show:not(.touch) #right{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}body.show:not(.touch) #snd{opacity:.4}
+#left,#right,#tags,#side,#nav,#note,#tip,#toys,#low,#act>*{transition:opacity .4s,visibility .4s}
+body.show:not(.touch) :is(#left,#right,#tags,#side,#nav,#note,#tip,#toys,#low,#act>:not(#stick)){opacity:0;visibility:hidden}
 body.show:not(.touch) #stick:not(:active){opacity:0}
 /* 숫자는 하늘에 불빛으로 그린다. 이 글자는 화면 읽기용이다 */
 #ten{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -468,7 +467,7 @@ if(REHEARSAL){/* 운영자만 보는 불꽃과 날씨 미리 보기: 주소 끝 
 $('hrs').oninput=e=>{const h=+e.target.value;shift=h*36e5;$('hv').textContent=h?(h>0?'+':'')+h+'시간':'지금';clearFx();tick()};
 $('wx').onchange=e=>{force=e.target.value;trial=null;$('wt').value='';tick()};
 if(WZ)$('wt').append(...WZ.TRY.map((e,i)=>new Option(e[0],i)));$('wt').onchange=e=>{trial=WZ.TRY[e.target.value]||null;tick()};
-{const b=$('snd'),f=()=>b.setAttribute('aria-pressed',!wz?.sound.muted);f();b.onclick=()=>{wz.sound.toggle();f();b.blur()}}
+{const b=$('snd'),f=()=>b.setAttribute('aria-pressed',!wz?.sound.muted);f();b.onclick=()=>{wz.sound.toggle();f();b.blur()};/* 단추가 숨은 0시 앞뒤에도 M 키로 끄고 켠다 */addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT/.test(e.target.tagName)&&wz)b.onclick()})}
 addEventListener('resize',size);addEventListener('hashchange',()=>{const c=C.find(c=>'#'+c.id===location.hash);if(c&&c!==(want||cur))go(c)});
 
 dress();await go(C.find(c=>'#'+c.id===location.hash)||soon());setEdit(!store.get());setInterval(tick,200);
