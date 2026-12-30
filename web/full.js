@@ -7,7 +7,7 @@ export default function full({ edit }) {
   let on = false, native = false, away = false, timer = 0, hintT = 0;
 
   /* 창이나 카드를 열어 둔 동안에는 버튼을 거두지 않는다 */
-  const busy = () => open('nav') || open('side') || open('help') || open('wish');
+  const busy = () => open('nav') || open('side') || open('help') || open('wish') && !$('wish').matches('.result,.view');
   const settle = () => { clearTimeout(timer); timer = setTimeout(() => busy() ? settle() : B.remove('peep'), HOLD); };
   const peep = () => { if (!on || edit()) return; B.add('peep'); settle(); };
 
@@ -36,7 +36,7 @@ export default function full({ edit }) {
     if (edit() || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.code === 'KeyF') toggle();
     /* 열린 창이 있으면 Esc는 그 창을 닫는다. 그래서 다른 처리보다 먼저 본다 */
-    else if (on && e.key === 'Escape' && !busy()) leave();
+    else if (on && e.key === 'Escape' && !busy() && !open('wish')) leave();
     else if (e.key === 'Tab' || e.target.closest?.('header,footer,nav')) peep();
   }, true);
 
