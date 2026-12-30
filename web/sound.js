@@ -1,13 +1,13 @@
 // 소리: 녹음 파일 없이 브라우저가 그때그때 만든다. 버튼, 카운트다운, 0시 종, 불꽃, 놀이. 0시 음악만 미리 계산해 둔 파일을 튼다.
 // 이 파일을 못 받아도 나머지는 그대로 돈다. 소리 끄기는 바람 소리와 같은 단추(newyear-mute)를 쓴다.
 export default function createSound() {
-  let ac = null, out, noise, crack, muted = false, last = 0, busy = [], fizz = null;
+  let ac = null, out, end, noise, crack, muted = false, last = 0, busy = [], fizz = null;
   try { muted = localStorage.getItem('newyear-mute') === '1'; } catch {}
   const make = () => {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} // 휴대폰의 무음 스위치를 따른다
     ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : .8;
-    const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; out.connect(c).connect(ac.destination);
+    const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; /* 음악과 효과음이 한꺼번에 커져도 찌그러지지 않게 */ end = ac.createDynamicsCompressor(); end.threshold.value = -6; end.knee.value = 0; end.ratio.value = 20; end.attack.value = .001; end.release.value = .12; out.connect(c).connect(end).connect(ac.destination);
     const buf = (s, f) => { const n = ac.sampleRate * s | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); f(d, n); return b; };
     noise = buf(2, (d, n) => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; });
     /* 자글자글: 짧은 터짐을 점점 드물게 흩뿌린다 */
@@ -60,9 +60,9 @@ export default function createSound() {
       if (!tune.raw) { tune.raw = fetch(`./music/${id}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(e => console.warn('music', e)); }
       if (!on()) return; const me = tune;
       if (!me.buf) { if (!me.dec) me.dec = me.raw.then(b => b && ac.decodeAudioData(b)).then(b => { me.buf = b; }).catch(e => console.warn('music', e)); return; }
-      if (p < -1) return; const t = ac.currentTime, zero = t - p;
+      if (p < -1) { hush(); return; } const t = ac.currentTime, zero = t - p;
       if (me.src && Math.abs(zero - me.zero) > .2) hush(); // 화면이 멈췄거나 시계가 바뀌었다
-      if (!me.src) { mark('music-' + id); const s = me.src = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = me.buf; s.loop = true; s.loopEnd = Math.min(TUNE, me.buf.duration); me.zero = zero; g.gain.value = 0; s.connect(g).connect(ac.destination); if (p < 0) s.start(t - p); else s.start(t + .02, (p + .02) % s.loopEnd); g.gain.setTargetAtTime(off ? 0 : LOUD, p < 0 ? t : t + .02, p < 1 ? .01 : .4); me.v = off ? 0 : LOUD; }
+      if (!me.src) { mark('music-' + id); const s = me.src = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = me.buf; s.loop = true; s.loopEnd = Math.min(TUNE, me.buf.duration); me.zero = zero; g.gain.value = 0; s.connect(g).connect(end); if (p < 0) s.start(t - p); else s.start(t + .02, (p + .02) % s.loopEnd); g.gain.setTargetAtTime(off ? 0 : LOUD, p < 0 ? t : t + .02, p < 1 ? .01 : .4); me.v = off ? 0 : LOUD; }
       const v = off ? 0 : p > 292 ? 0 : LOUD; if (v !== me.v) { me.v = v; me.g.gain.setTargetAtTime(v, t, p > 292 ? 1.2 : .3); }
     },
     get muted() { return muted; },
