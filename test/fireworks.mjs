@@ -1,9 +1,9 @@
-// 시계를 한 장면씩 넘기며 0시 불꽃을 찍고, 화면이 1초에 몇 번 번쩍이는지 잰다: BASE=... CITY=seoul PHONE=1 FROM=-12 TO=60 SHOTS=-5,1,3 (CROWD=1이면 모두가 계속 쏘는 때, WISH=색번호면 소원 불꽃, STARS=60이면 0시에 별도 함께)
+// 시계를 한 장면씩 넘기며 0시 불꽃을 찍고, 화면이 1초에 몇 번 번쩍이는지 잰다: BASE=... CITY=seoul PHONE=1 FROM=-12 TO=60 SHOTS=-5,1,3 (CROWD=1이면 모두가 계속 쏘는 때, WISH=색번호면 소원 불꽃, STARS=60이면 0시에 별도 함께, LUCK=500이면 모은 복도 함께)
 import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const E=process.env,BASE=E.BASE,ph=!!E.PHONE,city=E.CITY||'seoul',from=+(E.FROM??-12),to=+(E.TO??60),FPS=+(E.FPS||30),OUT=E.OUT||'/tmp',shots=(E.SHOTS||'').split(',').filter(Boolean).map(Number);
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const c=await b.newContext({...(ph?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:E.SIZE?{width:+E.SIZE,height:Math.round(E.SIZE*9/16)}:{width:1280,height:720}}),reducedMotion:E.CALM?'reduce':'no-preference'}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load resource|WebSocket/.test(m.text())&&errs.push(m.text()));
-/* 서버 시각이 돌려놓지 않게 막는다 */await p.route('**/version.txt',r=>r.abort());await p.addInitScript(()=>{window.WebSocket=class{send(){}close(){}}});await p.goto(BASE+'/?preview#'+city);await p.waitForFunction(()=>window.__t,null,{timeout:60000});await p.click('#done');await p.waitForTimeout(500);await p.addStyleTag({content:'#lab{visibility:hidden!important}'});
+/* 서버 시각이 돌려놓지 않게 막는다 */await p.route('**/version.txt',r=>r.abort());await p.addInitScript(()=>{window.WebSocket=class{send(){}close(){}}});if(E.LUCK)await p.addInitScript(n=>localStorage.setItem('newyear-luck',JSON.stringify({n,c:[]})),+E.LUCK);await p.goto(BASE+'/?preview#'+city);await p.waitForFunction(()=>window.__t,null,{timeout:60000});await p.click('#done');await p.waitForTimeout(500);await p.addStyleTag({content:'#lab{visibility:hidden!important}'});
 const at=await p.evaluate(()=>__t.C.find(c=>'#'+c.id===location.hash).at);
 await p.clock.install({time:at+from*1000-60000});await p.clock.pauseAt(at+from*1000+100);
 // 화면을 32x18칸으로 줄여 상대 밝기와 붉은 정도를 남긴다
