@@ -62,7 +62,7 @@ export default function createSound() {
       if (!me.buf) { if (!me.dec) me.dec = me.raw.then(b => b && ac.decodeAudioData(b)).then(b => { me.buf = b; }).catch(e => console.warn('music', e)); return; }
       if (p < -1) { hush(); return; } const t = ac.currentTime, zero = t - p;
       if (me.src && Math.abs(zero - me.zero) > .2) hush(); // 화면이 멈췄거나 시계가 바뀌었다
-      if (!me.src) { mark('music-' + id); const s = me.src = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = me.buf; s.loop = true; s.loopEnd = Math.min(TUNE, me.buf.duration); me.zero = zero; g.gain.value = 0; s.connect(g).connect(end); if (p < 0) s.start(t - p); else s.start(t + .02, (p + .02) % s.loopEnd); g.gain.setTargetAtTime(off ? 0 : LOUD, p < 0 ? t : t + .02, p < 1 ? .01 : .4); me.v = off ? 0 : LOUD; }
+      if (!me.src) { mark('music-' + id); const s = me.src = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = me.buf; s.loop = true; /* 다른 길이의 음원으로 바꿔도 끝까지 튼 뒤 되풀이한다 */ s.loopEnd = Math.abs(me.buf.duration - TUNE) < 5 ? Math.min(TUNE, me.buf.duration) : me.buf.duration; me.zero = zero; g.gain.value = 0; s.connect(g).connect(end); if (p < 0) s.start(t - p); else s.start(t + .02, (p + .02) % s.loopEnd); g.gain.setTargetAtTime(off ? 0 : LOUD, p < 0 ? t : t + .02, p < 1 ? .01 : .4); me.v = off ? 0 : LOUD; }
       const v = off ? 0 : p > 292 ? 0 : LOUD; if (v !== me.v) { me.v = v; me.g.gain.setTargetAtTime(v, t, p > 292 ? 1.2 : .3); }
     },
     get muted() { return muted; },
