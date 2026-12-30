@@ -145,7 +145,7 @@ const o=new T.Mesh(g,m);o.renderOrder=3;o.raycast=()=>{};o.onBeforeRender=(R,S)=
 function projection(arc,lit){const U={c:{value:0},night:{value:0},s:{value:arc.scale.x}},m=mats.kit.clone(),calm=still();m.customProgramCacheKey=()=>'arc';m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader='uniform float s;varying vec3 P,N;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=position*s;N=normal;');
 q.fragmentShader=`uniform float c,night;varying vec3 P,N;float h(vec2 x){return fract(sin(dot(x,vec2(12.9,78.2)))*437.5);}float ln(float x){return smoothstep(.75,1.,abs(cos(x)));}
 /* 흩어져 반짝이는 점 */float dots(vec2 g,float k){vec2 n=floor(g),f=fract(g)-.5-(vec2(h(n+7.),h(n+31.))-.5)*.5;return step(.45,h(n))*smoothstep(.22,.05,length(f))*(.55+.45*sin(c*k+h(n+3.)*6.3));}
-/* 그림마다 샴페인 금빛, 흰빛, 파랑, 연보라만 쓴다. 가운데에서 퍼지는 줄무늬(욱일기로 보인다), 빨간 바탕과 노란 점(오성홍기로 보인다), 국기 배색은 쓰지 않는다. 스펙: backdrop.md BD-13 */
+/* 그림마다 샴페인 금빛, 흰빛, 파랑, 연보라만 쓴다. 가운데에서 퍼지는 줄무늬(욱일기로 보인다), 빨간 바탕과 노란 점(오성홍기로 보인다), 국기 배색은 쓰지 않는다. 스펙: backdrop.md BD-15 */
 vec3 art(float i,vec2 q){float y=q.y/50.;if(i<.5){float w=.5+.5*sin(q.x*.5+sin(q.y*.1+c*.4)*2.);return mix(vec3(.04,.16,.78),vec3(.12,.46,1.),w)+vec3(.3,.45,.3)*ln(q.y*.42-c*.5)*.5;}
 if(i<1.5)return mix(vec3(.80,.68,.50),vec3(.97,.86,.66),y)*.74+vec3(.35,.34,.30)*dots(q*.5,2.2);
 if(i<2.5){float n=floor(q.x*.55),l=fract(q.y*.022+c*.16+h(vec2(n,3.)));return mix(vec3(.30,.26,.80),vec3(.66,.55,.95),y)*.8+vec3(.42,.42,.36)*pow(l,5.)*smoothstep(0.,.3,1.-abs(fract(q.x*.55)*2.-1.));}
