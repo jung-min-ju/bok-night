@@ -8,18 +8,18 @@ export const LOCK = false;
 
 /* 오늘의 빛: 이름, 뜻, 한 줄, 안쪽·가운데·끝·별가루 색. 여기만 고치면 불꽃, 별, 문구가 함께 바뀐다. 나쁜 말은 넣지 않는다 */
 export const LIGHTS = [
-  ['샴페인 골드', '재물', '작은 기쁨이 차곡차곡 쌓이는 빛이에요', 0xfff6e2, 0xf2cc86, 0xc0b0f4, 0xffd9c4],
-  ['벚꽃 분홍', '사랑', '마음이 몽글몽글해지는 빛이에요', 0xfff0f4, 0xff8fb4, 0xffe2b4, 0xd3b0f5],
-  ['장미 노을', '열정', '좋아하는 일에 마음이 활짝 피는 빛이에요', 0xffe6dc, 0xdc5c82, 0xffb26c, 0xc490dc],
-  ['살구빛', '용기', '한 걸음 내딛는 마음을 응원하는 빛이에요', 0xfff0e2, 0xffa06a, 0xffe9a4, 0xff9db4],
-  ['꿀빛', '웃음', '웃을 일이 살며시 찾아오는 빛이에요', 0xfff6dc, 0xf5c64e, 0xff9470, 0xfff0b8],
-  ['새싹빛', '새 시작', '새로운 시작이 파릇파릇 돋는 빛이에요', 0xfbffe6, 0xacd873, 0xfff0a0, 0x72d2c0],
-  ['옥빛', '건강', '몸과 마음을 포근히 감싸는 빛이에요', 0xeafff6, 0x66c8a6, 0x86aef2, 0xf6f0b8],
-  ['새벽하늘', '여유', '천천히 가도 괜찮다고 말해 주는 빛이에요', 0xf2faff, 0x86c6f6, 0xffa9c4, 0xffe4b0],
-  ['달밤 파랑', '집중', '하고 싶은 일에 푹 빠져드는 빛이에요', 0xe8f2ff, 0x5a84e6, 0x9cebe4, 0xfff0bc],
-  ['푸른 수국', '지혜', '생각이 맑게 피어나는 빛이에요', 0xeeeaff, 0x6c66de, 0xe496dc, 0x92d2fa],
-  ['라벤더', '뜻밖의 행운', '뜻밖의 반가운 일이 기다리는 빛이에요', 0xfbf0ff, 0xb088f0, 0xffbe9c, 0xfad8f4],
-  ['진주빛', '평온', '고요하고 따뜻한 하루를 닮은 빛이에요', 0xffffff, 0xf0eaee, 0xa6ccfa, 0xffc4da],
+  ['샴페인 골드', '재물', '차곡차곡 쌓아 온 노력이 반짝반짝 빛날 차례예요!', 0xfff6e2, 0xf2cc86, 0xc0b0f4, 0xffd9c4],
+  ['벚꽃 분홍', '사랑', '당신은 충분히 사랑스러워요. 마음껏 사랑하고 사랑받아요!', 0xfff0f4, 0xff8fb4, 0xffe2b4, 0xd3b0f5],
+  ['장미 노을', '열정', '좋아하는 일에 마음껏 빠져들어요. 그 마음이 가장 큰 힘이에요!', 0xffe6dc, 0xdc5c82, 0xffb26c, 0xc490dc],
+  ['살구빛', '용기', '망설이던 그 한 걸음, 이제 내디뎌도 괜찮아요!', 0xfff0e2, 0xffa06a, 0xffe9a4, 0xff9db4],
+  ['꿀빛', '웃음', '당신이 웃으면 주변까지 환해져요. 크게 한번 웃어 봐요!', 0xfff6dc, 0xf5c64e, 0xff9470, 0xfff0b8],
+  ['새싹빛', '새 시작', '무엇이든 새로 시작할 수 있어요. 시작한 것만으로도 멋져요!', 0xfbffe6, 0xacd873, 0xfff0a0, 0x72d2c0],
+  ['옥빛', '건강', '잘 먹고 잘 자고 씩씩하게! 당신 안에는 힘이 가득해요!', 0xeafff6, 0x66c8a6, 0x86aef2, 0xf6f0b8],
+  ['새벽하늘', '여유', '천천히 가도 괜찮아요. 당신의 속도로 잘하고 있어요!', 0xf2faff, 0x86c6f6, 0xffa9c4, 0xffe4b0],
+  ['달밤 파랑', '집중', '마음먹은 일을 끝까지 해낼 힘이 당신에게 있어요!', 0xe8f2ff, 0x5a84e6, 0x9cebe4, 0xfff0bc],
+  ['푸른 수국', '지혜', '스스로를 믿어 봐요. 답은 이미 당신 안에 있어요!', 0xeeeaff, 0x6c66de, 0xe496dc, 0x92d2fa],
+  ['라벤더', '뜻밖의 행운', '기대해도 좋아요. 반가운 일이 당신을 향해 오고 있어요!', 0xfbf0ff, 0xb088f0, 0xffbe9c, 0xfad8f4],
+  ['진주빛', '평온', '여기까지 참 잘 왔어요. 숨 한번 고르고 다시 힘내요!', 0xffffff, 0xf0eaee, 0xa6ccfa, 0xffc4da],
 ];
 const WRITING = [0xffe0a0, 0xc9a8ff]; // 쓰는 동안: 금색과 연보라
 
@@ -77,11 +77,11 @@ vec4 o=modelViewMatrix*vec4(p,1.);float z=-o.z;o.xy+=position.xy*(z*.0045+.05)*(
   const seeds = fill(NS, 4, i => { const y = 1 - 2 * (i + .5) / NS, s = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * s, y, Math.sin(a) * s, .86 + .14 * R()]; }), rnds = fill(NS, 4, () => [R(), R(), R(), R()]);
   const part = tuft => mesh(quad(NS, [['q', seeds, 4], ['k', rnds, 4]], [0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), mat(BU, `uniform float T,R;uniform vec3 w;attribute vec4 q,k;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){float open=1.-exp(-2.7*T),off=2.3+k.w,s=max(T-off,0.),l=R*q.w*open*(1.+.012*sin(T*2.+k.x*9.));vec3 d=q.xyz;r=length((modelViewMatrix*vec4(d,0.)).xy);h=k.xz;g=smoothstep(-.6,.9,T-off);
 ${tuft ? `u=vec2(position.x*2.-1.,position.y);vec3 c=d*l*(1.+.05*s);vec4 o=modelViewMatrix*vec4(c,1.);o.xy+=mat2(cos(s*k.y),sin(s*k.y),-sin(s*k.y),cos(s*k.y))*u*R*(.085+.05*k.x)*(.3+.7*open);
-a=smoothstep(0.,.25,T)*mix(.25,1.,open)*(1.-smoothstep(off+.05,off+.6,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.5,off+.2,T-(position.x-.5)*.6))*(.45+.55*open);z=0.;`}gl_Position=projectionMatrix*o;}`,
+a=smoothstep(0.,.25,T)*mix(.25,1.,open)*(1.-smoothstep(off+.05,off+.6,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.5,off+.2,T-(position.x-.5)*.6))*(.45+.55*open);z=0.;`}gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*o;}`,
   `uniform vec3 A,B,C,D;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){${tuft ? `float d=length(u);if(d>1.)discard;float n=atan(u.y,u.x)+z*6.28,ray=pow(.5+.5*cos(n*9.),7.)*smoothstep(1.,.1,d)*smoothstep(0.,.18,d),v=(exp(-d*d*60.)*.85+exp(-d*d*6.)*.04+ray*.15)*mix(.38,1.,r*r)*(.4+.75*h.y);vec3 c=mix(mix(B,C,smoothstep(.3,.62,r+(h.x-.5)*.2)),D,max(step(.74,fract(h.x*5.3)),g*.8));c=mix(c,A,exp(-d*d*70.)*.45);` : `float v=exp(-u.y*u.y*4.)*smoothstep(0.,.3,u.x)*mix(.085,.035,u.x)*(.5+.8*h.y);vec3 c=mix(mix(A,B,smoothstep(0.,.3,u.x)),C,smoothstep(.55,.95,u.x));`}gl_FragColor=vec4(c*v*a,1.);${'\n' + OUT}\n}`), up, 5);
   const stems = part(false), tufts = part(true);
   /* 반짝이 가루. 흐려지지 않고 또렷한 알갱이가 저마다 깜박이다 하나씩 꺼진다. 넷 중 하나는 줄기가 있던 안쪽에서 나온다 */
-  const NG = calm ? 6 : small ? 12 : 18, gi = i => i / NG | 0, grit = mesh(quad(NS * NG, [['q', fill(NS * NG, 4, i => seeds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['k', fill(NS * NG, 4, i => rnds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['m', fill(NS * NG, 4, () => { const y = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - y * y), l = .25 + .75 * R(); return [Math.cos(a) * s * l, y * l, Math.sin(a) * s * l, R()]; }), 4]]), mat(BU, `uniform float T,R;uniform vec3 w,A,B,C,D;attribute vec4 q,k,m;varying vec2 u;varying vec3 v;varying float g;void main(){u=position.xy;v=vec3(0.);g=0.;float n=fract(m.w*17.3),h=fract(m.w*53.7),s=T-(2.3+k.w)-n*.35+.1,life=1.3+1.9*h*h+.5*n;if(s<0.||s>life){gl_Position=vec4(2.,2.,2.,1.);return;}
+  const NG = calm ? 6 : small ? 10 : 18, gi = i => i / NG | 0, grit = mesh(quad(NS * NG, [['q', fill(NS * NG, 4, i => seeds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['k', fill(NS * NG, 4, i => rnds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['m', fill(NS * NG, 4, () => { const y = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - y * y), l = .25 + .75 * R(); return [Math.cos(a) * s * l, y * l, Math.sin(a) * s * l, R()]; }), 4]]), mat(BU, `uniform float T,R;uniform vec3 w,A,B,C,D;attribute vec4 q,k,m;varying vec2 u;varying vec3 v;varying float g;void main(){u=position.xy;v=vec3(0.);g=0.;float n=fract(m.w*17.3),h=fract(m.w*53.7),s=T-(2.3+k.w)-n*.35+.1,life=1.3+1.9*h*h+.5*n;if(s<0.||s>life){gl_Position=vec4(2.,2.,2.,1.);return;}
 float in0=m.w<.25?.25+2.6*m.w:1.,ex=1.-exp(-1.5*s),y=s/life;vec3 c=q.xyz*R*(q.w*in0+.14*ex)+m.xyz*R*(.03+.2*ex)+w*.035*s*R;c.y-=R*(.035*s+.028*s*s);c.x+=sin(s*1.7+n*20.)*.012*R*s;vec4 o=modelViewMatrix*vec4(c,1.);
 g=pow(.5+.5*sin(s*(5.+7.*n)+h*40.),5.);float on=smoothstep(0.,.18,s)*(1.-step(1.-.3*n,y)*step(g,.35))*(1.-smoothstep(.88,1.,y));v=h<.3?B:h<.6?C:D;v=mix(v*mix(v,vec3(1.),.25),A,.22*g*g)*on*(.3+.8*g);o.xy+=u*R*(.0085+.009*n*n+.013*g);gl_Position=projectionMatrix*o;}`,
   `varying vec2 u;varying vec3 v;varying float g;void main(){float d=length(u);if(d>1.)discard;float x=max(0.,1.-abs(u.x*u.y)*30.)*(1.-d);gl_FragColor=vec4(v*(smoothstep(.42,.2,d)+x*x*.7*g),1.);${'\n' + OUT}\n}`), up, 5);
@@ -118,7 +118,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   const close = focus => { clearTimeout(timer); mode = ''; card.hidden = true; document.body.classList.remove('wishing'); setGlow(false); if (view) { view = null; } if (focus !== false) document.getElementById('c').focus({ preventScroll: true }); };
   const nameOf = w => (w === read().first || w.d === read().first?.d ? '2027년 나의 빛' : '오늘의 빛');
   const css = c => '#' + c.toString(16).padStart(6, '0');
-  const light = w => { const [n, m, line, , b, c] = LIGHTS[w.c], h = el('h2'), i = el('i', 'lamp'); i.style.background = `radial-gradient(circle,#fff,${css(b)} 45%,${css(c)})`; h.append(i, `${nameOf(w)} · ${n}`); return [h, el('p', 'mean', `${m}. ${line}.`)]; };
+  const light = w => { const [n, m, line, , b, c] = LIGHTS[w.c], h = el('h2'), i = el('i', 'lamp'); i.style.background = `radial-gradient(circle,#fff,${css(b)} 45%,${css(c)})`; h.append(i, `${nameOf(w)} · ${n}`); return [h, el('p', 'mean', m), el('p', 'line', line)]; };
   function write() {
     const f = el('form'), i = el('input'), old = mine(), h = el('h2', '', '소원을 빌어 보세요');
     i.type = 'text'; i.maxLength = MOST; i.autocomplete = 'off'; i.enterKeyHint = 'send'; i.placeholder = '마음속으로만 빌어도 돼요'; i.setAttribute('aria-label', '소원');
@@ -170,7 +170,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
       for (const o of [stems, tufts, core, grit]) { o.position.copy(at); o.rotation.set(.3, -s.a + .4, 0); o.material.depthTest = !s.front; }
       w.a = s.a; w.e = clamp(s.e + s.r * .6, .3, 1.3); const v = read(); save({ first: v.first?.d === w.d ? w : v.first, last: w }); moved = {}; bornMine = 1e6; layStars();
     }
-    BU.T.value = t - BLOOM; bloom(t > BLOOM && t < BLOOM + 6.9); if (grit.visible) grit.visible = t > BLOOM + 2.2;
+    BU.T.value = t - BLOOM; bloom(t > BLOOM && t < BLOOM + 6.9); { const T0 = t - BLOOM; core.visible &&= T0 < 3.1; stems.visible &&= T0 < 3.9; tufts.visible &&= T0 < 4; grit.visible &&= T0 > 2.2; } // 다 꺼진 것은 그리지 않는다
     if (t > BLOOM && !f.boom) { f.boom = 1; snd()?.wish('bloom'); play()?.cheer(); try { navigator.vibrate?.([20, 60, 40]); } catch {} }
     if (t > STAR && !f.star) { f.star = 1; bornMine = sec; layStars(); snd()?.wish('star'); }
     if (t > STAR + .5 && !f.told) tell(w);
