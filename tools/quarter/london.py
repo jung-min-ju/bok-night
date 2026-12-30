@@ -97,6 +97,9 @@ def tower():
         t.face([(-3.4, -3.4, 83.2), (3.4, -3.4, 83.2), (.25, -.25, 93)], IR, .25); t.beam((3.4, -3.4, 83.2), (.2, -.2, 93), .22, .22, GD, .5)
     k.box(0, 0, 48, 12, 12, 14, S2, g, skip='ud'); k.cyl(0, 0, 92.8, .14, 4.2, GD, .04, 6, .6); k.ball(0, 0, 94.4, .5, GD, .6, 8, 5); return k
 
+# 시계탑 조명: 네 면 아래, 시계 아래 턱, 종 층
+BEN = [(math.cos(a)*r+u*-math.sin(a), math.sin(a)*r+u*math.cos(a), z, w, f) for a in (i*math.pi/2 for i in range(4)) for r, z, w, f, U in ((17, 1, .62, 22, (-4, 4)), (9.5, 24, .3, 14, (0,)), (12, 44, .5, 12, (-4, 4)), (9, 62, .4, 9, (0,))) for u in U]
+
 def eye():
     """강변 대관람차 135m. 회전축은 y"""
     k = Kit(); W = '#dfe6ea'; R = 60; N = 32; C = 69; L = ['#ff5a86', '#ff5a86', '#ff7fb0']
@@ -152,6 +155,28 @@ def bus():
     for y in (-.85, .85): k.box(L/2+.02, y, .75, .05, .36, .2, '#fff3d8', 1); k.box(-L/2-.02, y, .8, .05, .25, .25, '#ff4a3a', .9)
     return k
 
+def seat():
+    """강가의 벤치: 주철 팔걸이"""
+    k = Kit()
+    for i in range(4): k.box(0, -.2+i*.13, .46, 1.9, .11, .04, '#6b4a30')
+    for i in range(3): k.box(0, .3+i*.03, .62+i*.14, 1.9, .035, .11, '#6b4a30')
+    for x in (-.85, 0, .85): k.tube([(x, -.28, 0), (x, -.24, .44), (x, .28, .44), (x, .4, .98)], .03, '#1c1e21', 5); k.tube([(x, .26, .44), (x, .34, 0)], .03, '#1c1e21', 5); k.tube([(x, -.24, .44), (x, -.26, .68), (x, .3, .7)], .025, '#1c1e21', 5)
+    return k
+
+def boat():
+    """창이 환한 템스강 유람선"""
+    k = Kit(4); L, W = 32, 6.4; st = [(-.5, .84), (-.3, 1), (.2, 1), (.38, .7), (.5, .06)]
+    for (a, w), (b, v) in zip(st, st[1:]):
+        for s in (-1, 1): f = [(a*L, s*w*W*.44, -.3), (b*L, s*v*W*.44, -.3), (b*L*1.02, s*v*W/2, 1.5), (a*L, s*w*W/2, 1.4)]; k.face(f[::-s], '#23384f'); f = [(a*L, s*w*W*.506, 1.1), (b*L*1.02, s*v*W*.506, 1.2), (b*L*1.02, s*v*W*.506, 1.45), (a*L, s*w*W*.506, 1.35)]; k.face(f[::-s], '#f3f1ea')
+        k.face([(a*L, -w*W/2, 1.4), (b*L*1.02, -v*W/2, 1.5), (b*L*1.02, v*W/2, 1.5), (a*L, w*W/2, 1.4)], '#8b8478')
+    k.box(-2.5, 0, 1.4, 21, 5.4, 2.5, '#f3f1ea'); k.box(-2.5, 0, 3.9, 21.8, 5.9, .16, '#dfe3e4'); k.box(4, 0, 4.06, 3.4, 3.6, 1.9, '#f3f1ea'); k.box(5.72, 0, 4.9, .05, 3.2, .85, '#22303a'); k.box(4, 0, 5.96, 3.8, 4, .12, '#23384f')
+    for i in range(12):
+        for s in (-1, 1): k.box(-12+i*1.72, s*2.71, 1.95, 1.4, .04, 1.45, '#ffd894', .85)
+    for i in range(22): spark(k, -13.2+i*1.02, -2.95, 5.0-.25*abs(math.sin(i*.78)), .1, ['#ffe2a0', '#ff9a7a', '#a8d8ff'][i % 3]); spark(k, -13.2+i*1.02, 2.95, 5.0-.25*abs(math.sin(i*.78)), .1, ['#ffe2a0', '#ff9a7a', '#a8d8ff'][i % 3])
+    for i in range(8): [k.box(-13+i*2.2, s*2.9, 4.06, .05, .05, 1.0, '#c4cace', skip='ud') for s in (-1, 1)]
+    for i in range(6): k.box(-11.5+i*2, 0, 4.06, .5, 3.4, .5, '#a83a2a')
+    return k
+
 def phone():
     k = Kit(); R = '#b3151b'; k.box(0, 0, 0, .95, .95, .12, '#444'); k.box(0, 0, .12, .92, .92, .4, R); k.box(0, 0, 2.15, .92, .92, .3, R); k.box(0, 0, 2.45, .98, .98, .06, R); k.lathe([(.62, 2.51), (.5, 2.62), (.3, 2.7), (0, 2.73)], R, n=12)
     for q in range(4):
@@ -169,4 +194,4 @@ def plane_low():
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
-    export({'tower': (tower(), dict(dist=2, rays=12)), 'eye': (eye(), None), 'lamp': (lamp(), None), 'lamp~': (lamp_low(), None), 'parapet': (parapet(), None), 'parapet~': (parapet_low(), None), 'bus': (bus(), dict(dist=2)), 'cab': (car('#17181b', sign='#ffb53d', tall=1.18), dict(dist=1.5)), 'phone': (phone(), dict(dist=1)), 'plane': (plane(), None), 'plane~': (plane_low(), None)}, here+'/../../web/assets/london/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
+    export({'tower': (tower(), dict(dist=2, rays=12, big=4, up=BEN)), 'eye': (eye(), None), 'lamp': (lamp(), None), 'lamp~': (lamp_low(), None), 'parapet': (parapet(), None), 'parapet~': (parapet_low(), None), 'bus': (bus(), dict(dist=2)), 'cab': (car('#17181b', sign='#ffb53d', tall=1.18), dict(dist=1.5)), 'phone': (phone(), dict(dist=1)), 'pigeon': (bird(), None), 'gull': (bird('gull'), None), 'barrier': (barrier(), None), 'bollard': (bollard('#1c1e21', '#d8d4c4'), None), 'bin': (bin_(), None), 'flower': (planter('flower', '#4a5048', 1.5, .7, .5), dict(dist=1)), 'bench': (seat(), dict(dist=1)), 'boat': (boat(), None), 'string': (garland(24, 1.1, 30, '#ffe6b8', False), None), 'chalet': (chalet(), dict(dist=1.5)), 'plane': (plane(), None), 'plane~': (plane_low(), None)}, here+'/../../web/assets/london/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)

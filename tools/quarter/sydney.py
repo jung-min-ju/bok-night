@@ -1,6 +1,7 @@
 """시드니 서큘러 키 동쪽: 하버 브리지, 흰 발코니 아파트, 사암 건물, 부두 산책로"""
 import random, math, sys, os
 from kit import *
+from common import *
 from facade import Facade
 
 def quay():
@@ -8,7 +9,7 @@ def quay():
     f = Facade(4, 4.0, [dict(h=6.2, k='g'), dict(h=3.2, k='f'), dict(h=3.2, k='f'), dict(h=3.4, k='t')]); r = random.Random(4); W = '#eee9df'
     N = ['CAFE', 'OYSTER BAR', 'GELATO', 'BAR & GRILL']; A = ['#23405e', '#f4efe4', '#8e2f2a', '#2e5a4c']
     for i in range(4):
-        x = i*4; f.b(x, x+4, 0, 6.2, 2.2, 2.4, '#8d8376'); f.pane(x+.7, x+3.3, .3, 4.2, r, y=2.0, on=1, mull=2, frame='#3a3632', cur=0, warm=('#ffc27a', '#ffd9a0'))
+        x = i*4; f.wall(x, x+4, 0, 6.2, [(x+.7, x+3.3, .3, 4.2)], '#8d8376', 2.2, 2.4); f.shop(x+.7, x+3.3, .3, 4.2, r, ['bar', 'bar', 'goods', 'bar'][i], y=2.0, mull=2, frame='#3a3632', e=60)
         f.b(x-.4, x+.4, 0, 5.0, 0, .8, '#d9c39a'); f.b(x-.5, x+.5, 4.7, 5.1, -.08, .8, '#e6d3ae'); f.b(x-.5, x+.5, 0, .5, -.08, .8, '#b39b72')
         f.b(x, x+4, 5.1, 6.2, 0, .6, '#dcc7a0'); f.b(x+.6, x+3.4, 4.35, 4.95, .3, .4, A[i], .25); f.text(x+2, 4.65, N[i], .42, '#fff4dc' if i != 1 else '#23405e', .9, .25)
     z = 6.2
@@ -66,33 +67,33 @@ def podium():
 WALLS = dict(quay=quay, sandstone=sandstone, tower=tower, podium=podium)
 
 def bridge():
-    k = Kit(2); ST, S2 = '#64737c', '#54626b'; N = 28; HX = 251.5
+    k = Kit(2); ST, S2 = '#7b8a94', '#66757f'; N = 28; HX = 251.5
     lo = lambda u: 9+109*(1-u*u); up = lambda u: 57+77*(1-abs(u)**2.15)
     X = [(i/N*2-1) for i in range(N+1)]; DK = 52
     for y in (-15, 15):
         for i in range(N+1):
-            u = X[i]; x = u*HX; a, b = lo(u), up(u); k.beam((x, y, a), (x, y, b), 1.5, 1.5, ST, .4)
-            if a > DK+2: k.beam((x, y, DK), (x, y, a), .55, .55, ST, .4)
-            elif a < DK-3: k.beam((x, y, a), (x, y, DK), 1, 1, ST, .4)
+            u = X[i]; x = u*HX; a, b = lo(u), up(u); k.beam((x, y, a), (x, y, b), 1.5, 1.5, ST, .62)
+            if a > DK+2: k.beam((x, y, DK), (x, y, a), .55, .55, ST, .62)
+            elif a < DK-3: k.beam((x, y, a), (x, y, DK), 1, 1, ST, .62)
             if i < N:
-                v = X[i+1]; q = v*HX; k.beam((x, y, a), (q, y, lo(v)), 2.6, 3, ST, .4); k.beam((x, y, b), (q, y, up(v)), 2.2, 2.4, ST, .4)
-                k.beam((x, y, b), (q, y, lo(v)), 1.2, 1.2, S2, .3) if u < -.001 else k.beam((x, y, a), (q, y, up(v)), 1.2, 1.2, S2, .3)
+                v = X[i+1]; q = v*HX; k.beam((x, y, a), (q, y, lo(v)), 2.6, 3, ST, .62); k.beam((x, y, b), (q, y, up(v)), 2.2, 2.4, ST, .62)
+                k.beam((x, y, b), (q, y, lo(v)), 1.2, 1.2, S2, .5) if u < -.001 else k.beam((x, y, a), (q, y, up(v)), 1.2, 1.2, S2, .5)
     for i in range(N+1):
-        u = X[i]; x = u*HX; k.beam((x, -15, up(u)), (x, 15, up(u)), 1, 1, S2, .3)
+        u = X[i]; x = u*HX; k.beam((x, -15, up(u)), (x, 15, up(u)), 1, 1, S2, .5)
         if i < N:
-            q = X[i+1]*HX; w = up(X[i+1]); k.beam((x, -15, up(u)), (q, 15, w), .7, .7, S2, .3); k.beam((x, 15, up(u)), (q, -15, w), .7, .7, S2, .3)
-        if lo(u) > DK+8: k.beam((x, -15, lo(u)), (x, 15, lo(u)), 1, 1, S2, .3)
+            q = X[i+1]*HX; w = up(X[i+1]); k.beam((x, -15, up(u)), (q, 15, w), .7, .7, S2, .5); k.beam((x, 15, up(u)), (q, -15, w), .7, .7, S2, .5)
+        if lo(u) > DK+8: k.beam((x, -15, lo(u)), (x, 15, lo(u)), 1, 1, S2, .5)
     k.box(0, 0, DK-3.4, 780, 49, 2.6, '#59666d'); k.box(0, 0, DK-.8, 780, 47, .4, '#4d5256')
     for y in (-24, 24):
         k.box(0, y, DK-.4, 780, .3, 2.2, '#7b888f')
-        for i in range(53): k.box(-390+i*15, y, DK, .25, .25, 7, S2, .3); k.ball(-390+i*15, y, DK+7.2, .8, '#ffdf9e', 1, 6, 4)
+        for i in range(53): k.box(-390+i*15, y, DK, .25, .25, 7, S2, .5); k.ball(-390+i*15, y, DK+7.2, .8, '#ffdf9e', 1, 6, 4)
     for x in range(-380, 381, 20): k.box(x, 0, DK-6.4, 1.4, 47, 3, S2)
     for i in range(-12, 13): k.ball(i*20, 0, up(i*20/HX)+1.4, 1, '#ffe7b8', 1, 6, 4)
     for sx in (-1, 1):
         for y in (-23, 23):
-            x = sx*268; G, G2 = '#c9b48d', '#b8a27a'; k.box(x, y, 0, 26, 17, 46, G, .22, tw=.94, td=.94); k.box(x, y, 46, 27, 18, 3, G2, .3); k.box(x, y, 49, 22, 13.5, 34, G, .3, tw=.93, td=.93)
-            for q in (-1, 1): k.box(x+q*4.4, y, 53, 2.4, 13.9, 24, G2, .4); k.box(x+q*11, y, 53, .5, 8, 22, G2, .4)
-            k.box(x, y, 83, 22.5, 14, 2, G2, .4); k.box(x, y, 85, 18, 10.5, 4, G, .4)
+            x = sx*268; G, G2 = '#c9b48d', '#b8a27a'; k.box(x, y, 0, 26, 17, 46, G, .5, tw=.94, td=.94); k.box(x, y, 46, 27, 18, 3, G2, .6); k.box(x, y, 49, 22, 13.5, 34, G, .55, tw=.93, td=.93)
+            for q in (-1, 1): k.box(x+q*4.4, y, 53, 2.4, 13.9, 24, G2, .7); k.box(x+q*11, y, 53, .5, 8, 22, G2, .7)
+            k.box(x, y, 83, 22.5, 14, 2, G2, .7); k.box(x, y, 85, 18, 10.5, 4, G, .6)
         for j in range(1, 5): k.box(sx*(268+j*30), 0, 0, 5, 40, DK-3, '#b8a27a', tw=.85, td=.9)
     return k
 
@@ -192,6 +193,18 @@ def steps():
     for i in range(18): k.box(0, -i*.42, 0, 10, .42, 9-(i+1)*.473, k.r.choice(['#d0b09c', '#c8a792']), skip='dn')
     return k
 
+def chair():
+    """불꽃을 기다리는 자리: 줄무늬 접이의자 둘, 돗자리, 아이스박스"""
+    k = Kit(3); C = [('#f2efe6', '#2f6f8f'), ('#f2efe6', '#d9573f')]
+    for q, x in enumerate((-.62, .62)):
+        c = k.at(x, 0, 0, rz=(-.15, .2)[q]); w = '#a9794c'
+        for s in (-1, 1): c.beam((s*.3, -.5, .02), (s*.3, .42, .95), .04, .04, w); c.beam((s*.3, .5, .02), (s*.3, -.3, .5), .04, .04, w)
+        for i in range(6):
+            a = i/6; x0, x1 = -.29+a*.58, -.29+(a+1/6)*.58; P = [(-.42, .42), (-.1, .24), (.12, .42), (.42, .93)]
+            for (y0, z0), (y1, z1) in zip(P, P[1:]): f = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)]; k2 = C[q][i % 2]; c.face(f, k2); c.face(f[::-1], k2)
+    for i in range(7): k.box(-1.05+i*.35, -1.25, .005, .35, 1.1, .015, ['#c9413a', '#f4efe3', '#2f6f8f'][i % 3])
+    k.box(.75, -1.1, .02, .55, .36, .34, '#2f6f8f'); k.box(.75, -1.1, .36, .57, .38, .07, '#f4f4f0'); k.lathe([(.08, .02), (.08, .22), (.03, .27)], '#ffe2a0', -.5, -1.2, 8, .9); return k
+
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); A = {}
-    export(dict(bridge=(bridge(), None), globe=(globe(), A), fig=(fig(), dict(dist=3)), palm=(palm(), dict(dist=2)), **{'fig~': (low(0, (.5, .35, 3.5), [(0, 0, 5.4, 3.4)], ['#40592f', '#49653a', '#38502d']), {}), 'palm~': (low(0, (.25, .17, 8.2), [(0, 0, 8.4, 2)], ['#4f6f3a', '#456333'], 5, 3), {}), 'globe~': (globe(3), None)}, umbrella=(umbrella(), dict(dist=2)), ferry=(ferry(), dict(ground=False)), rail=(rail(), None), **{'rail~': (rail_low(), None)}, bench=(bench(), dict(dist=1)), steps=(steps(), None)), here+'/../../web/assets/sydney/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
+    export(dict(bridge=(bridge(), None), globe=(globe(), A), fig=(fig(), dict(dist=3)), palm=(palm(), dict(dist=2)), **{'fig~': (low(0, (.5, .35, 3.5), [(0, 0, 5.4, 3.4)], ['#40592f', '#49653a', '#38502d']), {}), 'palm~': (low(0, (.25, .17, 8.2), [(0, 0, 8.4, 2)], ['#4f6f3a', '#456333'], 5, 3), {}), 'globe~': (globe(3), None)}, umbrella=(umbrella(), dict(dist=2)), ferry=(ferry(), dict(ground=False)), rail=(rail(), None), **{'rail~': (rail_low(), None)}, bench=(bench(), dict(dist=1)), steps=(steps(), None), agave=(planter('agave', '#d9d2c2', 1.7, .8, .6), dict(dist=1)), gull=(bird('gull'), None), yacht=(yacht(), None), string=(garland(30, 1.5, 40, '#ffe0a8', False), None), bin=(bin_(), None), chair=(chair(), None)), here+'/../../web/assets/sydney/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
