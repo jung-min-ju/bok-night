@@ -186,10 +186,11 @@ function kerbs(D,[cx,cy],r,W,c,cell){const S=[],F=[];for(const s of D.s)for(let 
 const wet=(x,y)=>Math.hypot(x-cx,y-cy)>r;for(const q of S){const dx=q[2]-q[0],dy=q[3]-q[1],l=Math.hypot(dx,dy);if(l<.5)continue;const ux=dx/l,uy=dy/l;for(const s of[1,-1]){const nx=-uy*s,ny=ux*s,o=q[4]+.02,P=(t,e)=>[q[0]+ux*t+nx*(o+e),q[1]+uy*t+ny*(o+e)];let from=null;const end=t=>{if(from!=null&&t-from>.6){let a=from,b=t;const f=[s<0?a:b,s<0?b:a];W.quad([...P(f[0],0),0],[...P(f[1],0),0],[...P(f[1],0),.09],[...P(f[0],0),.09],[-nx,-ny,0],[0,0,0,0],c.map(v=>v*.7));W.quad([...P(f[0],0),.09],[...P(f[1],0),.09],[...P(f[1],.32),.07],[...P(f[0],.32),.07],[0,0,1],[0,0,0,0],c)}from=null};
 for(let t=0;t<=l;t+=1){const[x,y]=P(t,.05);const[u,v]=P(t,-1),[a,b]=P(t,.7);if(wet(x,y)||cell(u,v)!==3||cell(a,b)===3||cell(a,b)===2||on(...P(t,-.3)))end(t);else from??=t}end(l)}}}
 
+/* 이 파일의 주소에 붙은 배포본 표시(?v=)를 받는 자료에도 붙인다 */const V=new URL(import.meta.url).search;
 const once=(k,f)=>{if(!cache.has(k)){const p=f();cache.set(k,p);p.catch(()=>cache.delete(k))}return cache.get(k)};
-const pic=(u,rep=1)=>new Promise((ok,no)=>new T.TextureLoader().load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=few;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;ok(t)},0,()=>no(new Error(u))));
+const pic=(u,rep=1)=>new Promise((ok,no)=>new T.TextureLoader().load(u+V,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=few;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;ok(t)},0,()=>no(new Error(u))));
 /* 모델 묶음: gzip, [머리 길이 u32][JSON][정점과 순서]. 정점 하나는 위치 int16 셋, 여백, 법선 int8 넷, 색과 빛 u8 넷 = 16바이트 */
-const kit=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),at=(4+n+3)&~3,o={};
+const kit=async u=>{const r=await fetch(u+V);if(!r.ok)throw new Error(u);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),at=(4+n+3)&~3,o={};
 for(const m of H){const g=new T.BufferGeometry,p=new T.InterleavedBuffer(new Int16Array(b,at+m.v,m.nv*8),8),q=new Int8Array(b,at+m.v,m.nv*16),c=new Uint8Array(b,at+m.v,m.nv*16);g.setAttribute('position',new T.InterleavedBufferAttribute(p,3,0,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(q,16),3,8,true));g.setAttribute('color',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(c,16),4,12,true));g.setIndex(new T.BufferAttribute(m.w>2?new Uint32Array(b,at+m.i,m.ni):new Uint16Array(b,at+m.i,m.ni),1));g.userData.s=m.s;g.computeBoundingSphere();o[m.n]=g}return o};
 /* 먼 나무: Blender에서 가까운 모양을 찍은 그림을 두 장 엇갈려 세운다 */
 const impM=(id,n)=>once(id+'/imp-'+n,async()=>{const[a,e]=await Promise.all([pic(`./assets/${id}/imp-${n}.webp`,0),pic(`./assets/${id}/imp-${n}-lit.webp`,0)]);const m=new T.MeshLambertMaterial({map:a,emissive:0xffffff,emissiveMap:e,alphaTest:.32});a.wrapS=e.wrapS=T.ClampToEdgeWrapping;m.userData.e=1.5;return m});
@@ -221,7 +222,7 @@ R.flat(top,h,rc);return{top,h}}
 
 /* 자료를 받아 묶음 하나로 돌려준다. x: 화면 쪽에서 넘기는 것 */
 export async function street(x){const c=CITY[x.id];if(!c)return null;/* 휴대폰: 비스듬한 바닥과 벽의 무늬 읽기가 한 장면에서 가장 오래 걸려 줄인다 */few=x.small?2:8;setup(x.T,x.mat);const base='./assets/'+x.id+'/';
-const info=await once(x.id,()=>fetch(base+'info.json').then(r=>{if(!r.ok)throw new Error('info');return r.json()}));
+const info=await once(x.id,()=>fetch(base+'info.json'+V).then(r=>{if(!r.ok)throw new Error('info');return r.json()}));
 let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647;const names=[...new Set(x.near.map(b=>b.s))].filter(s=>info.walls[s]);
 const IM=Object.keys(info.imps||{}),[K,pave,road,ring,IT,...M]=await Promise.all([once(x.id+'.kit',()=>kit(base+'kit.bin')),c.pave?once(x.id+'.pave',()=>pic(base+'pave.webp')):null,c.road?once(x.id+'.road',()=>pic(base+'road.webp')).catch(()=>null):null,c.glow?once(x.id+'.ring',()=>pic(base+'ring.webp').then(t=>{t.anisotropy=1;t.colorSpace='';t.wrapT=T.ClampToEdgeWrapping;return t})).catch(()=>null):null,Promise.all(IM.map(n=>impM(x.id,n))),...names.map(s=>wallMat(x.id,s))]);
 if(!x.alive())return null;const small=x.small;

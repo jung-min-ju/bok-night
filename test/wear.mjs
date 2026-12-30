@@ -3,7 +3,7 @@ import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp';
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const errs=[],open=async(city,temps,block)=>{const p=await(await b.newContext({viewport:{width:640,height:420}})).newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.route('**/api/weather',r=>temps?r.fulfill({json:{w:temps.map(t=>[t,0,0,1,0,1])}}):r.fulfill({status:503}));if(block)await p.route('**/weather.js',r=>r.abort());
+await p.route('**/api/weather',r=>temps?r.fulfill({json:{w:temps.map(t=>[t,0,0,1,0,1])}}):r.fulfill({status:503}));if(block)await p.route('**/weather.js*',r=>r.abort());
 await p.goto(BASE+'/?preview#'+city);await p.waitForFunction(()=>window.__t?.me.o,null,{timeout:60000});await p.waitForTimeout(2500);return p};
 /* 한 프레임에 한 명씩 갈아입으므로 다 끝날 때까지 기다린다 */const settle=p=>p.waitForFunction(()=>__t.mobs.every(m=>!m.o.visible||m.o.userData.wear===__t.wear),null,{timeout:15000}),st=async p=>(await settle(p),p.evaluate(()=>({w:__t.wear,me:__t.me.o.userData.wear,npc:[...new Set(__t.mobs.filter(m=>m.o.visible).map(m=>m.o.userData.wear))].join(),top:document.querySelector('#opts [data-k=top]').textContent})));
 const NAME=['코트','가디건','반팔 티셔츠'],is=(s,w,n)=>assert.deepEqual(s,{w,me:w,npc:String(w),top:NAME[w]},n+' '+JSON.stringify(s)),all=t=>Array(8).fill(t),go=async(p,c)=>{await p.evaluate(c=>__t.go(__t.C.find(x=>x.id===c)),c);await p.waitForTimeout(2500)};

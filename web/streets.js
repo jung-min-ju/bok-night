@@ -1,8 +1,9 @@
 /* 도시별 거리를 첫 화면 뒤에 입힌다. 파일을 못 받으면 원래의 단순한 거리가 그대로 남는다.
    web/assets/도시/street.json 이 있는 도시만 HAS 에 적는다. 형식은 art/README.md */
+/* 이 파일의 주소에 붙은 배포본 표시(?v=)를 받는 자료에도 붙인다 */const V=new URL(import.meta.url).search;
 const HAS=['seoul'],KIT='./assets/kit/';
-const get=async(u,k='json')=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r[k]()};
-const img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(i),no);i.onerror=()=>no(new Error(u));i.src=u});
+const get=async(u,k='json')=>{const r=await fetch(u+V);if(!r.ok)throw new Error(u);return r[k]()};
+const img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(i),no);i.onerror=()=>no(new Error(u));i.src=u+V});
 /* 한 번에 6ms(느린 기기는 화면 한 장 시간의 40%) 넘게 붙잡지 않는다 */
 let t0=0,bud=6;const rest=()=>{const t=performance.now();return t-t0<bud?null:new Promise(f=>setTimeout(()=>{t0=performance.now();bud=Math.max(6,Math.min(60,(t0-t)*.4));f()}))};
 
@@ -98,7 +99,7 @@ for(const[k,x,y,r]of W.j.props||[])plus(k,x,y,(r||0)*Math.PI/180);
 if(!W.on)return;
 
 /* 도시의 꾸밈. 못 받아도 거리는 그대로 나온다 */
-let mood=null;if(W.j.scene)try{mood=await(await import(`./${W.j.scene}.js`)).scene({T,E,W,km,put,rest,inside,stone:()=>ground(M.GS,as,2.6,.75,new T.Color(1.75,1.85,2.05))})}catch(e){console.warn('도시 꾸밈을 건너뜀',e)}if(!W.on)return;mood?.(false);
+let mood=null;if(W.j.scene)try{mood=await(await import(`./${W.j.scene}.js`+V)).scene({T,E,W,km,put,rest,inside,stone:()=>ground(M.GS,as,2.6,.75,new T.Color(1.75,1.85,2.05))})}catch(e){console.warn('도시 꾸밈을 건너뜀',e)}if(!W.on)return;mood?.(false);
 /* 다 만든 뒤 한 번에 바꾼다 */
 for(const o of[...near0,...G.children.filter(o=>o.isInstancedMesh&&[M.trunkM,M.leafM,M.poleM,M.bulbM].includes(o.material))]){o.removeFromParent();if(o.isInstancedMesh)o.dispose();else o.geometry.dispose()}
 for(const o of FL.children){if(swap.has(o.material))o.material=swap.get(o.material);else if(o.material===M.GL)o.visible=false}for(const o of[...fresh,...floor])o.visible=true;
