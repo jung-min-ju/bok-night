@@ -84,6 +84,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:0 var(--gap) max(6px,env(s
 #wish .x{position:absolute;right:6px;top:6px;width:44px;padding:0;background:none;color:inherit}#wish .x svg{width:20px;height:20px;display:block;margin:auto}
 #mywish{z-index:2;font-weight:600}
 @media(pointer:coarse){#wish:is(.result,.view){bottom:calc(max(8px,env(safe-area-inset-bottom)) + 214px)}}
+body:not(.film) #wish.result{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 92px)}
 body.wishing :is(#help,#tip,#nav),body.edit #wish{display:none}
 /* 소원이 하늘로 오르는 동안: 걷거나 화면을 돌리면 바로 돌아온다 */
 body.film :is(#left,#right,#side,#nav,#note,#tip,#toys,#low,#help,#view,#act>:not(#stick)){opacity:0;visibility:hidden}

@@ -48,17 +48,22 @@ export default function createWish({ T, S, cam, calm, small, me, others, play, n
   const dust = mesh(quad(MAXP * ND, [['s', fill(MAXP * ND, 4, i => [i / ND | 0, R(), R(), R()]), 4]]), mat(AU, `${head}attribute vec4 s;varying vec2 u;varying vec3 v;void main(){u=position.xy;v=vec3(0.);int i=int(s.x+.5);vec4 p=P[i],k=K[i];${turnK}
 float y=max(k.y,0.),h=fract(s.w+t*(.07+.05*s.z)+y*.1*f),a=s.y*6.2832+k.z+t*(.35+.5*s.z)+y*y*.75*f,r=(.5+.16*sin(s.z*40.+t))*mix(1.,1.3-.35*h,f);
 vec3 q=p.xyz+vec3(cos(a)*r,.05+h*1.95,sin(a)*r)*p.w;float tw=.35+.65*pow(.5+.5*sin(t*(2.+4.*s.y)+s.w*50.),2.);
-vec4 o=modelViewMatrix*vec4(q,1.);o.xy+=position.xy*(.028+.038*s.z*s.z)*(1.+.5*f)*p.w*(.6+.4*tw);v=mix(C[i],D[i],s.y)*on*mix(.75,1.15,f)*tw*k.w*smoothstep(0.,.1,h)*(1.-smoothstep(.8,1.,h));gl_Position=projectionMatrix*o;}`,
-  `varying vec2 u;varying vec3 v;void main(){float d=length(u);if(d>1.)discard;float c=max(0.,1.-abs(u.x*u.y)*26.)*(1.-d);gl_FragColor=vec4(v*(exp(-d*d*14.)*1.3+c*c*.7),1.);${'\n' + OUT}\n}`), g);
+vec4 o=modelViewMatrix*vec4(q,1.);o.xy+=position.xy*(.028+.038*s.z*s.z)*(1.+.5*f)*p.w*(.6+.4*tw);v=mix(C[i],D[i],s.y)*on*mix(.6,.8,f)*tw*k.w*smoothstep(0.,.1,h)*(1.-smoothstep(.8,1.,h));gl_Position=projectionMatrix*o;}`,
+  `varying vec2 u;varying vec3 v;void main(){float d=length(u);if(d>1.)discard;float c=max(0.,1.-abs(u.x*u.y)*26.)*(1.-d);gl_FragColor=vec4(v*(exp(-d*d*9.)*.55+exp(-d*d*90.)*1.1+c*c*.55),1.);${'\n' + OUT}\n}`), g);
   const halo = mesh(quad(MAXP, [['s', fill(MAXP, 1, i => [i]), 1]], [-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]), mat(AU, `${head}attribute float s;varying vec2 u;varying vec3 c,d;varying vec4 k0;void main(){u=position.xz;int i=int(s+.5);vec4 p=P[i],k=K[i];c=d=vec3(0.);k0=vec4(0.);${turnK}
-float y=max(k.y,0.),w=1.05*p.w*(1.+.35*smoothstep(0.,.5,y)*f+.9*smoothstep(2.6,3.6,y));c=C[i];d=D[i];k0=vec4(on*k.w*mix(.75,1.2,f),t*.25+k.z+y*.9*f,f,0.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x+u.x*w,.045,p.z+u.y*w,1.);}`,
-  `varying vec2 u;varying vec3 c,d;varying vec4 k0;void main(){float r=length(u);if(r>1.)discard;float a=atan(u.y,u.x)+k0.y,R1=exp(-pow((r-.72)*34.,2.)),R2=exp(-pow((r-.56)*46.,2.))*.5,w=.55+.45*sin(a*2.),m=fract(a*12./6.2832)-.5,b=exp(-(m*m*160.+pow((r-.64)*30.,2.)))*.9;
-gl_FragColor=vec4((mix(c,d,w)*(R1*(.45+.55*w)+R2+b)+c*exp(-r*r*5.)*.16*(1.-r))*k0.x,1.);${'\n' + OUT}\n}`), g);
-  const SEG = small ? 40 : 64, strip = () => { const v = [], ix = []; for (let i = 0; i <= SEG; i++) { v.push(i / SEG, -1, 0, i / SEG, 1, 0); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } } return [v, ix]; };
+float y=max(k.y,0.),w=1.05*p.w*(1.+.35*smoothstep(0.,.5,y)*f+.9*smoothstep(2.6,3.6,y));c=C[i];d=D[i];k0=vec4(on*k.w*mix(.5,.7,f),t*.25+k.z+y*.9*f,f,0.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x+u.x*w,.045,p.z+u.y*w,1.);}`,
+  `varying vec2 u;varying vec3 c,d;varying vec4 k0;void main(){float r=length(u);if(r>1.)discard;float a=atan(u.y,u.x)+k0.y,w=.5+.5*sin(a*2.),R1=exp(-pow((r-.74)*48.,2.))*(.2+.8*w*w)+exp(-pow((r-.74)*9.,2.))*.16;
+gl_FragColor=vec4((mix(c,d,w)*R1+c*exp(-r*r*4.)*.3*(1.-r))*k0.x,1.);${'\n' + OUT}\n}`), g);
+  /* 몸 앞에 얹는 옅은 빛. 밤에도 얼굴이 밝아 보이고 몸이 스스로 빛나는 듯하다 */
+  const veil = mesh(quad(MAXP, [['s', fill(MAXP, 1, i => [i]), 1]]), mat(AU, `${head}attribute float s;varying vec2 u;varying vec3 c,d;void main(){u=position.xy;int i=int(s+.5);vec4 p=P[i],k=K[i];c=d=vec3(0.);${turnK}
+c=C[i]*on*k.w*mix(.8,1.,f)*(.9+.1*sin(t*2.6+k.z));d=D[i]*on*k.w;vec4 o=modelViewMatrix*vec4(p.xyz+vec3(0.,1.05*p.w,0.),1.);o.xyz*=1.-.6/max(1.5,-o.z);o.xy+=u*vec2(1.15,1.6)*p.w;gl_Position=projectionMatrix*o;}`,
+  `varying vec2 u;varying vec3 c,d;void main(){float r=length(u);if(r>1.)discard;float h=length((u-vec2(0.,.36))*vec2(1.,1.35));gl_FragColor=vec4((mix(c,vec3(1.,.8,.6),.35)*exp(-h*h*14.)*.3+c*exp(-r*r*4.5)*.13+d*exp(-pow((r-.55)*5.,2.))*.05)*(1.-r),1.);${'\n' + OUT}\n}`), g);
+  const SEG = small ? 56 : 96, strip = () => { const v = [], ix = []; for (let i = 0; i <= SEG; i++) { v.push(i / SEG, -1, 0, i / SEG, 1, 0); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } } return [v, ix]; };
   const ribbon = mesh(quad(MAXP * 2, [['s', fill(MAXP * 2, 2, i => [i >> 1, i & 1]), 2]], ...strip()), mat(AU, `${head}attribute vec2 s;varying float e,l;varying vec3 v;void main(){e=position.y;l=0.;v=vec3(0.);int i=int(s.x+.5);vec4 p=P[i],k=K[i];if(k.y<0.||k.y>3.6){gl_Position=vec4(2.,2.,2.,1.);return;}
 float x=position.x,H=smoothstep(.1,2.5,k.y)*1.5,b=H-x;l=x;float a=x*3.1*6.2832+s.y*3.1416+k.z+k.y*1.3,r=.62-.27*x+.05*sin(x*9.+t*3.),show=b<0.?0.:smoothstep(0.,.04,b)*exp(-b*2.1);
-vec3 q=p.xyz+vec3(cos(a)*r,.04+x*2.02+position.y*(.055*sin(min(1.,b*5.+.12)*1.57)*(1.-.5*x)),sin(a)*r)*p.w;v=mix(C[i],D[i],.5+.5*sin(x*8.+s.y*3.))*show*k.w*1.1;gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
-  `varying float e,l;varying vec3 v;void main(){gl_FragColor=vec4(v*(exp(-e*e*2.6)*.6+exp(-e*e*40.)*.7)*(1.-smoothstep(.94,1.,abs(e))),1.);${'\n' + OUT}\n}`), g);
+vec2 w=normalize(cameraPosition.xz-p.xz);float n=mix(.08,1.,smoothstep(0.,.75,abs(dot(w,vec2(cos(a),sin(a))))));/* 옆으로 돌아가는 곳에서는 리본이 얇아진다 */
+vec3 q=p.xyz+vec3(cos(a)*r,.04+x*2.02+position.y*n*(.085*sin(min(1.,b*5.+.12)*1.57)*(1.-.5*x)),sin(a)*r)*p.w;v=mix(C[i],D[i],.5+.5*sin(x*8.+s.y*3.))*show*k.w*smoothstep(0.,.1,x)*(1.-smoothstep(.86,1.,x));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
+  `varying float e,l;varying vec3 v;void main(){gl_FragColor=vec4(v*(exp(-e*e*2.6)*.5+exp(-e*e*60.)*.45)*(1.-smoothstep(.94,1.,abs(e))),1.);${'\n' + OUT}\n}`), g);
 
   /* ── 하늘로 오르는 빛. from에서 to까지 꼬리를 끌며 돌아 오른다. w에 떠난 때, 걸리는 시간 ── */
   const NO = small ? 30 : 46, OU = { t: { value: 0 }, A: { value: [...Array(MAXO)].map(() => new T.Vector4(0, 0, 0, -99)) }, B: { value: [...Array(MAXO)].map(() => new T.Vector4(0, 0, 0, 1)) }, C: { value: [...Array(MAXO)].map(() => col(0)) } };
@@ -72,7 +77,7 @@ vec4 o=modelViewMatrix*vec4(p,1.);float z=-o.z;o.xy+=position.xy*(z*.0045+.05)*(
   const seeds = fill(NS, 4, i => { const y = 1 - 2 * (i + .5) / NS, s = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * s, y, Math.sin(a) * s, .86 + .14 * R()]; }), rnds = fill(NS, 4, () => [R(), R(), R(), R()]);
   const part = tuft => mesh(quad(NS, [['q', seeds, 4], ['k', rnds, 4]], [0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), mat(BU, `uniform float T,R;uniform vec3 w;attribute vec4 q,k;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){float open=1.-exp(-2.7*T),off=2.5+k.w*1.3,s=max(T-off,0.),l=R*q.w*open*(1.+.012*sin(T*2.+k.x*9.));vec3 d=q.xyz;r=length((modelViewMatrix*vec4(d,0.)).xy);h=k.xz;g=smoothstep(-.6,.9,T-off);
 ${tuft ? `u=vec2(position.x*2.-1.,position.y);vec3 c=d*l+w*(s*.17+s*s*.05)*R*(.6+.8*k.x)+vec3(sin(s*2.+k.y*9.),cos(s*1.6+k.x*9.),sin(s*1.8+k.z*9.))*.03*R*s;vec4 o=modelViewMatrix*vec4(c,1.);o.xy+=mat2(cos(s*k.y),sin(s*k.y),-sin(s*k.y),cos(s*k.y))*u*R*(.085+.05*k.x)*(.3+.7*open);
-a=smoothstep(0.,.25,T)*(1.-smoothstep(off+.8,off+2.2,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.7,off+.1,T+position.x*.35))*(1.+1.6*exp(-T*3.));z=0.;`}gl_Position=projectionMatrix*o;}`,
+a=smoothstep(0.,.25,T)*mix(.25,1.,open)*(1.-smoothstep(off+.8,off+2.2,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.7,off+.1,T+position.x*.35))*(.45+.55*open);z=0.;`}gl_Position=projectionMatrix*o;}`,
   `uniform vec3 A,B,C,D;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){${tuft ? `float d=length(u);if(d>1.)discard;float n=atan(u.y,u.x)+z*6.28,ray=pow(.5+.5*cos(n*9.),7.)*smoothstep(1.,.1,d)*smoothstep(0.,.18,d),v=(exp(-d*d*60.)*.85+exp(-d*d*6.)*.04+ray*.15)*mix(.38,1.,r*r)*(.4+.75*h.y);vec3 c=mix(mix(B,C,smoothstep(.3,.62,r+(h.x-.5)*.2)),D,max(step(.74,fract(h.x*5.3)),g*.8));c=mix(c,A,exp(-d*d*70.)*.45);` : `float v=exp(-u.y*u.y*4.)*smoothstep(0.,.3,u.x)*mix(.085,.035,u.x)*(.5+.8*h.y);vec3 c=mix(mix(A,B,smoothstep(0.,.3,u.x)),C,smoothstep(.55,.95,u.x));`}gl_FragColor=vec4(c*v*a,1.);${'\n' + OUT}\n}`), up, 5);
   const stems = part(false), tufts = part(true);
   const core = mesh(new T.PlaneGeometry(2, 2), mat(BU, `uniform float R;varying vec2 u;void main(){u=position.xy;vec4 o=modelViewMatrix*vec4(0.,0.,0.,1.);o.xy+=u*R*1.5;gl_Position=projectionMatrix*o;}`,
@@ -126,7 +131,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   function layStars() {
     let n = 0; const put = (d, c, size, born) => { if (n >= MAXS) return; sp.set([...d, born], n * 4); const q = col(c); sc.set([q.r, q.g, q.b, size], n++ * 4); };
     theirs.forEach(({ c, at }, i) => put(dirOf(...spot(i)), LIGHTS[c][4], 0, at));
-    mine().forEach((w, i, l) => { const m = moved[w.d] || w; put(dirOf(m.a, m.e), LIGHTS[w.c][4], 24, i === l.length - 1 ? bornMine + i * .001 : -9 + i * .37); });
+    mine().forEach((w, i, l) => { const m = moved[w.d] || w; put(dirOf(m.a, m.e), LIGHTS[w.c][4], 36, i === l.length - 1 ? bornMine + i * .001 : -9 + i * .37); });
     sg.instanceCount = n; sg.attributes.p.needsUpdate = sg.attributes.c.needsUpdate = true; stars.visible = n > 0;
   }
 
@@ -134,7 +139,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   let film = null, view = null, dusk = 0, sec = 0, orbAt = 0, thunder = 0;
   const fire = (from, to, c, dur, wait = 0) => { const i = orbAt++ % MAXO; OU.A.value[i].set(from.x, from.y, from.z, sec + wait); OU.B.value[i].set(to.x, to.y, to.z, dur); OU.C.value[i].set(LIGHTS[c][4]).lerp(col(LIGHTS[c][3]), .35); };
   /* 트인 하늘에서 불꽃이 들어갈 자리. 트인 곳이 너무 좁으면 건물 앞에 그린다 */
-  const place = () => { const s = sky() || { e: .3, top: 1.6, a: me.yaw, w: 9 }, hf = hfov(), want = Math.min(hf * .4, .33), r = clamp(Math.min(want, s.w * .55, (Math.min(s.top, 1.5) - s.e) * .5), .17, want), e = clamp(s.e + r * .95, .44, 1.1); return { a: s.w > 0 ? s.a : me.yaw, e, r, front: s.w < .22 || s.top - s.e < .24 }; };
+  const place = () => { const s = sky() || { e: .3, top: 1.6, a: me.yaw, w: 9 }, hf = hfov(), want = Math.min(hf * .4, .33), r = clamp(Math.min(want, s.w * .55, (Math.min(s.top, 1.5) - s.e) * .5), want * .8, want), e = clamp(s.e + r * .95, .44, 1.1); return { a: s.w > 0 ? s.a : me.yaw, e, r, front: s.w < .22 || s.top - s.e < .24 }; };
   function cast(text) {
     if (done() || film || blocked()) return close();
     const c = Math.random() * LIGHTS.length | 0, w = { d: today(now()), c, a: me.yaw, e: .8, t: text.slice(0, MOST), p: city() }, old = read();
@@ -209,7 +214,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
     near.sort((p, q) => p[0] - q[0]); const n = Math.min(MAXP, near.length);
     for (let i = 0; i < MAXP; i++) { const k = AU.K.value[i]; if (i >= n) { k.set(0, -1, 0, 1); continue; } const [, a, tr] = near[i], m = a === me ? 1 : .72; AU.P.value[i].set(a.o.position.x, a.o.position.y, a.o.position.z, 1); a.seed ??= R() * TAU; k.set(a.gk, tr >= 0 && tr < AURA ? tr : -1, a.seed, m);
       const L = LIGHTS[a.light], q = L && tr >= 0 ? Math.min(1, tr / .5) : 0; AU.C.value[i].set(WRITING[0]); AU.D.value[i].set(WRITING[1]); if (q) { AU.C.value[i].lerp(col(L[4]), q); AU.D.value[i].lerp(col(L[5]), q); } }
-    dust.visible = halo.visible = n > 0; ribbon.visible = near.some(e => e[2] >= 0); orbs.visible = OU.A.value.some((a, i) => sec > a.w && sec < a.w + OU.B.value[i].w + 1);
+    dust.visible = halo.visible = veil.visible = n > 0; ribbon.visible = near.some(e => e[2] >= 0); orbs.visible = OU.A.value.some((a, i) => sec > a.w && sec < a.w + OU.B.value[i].w + 1);
     /* 별: 0시에 함께 피고, 다른 사람의 별은 새로 센다 */
     const p = past(); SU.b.value = p >= 0 && p < 5 ? p : -1; if (p >= 5 && p < 300 && theirs.length && !gone) { gone = true; theirs = []; layStars(); } if (p < 0) gone = false;
     SU.dim.value = Math.pow(night(), 1.5); SU.px.value.set(2 / innerWidth, 2 / innerHeight);
