@@ -92,9 +92,11 @@ g=pow(.5+.5*sin(s*(5.+7.*n)+h*40.),5.);float on=smoothstep(0.,.18,s)*(1.-step(1.
   /* ── 소원 별. 방향만 정해 두고 하늘 끝에 찍는다. b: 0시가 지난 초(-1이면 평소) ── */
   const SU = { t: { value: 0 }, b: { value: -1 }, dim: { value: 0 }, px: { value: new T.Vector2() } }, sp = new Float32Array(MAXS * 4), sc = new Float32Array(MAXS * 4), sg = quad(0, [['p', sp, 4], ['c', sc, 4]]);
   const stars = mesh(sg, mat(SU, `uniform float t,b,dim;uniform vec2 px;attribute vec4 p,c;varying vec2 u;varying vec3 v;varying float o,m;void main(){u=position.xy;float n=c.w,q=fract(p.w*3.7),e=b<0.?-1.:b-q*1.3;m=n;o=e<0.?0.:1.-exp(-e*2.6);float born=smoothstep(0.,1.2,t-p.w),tw=n>0.?.8+.2*sin(t*1.6):.62+.38*sin(t*(.8+1.5*q)+q*40.);
-v=c.rgb*born*tw*mix(dim,1.,n>0.?.3+.7*dim:0.)*(e<0.?1.:1.-smoothstep(1.1,2.6,e));vec4 g=projectionMatrix*modelViewMatrix*vec4(p.xyz*5600.+vec3(cameraPosition.x,0.,cameraPosition.z),1.);if(g.w<=0.||t<p.w)g=vec4(2.,2.,2.,1.);else g.xy+=u*px*(n>0.?n*(1.+.9*exp(-(t-p.w)*1.2)):9.+5.*q)*(1.+o*5.)*g.w;gl_Position=g;}`,
-  `varying vec2 u;varying vec3 v;varying float o,m;void main(){float d=length(u);if(d>1.)discard;float x=max(0.,1.-abs(u.x)*18.)*exp(-abs(u.y)*3.6)+max(0.,1.-abs(u.y)*18.)*exp(-abs(u.x)*3.6),s=(exp(-d*d*70.)*1.6+exp(-d*d*9.)*.22+x*(m>0.?.75:.35))*(1.-d);
-float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-pow((d-.72)*9.,2.)));gl_FragColor=vec4(v*mix(s,k*.55,o)+vec3(1.)*exp(-d*d*240.)*(1.-o)*.5*v,1.);${'\n' + OUT}\n}`), up, 1);
+v=c.rgb*born*tw*mix(dim,1.,n>0.?.3+.7*dim:0.)*(e<0.?1.:1.-smoothstep(1.1,2.6,e));vec4 g=projectionMatrix*modelViewMatrix*vec4(p.xyz*5600.+vec3(cameraPosition.x,0.,cameraPosition.z),1.);if(g.w<=0.||t<p.w)g=vec4(2.,2.,2.,1.);else g.xy+=u*px*(n>0.?n*(1.+.9*exp(-(t-p.w)*1.2))+o*(50.+1.78*n):(9.+5.*q)*(1.+o*5.))*g.w;gl_Position=g;}`,
+  `varying vec2 u;varying vec3 v;varying float o,m;float dots(float d,float a,float r,float n,float w){float s=6.28319/n,q=mod(a+r*9.,s)-.5*s;return exp(-((d-r)*(d-r)+q*q*r*r)*w);}
+void main(){float d=length(u);if(d>1.)discard;float x=max(0.,1.-abs(u.x)*18.)*exp(-abs(u.y)*3.6)+max(0.,1.-abs(u.y)*18.)*exp(-abs(u.x)*3.6),s=(exp(-d*d*70.)*1.6+exp(-d*d*9.)*.22+x*(m>0.?.75:.35))*(1.-d);
+/* 0시에 별은 점으로 된 동그란 꽃으로 핀다. 가운데서 뻗는 빛살은 욱일기로 보일 수 있어 쓰지 않는다 */
+float a=atan(u.y,u.x),k=m>0.?1.9*(dots(d,a,.82,20.,1100.)+dots(d,a,.62,14.,1100.)):1.5*(dots(d,a,.76,9.,190.)+dots(d,a,.4,5.,190.));gl_FragColor=vec4(v*mix(s,k*.55,o)+vec3(1.)*exp(-d*d*240.)*(1.-o)*.5*v,1.);${'\n' + OUT}\n}`), up, 1);
 
   /* ── 저장 ── first: 이 기기의 첫 소원("2027년 나의 빛"), last: 가장 최근 소원 */
   let mem = null;
