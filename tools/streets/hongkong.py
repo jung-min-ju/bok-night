@@ -187,6 +187,9 @@ for i in range(5):
     t = 1.5 + i * 7.6; P2 = [av(t, u) for u in (-5.4, 5.4)]; row.append(P2)
     for x, y in P2:
         if not free(x, y, 2.6): continue
+        if x < -101 or i == 0:   # 바다 쪽: 0시에 글자와 불꽃이 뜨는 하늘과 항구를 가리지 않게 낮은 꽃나무 화단과 가는 붉은 기둥만 둔다
+            c.box('paint', x, y, 0, 2.1, 2.1, .12, 0, hexc('#b8b0a2')); c.box('paint', x, y, .12, 1.9, 1.9, .42, 0, hexc('#d9d2c4'), top=hexc('#5a4634')); c.block(x, y, 2.1, 2.1); c.bush(x, y, 1.15, .95, .95, .62, 34, .95, flower=.5)
+            c.hang = True; c.cyl('paint', x, y, .5, .07, .055, 4.6, 7, hexc('#8c2f26')); c.cyl('paint', x, y, 5.1, .1, .02, .26, 6, hexc('#d3a03a')); c.hang = False; c.light(x + .9, y, 1.9, 24, '#ffd08a', .2); continue
         c.tree(x, y, 6.8, 2.5, '#a4c87c', '#77675a'); c.box('paint', x, y, 0, 2.1, 2.1, .12, 0, hexc('#b8b0a2')); c.box('paint', x, y, .12, 1.9, 1.9, .34, 0, hexc('#d9d2c4'), top=hexc('#5a4634')); c.block(x, y, 2.1, 2.1)
         c.light(x + .9 * (1 if x < -101 else -1), y, 1.0, 26, '#ffd08a', .2)   # 나무를 아래에서 비춘다
     for u in (-5.4, 5.4):

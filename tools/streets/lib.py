@@ -34,7 +34,10 @@ class City:
         s.roads = [(w, pts(q), k) for k, w, _, q in s.D['s'] if k == 0]
         s.cross = [pts(q) for k, w, _, q in s.D['s'] if k == 2]
     # --- 기본 도형 ---
-    def buf(s, mat, zone=0): return s.m.setdefault((mat, zone), dict(v=[], uv=[], c=[], n=[], f=[], sm=[]))
+    hang = False   # 켜 둔 동안 그린 것은 0시 앞뒤에 걷는 줄과 등이 된다
+    def buf(s, mat, zone=0):
+        if s.hang: mat, zone = mat + '~', 0
+        return s.m.setdefault((mat, zone), dict(v=[], uv=[], c=[], n=[], f=[], sm=[]))
     def zone(s, x, y): return 0 if math.hypot(x - s.spawn[0], y - s.spawn[1]) < 110 else 1
     def face(s, mat, P, uv=None, c=W, smooth=False, z=None, n=None):
         x = sum(p[0] for p in P) / len(P); y = sum(p[1] for p in P) / len(P)
@@ -241,13 +244,14 @@ class City:
         """불 켜진 가게 앞처럼 a 방향으로 빛을 내는 판."""
         s.lights.append(('a', x, y, z, e, hexc(c), (a, w, h)))
     def glow(s, x, y, z, d, c='#ffb469'):
-        if s.dist(x, y) < 130: s.glows.append([round(v, 2) for v in (x, y, z, d)] + [int(c[1:], 16)])
+        if s.dist(x, y) < 130: s.glows.append([round(v, 2) for v in (x, y, z, d)] + [int(c[1:], 16)] + ([1] if s.hang else []))
     def string(s, a, b, z0, z1, sag, n, f, c='#2a2622'):
         """두 점 사이에 늘어진 줄. f(x, y, z, i)가 매달린 것을 그린다."""
-        P = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z0 + (z1 - z0) * t - sag * 4 * t * (1 - t)) for t in [i / (n + 1) for i in range(n + 2)]]; r = math.atan2(b[1] - a[1], b[0] - a[0]); nx, ny = -math.sin(r) * .012, math.cos(r) * .012; k = hexc(c)
+        s.hang = True; P = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z0 + (z1 - z0) * t - sag * 4 * t * (1 - t)) for t in [i / (n + 1) for i in range(n + 2)]]; r = math.atan2(b[1] - a[1], b[0] - a[0]); nx, ny = -math.sin(r) * .012, math.cos(r) * .012; k = hexc(c)
         for p, q in zip(P, P[1:]):
             s.face('paint', [(p[0] - nx, p[1] - ny, p[2]), (q[0] - nx, q[1] - ny, q[2]), (q[0] - nx, q[1] - ny, q[2] + .025), (p[0] - nx, p[1] - ny, p[2] + .025)], c=k); s.face('paint', [(q[0] + nx, q[1] + ny, q[2]), (p[0] + nx, p[1] + ny, p[2]), (p[0] + nx, p[1] + ny, p[2] + .025), (q[0] + nx, q[1] + ny, q[2] + .025)], c=k)
         for i, p in enumerate(P[1:-1]): f(*p, i)
+        s.hang = False
     def ridge(s, r, a0, a1, h, seed=1, c='#5c7350', base=0):
         """멀리 겹쳐 보이는 산 능선. 각도는 북쪽 0도, 시계 방향. h(t)는 능선의 높이, 안개에 다 묻히지 않는 haze 재질을 쓴다."""
         n = max(8, round((a1 - a0) / 2.2)); g = random.Random(seed); ph = [g.random() * 6.28 for _ in range(4)]; x, y = s.spawn; k = hexc(c); rows = []
@@ -348,13 +352,13 @@ class City:
         """Blender 메시로 만들어 삼각형과 법선을 얻고, 낮의 그늘(AO)과 밤의 등불을 Cycles로 구워 web/district.js가 읽는 near와 far로 쓴다."""
         import numpy as np, gzip, struct, time
         from PIL import Image, ImageDraw, ImageFilter
-        t0 = time.time(); FAST = int(os.environ.get('FAST', 0)); ns, na = (12, 6) if FAST else (320, 48)
+        t0 = time.time(); FAST = int(os.environ.get('FAST', 0)); ns, na = (12, 6) if FAST else (200, 40)
         bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; objs = []
         for (name, z), b in s.m.items():
             cells = {}
             for f, sm in zip(b['f'], b['sm']):
                 x = sum(b['v'][i][0] for i in f) / len(f) - s.spawn[0]; y = sum(b['v'][i][1] for i in f) / len(f) - s.spawn[1]
-                cells.setdefault(0 if name.startswith('flat') else (x > 0) + 2 * (y > 0), []).append((f, sm))
+                cells.setdefault(0 if name.startswith('flat_') or name[-1] == '~' else (x > 0) + 2 * (y > 0), []).append((f, sm))
             for q, fs in cells.items():
                 ix, F = {}, []; key = lambda i: (tuple(round(t, 3) for t in b['v'][i]), tuple(round(t, 4) for t in b['uv'][i]), tuple(round(t, 3) for t in b['c'][i]))
                 V_, U_, C_, N_ = [], [], [], []
@@ -371,8 +375,8 @@ class City:
         w.light_settings.distance = 5; mat = bpy.data.materials.new('m'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear(); df = nt.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value = (.55, .5, .45, 1); mo = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(df.outputs[0], mo.inputs[0])
         for name, z, o, *_ in objs:
             o.data.materials.append(mat)
-            if name in ('jet', 'line', 'haze') or name.startswith('flat'): o.hide_render = True
-            if name in ('sign', 'foliage'): o.visible_shadow = False; o.visible_diffuse = False
+            if name in ('jet', 'line', 'haze') or name.startswith('flat_'): o.hide_render = True
+            if name in ('sign', 'foliage') or name[-1] == '~': o.visible_shadow = False; o.visible_diffuse = False
         for i, (k, x, y, z, e, c, d) in enumerate(s.lights):   # 등을 놓는다
             L = bpy.data.lights.new(f'l{i}', 'POINT' if k == 'p' else 'AREA'); L.energy = e * 3; L.color = c; o = bpy.data.objects.new(L.name, L); o.location = (x, y, z); sc.collection.objects.link(o)
             if k == 'p': L.shadow_soft_size = d
@@ -396,7 +400,7 @@ class City:
         if s.gz:   # 바닥: 한 장의 네모에 길 모양, 그늘, 밤빛을 그림으로 입힌다
             x, y, S = s.gz; N = min(800, S * 4); h = S / 2; bk.target = 'IMAGE_TEXTURES'
             me = bpy.data.meshes.new('ground'); me.from_pydata([(x - h, y - h, 0), (x + h, y - h, 0), (x + h, y + h, 0), (x - h, y + h, 0)], [], [(0, 1, 2, 3)]); me.uv_layers.new(name='u').data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); o = bpy.data.objects.new('ground', me); sc.collection.objects.link(o); m2 = mat.copy(); me.materials.append(m2); im_ = {}
-            for kind, n in (('AO', 2 * na), ('DIFFUSE', ns)):
+            for kind, n in (('AO', 64), ('DIFFUSE', ns // 2 + 20)):
                 I = bpy.data.images.new(kind, N, N, float_buffer=True, alpha=False); I.colorspace_settings.name = 'Non-Color'; t = m2.node_tree.nodes.new('ShaderNodeTexImage'); t.image = I; m2.node_tree.nodes.active = t; bake(o, kind, n); r = np.empty(N * N * 4, 'f'); I.pixels.foreach_get(r); im_[kind] = r.reshape(N, N, 4)[::-1, :, :3]
             Q = 4; mk = [Image.new('L', (N * Q, N * Q)) for _ in range(2)]; px = lambda q: [((a - x + h) / S * N * Q, (h - b + y) / S * N * Q) for a, b in q]
             for wd, p, _ in s.roads:
@@ -414,6 +418,7 @@ class City:
             H, body, tot = dict(mats={}, meshes=[]), b'', 0
             for name, z, o, U_, C_, N_ in objs:
                 if z != zz: continue
+                up = name[-1] == '~'; name = name.rstrip('~')
                 me = o.data; me.calc_loop_triangles(); nl, nt = len(me.loops), len(me.loop_triangles); li = np.empty(nl, 'i'); me.loops.foreach_get('vertex_index', li); no = np.empty(nl * 3, 'f'); me.corner_normals.foreach_get('vector', no); lt = np.empty(nt * 3, 'i'); me.loop_triangles.foreach_get('loops', lt); co = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co)
                 no = no.reshape(-1, 3); own = N_[li][:, 0] < 5; no[own] = N_[li][own] / np.linalg.norm(N_[li][own], axis=1)[:, None]
                 P = co.reshape(-1, 3)[:, [0, 2, 1]] * [1, 1, -1]; lo, hi = P.min(0), P.max(0); at = (lo + hi) / 2; sc_ = float(np.abs(P - at).max()) or 1; u = max(1.0, float(np.abs(U_).max()))
@@ -425,7 +430,7 @@ class City:
                 fl = T.ravel(); _, first = np.unique(fl, return_index=True); od = fl[np.sort(first)]; mp = np.zeros(len(un), 'i'); mp[od] = np.arange(len(od)); un = un[od]; T = mp[T]; big = len(un) > 65535
                 for part_ in (pack(un[:, 0:6], '<i2'), pack(un[:, 8:12], '<i2'), pack(un[:, 12:15], 'u1'), pack(un[:, 16:19], 'u1'), *([pack(un[:, 20:23], 'u1')] if lit else []), pack(T.reshape(-1, 1).astype('<u4' if big else '<u2'), '<u4' if big else '<u2')): body += part_
                 t = tex.get(name) or ((pave, 0) if name == 'ground' else None); H['mats'][name] = dict(**({'map': t[0]} if t else {}), **({'e': t[1]} if t and t[1] else {}), **({'o': order[name]} if name in order else {}), **({'cut': 1} if name == 'foliage' else {}), **({'haze': 1} if name == 'haze' else {}), **({'two': 1} if name == 'leaf' else {}), **({'add': .55} if name == 'jet' else {}), **({'g': g_, 'o': -8.5} if name == 'ground' else {}))
-                H['meshes'].append(dict(m=name, v=len(un), t=len(T), big=big, l=int(lit), s=round(sc_, 5), at=[round(float(a), 4) for a in at], u=round(u, 5), bs=[0, 0, 0, round(float(np.linalg.norm((P - at), axis=1).max() / sc_), 4)])); tot += len(T); used[name] = used.get(name, 0) + len(T)
+                H['meshes'].append(dict(**({'h': 1} if up else {}), m=name, v=len(un), t=len(T), big=big, l=int(lit), s=round(sc_, 5), at=[round(float(a), 4) for a in at], u=round(u, 5), bs=[0, 0, 0, round(float(np.linalg.norm((P - at), axis=1).max() / sc_), 4)])); tot += len(T); used[name] = used.get(name, 0) + len(T)
             h = json.dumps(H, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); raw = struct.pack('<I', len(h)) + h + body; z_ = gzip.compress(raw, 9, mtime=0); open(f'{out}/{part}.bin.gz', 'wb').write(z_); print(s.id, part, 'tris', tot, 'meshes', len(H['meshes']), 'gz', len(z_) // 1024, 'KB')
         print(s.id, used)
         for a, e in {(a, bool(e)) for a, e in tex.values()} | ({(pave, False)} if pave else set()):

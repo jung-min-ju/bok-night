@@ -525,7 +525,7 @@ else{const pp=Math.max(me.pitch,-.06),cp=Math.cos(pp),bx=-Math.sin(me.yaw)*cp,by
 if(!edit){const off=p=>Math.hypot(cam.position.x-p[0],cam.position.z+p[1])<1.4;for(const m of mobs)if(m.o.visible&&off(m.p))m.o.visible=false;for(const m of others.values())m.o.visible=!off(m.p)}
 eye.copy(cam.position);sky.position.set(eye.x,0,eye.z);star.position.copy(sky.position);near.position.set(o.position.x,4.5,o.position.z+.5);dl.target.position.copy(o.position);dl.position.copy(o.position).addScaledVector(sunV,420);
 /* 불꽃 */
-const past=(now()-cur.at)/1000;probe(past);lookUp(sec,past,dt);FW.frame(sec,past,cur.id,cur.f,viewer,eye);flash.intensity*=Math.pow(.03,dt);
+const past=(now()-cur.at)/1000;/* 하늘을 살피기 시작하는 20초 전보다 먼저 걷는다 */LM.K?.hang(past<-20.5||past>=FM.LENGTH);probe(past);lookUp(sec,past,dt);FW.frame(sec,past,cur.id,cur.f,viewer,eye);flash.intensity*=Math.pow(.03,dt);
 if(wz){folks.length=0;folks.push(me.o);for(const m of mobs)folks.push(m.o);for(const m of others.values())folks.push(m.o);wz.step(dt,sec,cam,R,folks,me.v>4)}
 if(LM.hands.length&&ms-(LM.at||-1e9)>1000){LM.at=ms;const p=F[6].p.formatToParts(now()),g=k=>+p.find(x=>x.type===k).value,m=g('minute')+g('second')/60,h=g('hour')%12+m/60;for(const[q,k]of LM.hands)q.rotation.z=k==='h'?-h*Math.PI/6:-m*Math.PI/30}
 if(LM.ball){LM.ball.position.y=111-Math.max(0,Math.min(1,(past+60)/60))*20;LM.ball.rotation.y=sec*.4}
