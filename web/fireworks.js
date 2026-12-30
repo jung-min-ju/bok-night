@@ -3,7 +3,7 @@
 // 자리는 하늘의 각도가 아니라 보는 화면으로 정한다. 그래서 큰 불꽃도 화면 안에서 온전히 핀다.
 export const LENGTH=300,CYCLE=100;
 /* 높은 탑: 0시에 올려다볼 때 꼭대기가 화면 가운데쯤 보이게 한다. [동, 북, 높이] */
-export const TOP={dubai:[-161,189,284],london:[-145,4,96],/* 바다 건너 빌딩 숲이 화면 아래에 걸리게 */hongkong:[-749,-768,877]};
+export const TOP={dubai:[-161,189,284],london:[-145,4,96],/* 바다 건너 빌딩 숲이 화면 아래에 걸리게 */hongkong:[-749,-768,877],/* 종각의 지붕과 불꽃이 한 화면에 들어오게 */seoul:[6,-966,776]};
 const RISE=1.5,TAU=Math.PI*2,W=[1,1,1],GOLD=[1,.5,.13],SILVER=[.62,.75,1];
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255].map(c=>c**2.2);
 const PAL=[0xff4b4b,0xff8a2b,0xffd23f,0x59e36b,0x37d6d0,0x4a86ff,0x9a62ff,0xff62b8].map(hex).map(c=>{const m=Math.max(...c);return c.map(v=>v/m*1.05+.05)});
