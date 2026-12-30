@@ -106,7 +106,9 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   const x = () => { const b = btn('', () => close(), 'x'); b.setAttribute('aria-label', '닫기'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'; return b; };
   let mode = '', glow = false, timer = 0;
   const show = (m, ...kids) => { clearTimeout(timer); mode = m; card.replaceChildren(...kids); card.hidden = false; card.className = 'bar ' + m; document.body.classList.toggle('wishing', m !== 'result'); };
-  const setGlow = v => { if (glow === v) return; glow = v; me.glow = v; net.glow(v); if (v) play()?.start(me, WRITE); else play()?.halt(me, WRITE); };
+  /* 서버는 3초에 한 번만 켜 준다. 금방 껐다 켜면 그만큼 기다렸다 알린다 */
+  let lit = -1e9, later = 0;
+  const setGlow = v => { if (glow === v) return; glow = v; me.glow = v; clearTimeout(later); if (!v) net.glow(false); else later = setTimeout(() => { lit = performance.now(); net.glow(true); }, Math.max(0, lit + 3200 - performance.now())); if (v) play()?.start(me, WRITE); else play()?.halt(me, WRITE); };
   const close = focus => { clearTimeout(timer); mode = ''; card.hidden = true; document.body.classList.remove('wishing'); setGlow(false); if (view) { view = null; } if (focus !== false) document.getElementById('c').focus({ preventScroll: true }); };
   const nameOf = w => (w === read().first || w.d === read().first?.d ? '2027년 나의 빛' : '오늘의 빛');
   const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -153,7 +155,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   const finish = () => { if (!film) return; free(true); if (!film.star) { film.star = 1; bornMine = -9; layStars(); } if (!film.told) tell(film.w); film = null; stems.visible = tufts.visible = core.visible = false; };
   const tell = w => { if (film) film.told = 1; show('result', ...light(w), x()); timer = setTimeout(() => mode === 'result' && close(false), 9000); };
   function follow(dt) {
-    const f = film, t = f.t += dt, w = f.w, over = performance.now() - f.wall > 45000;
+    const f = film, t = f.t += dt, w = f.w, over = performance.now() - f.wall > 25000;
     if (over) return finish();
     if (t >= LAUNCH && !f.spot) {
       const s = f.spot = place(), d = FAR, [dx, dy, dz] = dirOf(s.a, s.e), at = f.at = V3().set(cam.position.x + dx * d, cam.position.y + dy * d, cam.position.z + dz * d);
