@@ -37,7 +37,7 @@ lines.forEach((t,li)=>{g.clearRect(0,0,cv.width,cv.height);g.font=F;g.textBaseli
 
 
 export function fireworks(T,S,{small,calm,flash,ear}){
-const N=small?6000:14000,SEG=small?7:10,dens=small?.6:1,STRIDE=24,data=new Float32Array(N*STRIDE),ib=new T.InstancedInterleavedBuffer(data,STRIDE).setUsage(T.DynamicDrawUsage),geo=new T.InstancedBufferGeometry();
+const N=small?6000:14000,SEG=small?5:9,dens=small?.6:1,STRIDE=24,data=new Float32Array(N*STRIDE),ib=new T.InstancedInterleavedBuffer(data,STRIDE).setUsage(T.DynamicDrawUsage),geo=new T.InstancedBufferGeometry();
 /* 리본: p.x 꼬리로 갈수록 1, p.y 양옆, p.z 앞뒤 둥근 끝 */
 {const v=[],ix=[],rows=[[0,1]];for(let i=0;i<=SEG;i++)rows.push([i/SEG,0]);rows.push([1,-1]);rows.forEach(([u,c],i)=>{v.push(u,-1,c,u,1,c);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});geo.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));geo.setIndex(ix)}
 ['a','b','c','e','f','n'].forEach((n,i)=>geo.setAttribute(n,new T.InterleavedBufferAttribute(ib,4,i*4)));geo.instanceCount=N;
@@ -50,7 +50,7 @@ vec4 pr(float s){return projectionMatrix*modelViewMatrix*vec4(at(s),1.);}
 void main(){float s=t-a.w,q=s/b.w;gl_Position=vec4(2.,2.,2.,1.);v=vec3(0.);w=vec4(0.);h=vec2(0.);if(s<=0.||q>=1.)return;
 float u=position.x,L=min(c.w*(c.z>0.?.05+.95*max(exp(-s*5.),smoothstep(c.z,c.z+.6,s)):1.),s),d=max(L/${SEG}.,.004);vec4 o=pr(s-u*L),A=pr(s-u*L+(u<.01?0.:d)),B=pr(s-u*L-d);if(o.w<1.||A.w<1.||B.w<1.)return;
 vec2 P=vec2(projectionMatrix[0][0],projectionMatrix[1][1]),D=(A.xy/A.w-B.xy/B.w)/P;float l=length(D);D=l>1e-6?D/l:vec2(0.,1.);
-float z=e.w/o.w*mix(1.,.6,smoothstep(n.w*.7,1.,q)),r=max(z,px),m=smoothstep(.5,4.,l*L/(d*(u<.01?1.:2.))/r),W=r*mix(1.,.42,u*m);/* 멈춘 별은 방향 없는 둥근 점 */o.xy+=(D*position.z+vec2(-D.y,D.x)*position.y)*W*P*o.w;gl_Position=o;
+float z=e.w/o.w*mix(1.,.6,smoothstep(n.w*.7,1.,q)),r=max(z,px),m=smoothstep(.5,4.,l*L/(d*(u<.01?1.:2.))/r),W=r*mix(1.,.42,u*m);/* 멈춘 별은 방향 없는 둥근 점 */o.xy+=(D*position.z+vec2(-D.y,D.x)*position.y)*W*P*o.w;/* 숫자, 국기, 글자의 별(머무는 별)은 건물에 잘리지 않는다. 12m 안의 사람만 앞에 온다 */if(c.z>0.&&o.w>12.){vec4 Z=projectionMatrix*vec4(0.,0.,-12.,1.);o.z=Z.z/Z.w*o.w;}gl_Position=o;
 float tw=mix(1.,pow(.5+.5*sin(t*(5.+6.*n.x)+n.x*60.),3.)*1.9,f.w*smoothstep(.12,.3,q)),o1=n.w+.12+(.88-n.w)*.6*fract(n.x*7.31),fade=1.-smoothstep(o1-.13,o1,q);/* 다 같이 흐려지면 겹친 자리가 탁해진다. 별마다 다른 때에 또렷한 채로 꺼진다 */
 vec3 C=mix(e.rgb,f.rgb,smoothstep(n.z-.07,n.z+.07,q));C=mix(C,vec3(1.,.93,.8)*max(C.r,max(C.g,C.b)),.6*exp(-s*6.));
 /* 막 터진 자리에 별이 다 겹쳐 하얀 공이 되지 않게 */C*=mix(.16,1.,smoothstep(0.,.32,s));v=C*fade*tw*min(1.,z*z/(r*r)+.12);w=vec4(position.z,position.y,u*m,(s-u*L)*38.);h=vec2(n.x,n.y);}`,
