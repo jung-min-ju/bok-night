@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "npm run build && wrangler dev",
-    "test": "node --test test/rules.test.mjs test/walls.test.mjs",
+    "test": "node --test test/rules.test.mjs test/walls.test.mjs test/pace.test.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
