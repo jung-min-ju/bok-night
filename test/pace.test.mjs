@@ -8,4 +8,4 @@ test('다시 무거워지면 또 줄인다',()=>assert.equal(run(0,0,{at:ms=>ms<
 test('줄였다 되돌리기를 자주 되풀이하지 않는다',()=>assert.ok(run(28,12,{sec:300}).flips<10));
 test('무거운 도시 다음 가벼운 도시에서는 되돌린다',()=>assert.equal(run(0,0,{at:ms=>ms<40000?[45,30]:[8,5],city:40000,sec:80}).low,false));
 test('한 번 멈춘 것으로는 줄이지 않는다',()=>assert.equal(run(0,0,{at:ms=>ms>5000&&ms<5030?[900,900]:[10,6]}).flips,0));
-test('PF-6 해상도는 기기 종류로만 정하고 도중에 낮추지 않는다',()=>{assert.equal(ratio(1,false),1);assert.equal(ratio(2,false),1.75);assert.equal(ratio(3,true),1.5);const h=fs.readFileSync('web/index.html','utf8');assert.equal(h.split('setPixelRatio').length-1,1);assert.match(h,/setPixelRatio\(PC\.ratio\(devicePixelRatio,small\)\)/)});
+test('PF-6 해상도는 기기 종류로만 정하고 도중에 낮추지 않는다',()=>{assert.equal(ratio(1,false),1);assert.equal(ratio(2,false),2);assert.equal(ratio(3,true),2);const h=fs.readFileSync('web/index.html','utf8');assert.equal(h.split('setPixelRatio').length-1,1);assert.match(h,/setPixelRatio\(PC\.ratio\(devicePixelRatio,small\)\)/)});
