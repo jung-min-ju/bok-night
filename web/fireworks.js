@@ -109,6 +109,8 @@ fragmentShader:`uniform float on;varying vec2 w;varying vec3 v;void main(){gl_Fr
 #include <colorspace_fragment>
 }`}));rays.frustumCulled=false;rays.visible=false;S.add(rays);let rayId='';
 const shine=(id,p)=>{const R=RAYS[id],q=p%CYCLE,on=R&&p>=0&&p<LENGTH?Math.min(1,q/1.5)*Math.min(1,Math.max(0,(97-q)/3)):0;rays.visible=on>0;if(!on)return;if(rayId!==id){rayId=id;R.forEach(([x,y,z,a,b,c,l,w,h],i)=>{const C=hex(h);ra.set([x,y,z,i*1.7,a,b,c,l,C[0]*.5,C[1]*.5,C[2]*.5,R.length>2&&!calm?1:0],i*12)});rg.instanceCount=R.length;rg.userData.b.needsUpdate=true}RU.on.value=on;RU.t.value=q};
+/* 붉은 줄기가 가운데에서 햇살처럼 퍼지면 욱일기를 떠올리게 한다. 줄기가 긴 모양에 붉은색이 오면 점으로 피는 둥근 꽃으로 바꾼다 */
+const reddish=c=>c[0]>2.2*c[1]&&c[0]>2.2*c[2];for(const k of['chrys','sun','wave','willow','kamuro']){const f=KINDS[k];KINDS[k]=o=>[o.c,o.d,o.m].some(c=>c&&reddish(c))?KINDS.peony(o):f(o)}
 const names=['peony','chrys','ring','saturn','palm','crossette','glitter','thousand','heart'];
 
 const rise=(x,z,y,t,c,size,from=0)=>{const k=1.25,h=Math.max(20,y-from),q=h*k/(1-Math.exp(-k*RISE));put(x,from,z,0,q,0,t-RISE,{life:RISE,k,g:0,size,len:.42,glit:.7,fade:.75},c,c,.8)};
@@ -174,7 +176,7 @@ if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(st(v),words([String(i)],small?
 const FB={high:.68},NB={high:.6},HB={high:.74};
 on(-RISE,(v,now)=>picture(st(v),PICTURES[id](small?34:46),{t:now+RISE,stay:2.3,fall:1.9,cols:small?34:46,wave:.05,...FB}),RISE+.7);
 /* 그림이 떠 있는 동안에도 둘레가 쉬지 않는다: 하늘 가득 별이 흩어지고, 박자마다 양옆에서 솟고, 빈 자리에서 꽃이 핀다 */
-const dress=(t0,len,box,tall,cs)=>{const T=v=>typeof tall==='function'?tall(v):tall;for(let i=0;i*1.5<len-.4;i++)on(t0+i*1.5,(v,now)=>veil(st(v),T(v),{...box,t:now,c:i%2?[cs[1],SILVER]:[GOLD,cs[0]],n:i?.7:1.15,open:!i&&!t0}));
+const dress=(t0,len,box,tall,cs)=>{const T=v=>typeof tall==='function'?tall(v):tall;for(let i=0;i*1.5<len-.4;i++)on(t0+i*1.5,(v,now)=>veil(st(v),T(v),{...box,t:now,c:i%2?[SILVER,[.5,.42,1]]:[SILVER,[.3,.5,1]],n:i?.7:1.15,open:!i&&!t0}));
 for(let i=0;i<len*2;i++){const s=i%2?1:-1,c=cs[i%cs.length];fan(t0+i*.5,s*.9,3,.16,i%4<2?.5:.34,c,0,{d:c});if(i%2===0){const q=i/2,kd=['peony','crossette','palm','peony'][q%4],a=cs[q%cs.length],b=cs[(q+1)%cs.length],sd=rn()*1e9|0;if(!keep())continue;on(t0+i*.5+.25-RISE,(v,now)=>{const S0=st(v),h=span(S0,T(v),box)*T(v)/S0.B,wd=span(S0,T(v),box)/S0.A,tallSky=1-h>1-wd,f=tallSky?Math.max(.3,Math.min(.55,(1-h)*S0.B/S0.R*.62)):Math.max(.3,Math.min(.55,(1-wd)*S0.A/S0.R*.62)),p=tallSky?S0.put((q%2?1:-1)*.5,q%4<2?1:-.95,f):S0.put(q%2?1:-1,q%4<2?.7:-.05,f);shell(kd,{c:a,d:b,stage:true,...p,t:now+RISE,rn:seeded(sd),few:calm?.5:.8})})}}};
 {const c=FLAG[id];const tl={taipei:2/3,seoul:2/3,paris:2/3,sydney:.5,london:.5,dubai:.5,newyork:.53,hongkong:.72}[id];dress(0,4,FB,tl,[c[0],c[2],c[1]]);S(4,'peony',-.62,.1,.68,{c:c[0],d:c[1],must:1});S(4.5,'peony',.62,.2,.68,{c:c[2],d:c[1],must:1});S(5.5,'chrys',0,.3,.95,{c:c[1],d:c[0],must:1});for(let i=0;i<9;i++)fan(6+i*.125,(i/4-1)*.85,2,.12,.55,c[i%3]);S(6.5,'palm',-.6,.3,.7);S(7,'palm',.6,.3,.7)}
 /* 2. 2027: 숫자가 하나씩 */
@@ -212,7 +214,7 @@ paris(){const roof=u=>()=>({x:ROOF.x+.434*u*ROOF.w,y:ROOF.y,z:ROOF.z-.9*u*ROOF.w
 S(26.5,'glitter',0,.35,.95,{m:wh0});haze(26.6,0,.2,1,[.4,1,.85]);S(28,'chrys',.62,.35,.75,{c:hex(0xff8a5c),d:GOLD});for(const[i,c]of[[0,hex(0x3f6bff)],[1,W],[2,hex(0xff3a50)]])rough(30+i*.5,roof(i-1),c,0,165,6,.4);haze(32,-.3,.3,1.1,[1,.2,.25]);S(32,'peony',-.4,.4,.85,{c:hex(0xff4a5c),d:W});S(32.5,'peony',.5,.3,.8,{c:hex(0xff4a5c),d:GOLD});
 /* 거친 금빛 꼬리가 겹쳐 하늘을 채운다 */for(let i=0;i<9;i++)S(34.5+i*.6,'kamuro',[-.6,.5,0,-.9,.9,-.2,.35,-.5,.7][i],[.2,.5,.8,.6,.1,-.1,.3,.8,.7][i],.8,{few:.8,long:.8,soft:i%3>0,wide:true,m:i%4===2?wh0:AG});haze(35.5,.3,.2,1.2,[1,.55,.2])},
 /* 바퀴: 한 점에서 살이 돌며 뻗고 테두리가 닫힌다 */
-london(){S(24,'sun',0,.1,.95,{c:hex(0xff4a5c),d:W,turns:3,dur:2.6,must:1,rise:false});S(26.4,'wave',0,.1,.95,{c:W,d:hex(0x6c9cff),rise:false,soft:1});S(28.4,'sun',0,.1,.95,{c:hex(0x6c9cff),d:W,turns:3,dur:2.6,back:1,must:1,rise:false});for(let i=0;i<9;i++)fan(31.6+i*.13,(i/4-1)*.8,1,(i/4-1)*-.35,.78,i%2?W:F[0]);S(33.2,'chrys',0,.3,.88,{c:F[0],d:W});pair(35.4,'peony',.7);S(38.2,'crossette',0,.3,.9,{c:W,d:F[2]})},
+london(){S(24,'sun',0,.1,.95,{c:hex(0xa58bff),d:W,turns:3,dur:2.6,must:1,rise:false});S(26.4,'wave',0,.1,.95,{c:W,d:hex(0x6c9cff),rise:false,soft:1});S(28.4,'sun',0,.1,.95,{c:hex(0x6c9cff),d:W,turns:3,dur:2.6,back:1,must:1,rise:false});for(let i=0;i<9;i++)fan(31.6+i*.13,(i/4-1)*.8,1,(i/4-1)*-.35,.78,i%2?W:F[0]);S(33.2,'chrys',0,.3,.88,{c:F[0],d:W});pair(35.4,'peony',.7);S(38.2,'crossette',0,.3,.9,{c:W,d:F[2]})},
 /* 빛나는 공이 내려왔다가 네 빛깔로 터진다 */
 newyork(){act(24,(v,now)=>{const s=st(v),r=s.R*.3,a=s.put(0,.6,.3);ball(small?90:150,(x,y,z)=>put(a.x+x*r,a.y+y*r,a.z+z*r,0,0,0,now+rn2()*.3,{life:3.6,k:.6,g:s.B*.2,size:r*.055,len:.12,tw:.9,fade:.9},PAL[rn2()*8|0].map(q=>q*.5+.5),W))});S(27.8,'thousand',0,-.1,.98,{must:1,rise:false});pair(30.6,'saturn',.7);S(33.4,'chrys',0,.3,.9,{c:F[1],d:F[0]});pair(35.6,'crossette',.7);S(38.4,'heart',0,.2,.85,{c:hex(0xff4a5c),d:GOLD})},
 /* 낮은 층과 높은 층, 두 겹의 하늘 */
