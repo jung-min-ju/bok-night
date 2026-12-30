@@ -2,6 +2,8 @@
 // 순서(100초마다 되풀이, 5분): 국기 → 2027 → HAPPY NEW YEAR → 도시마다 다른 막 → 은빛과 금빛이 쏟아지는 절정과 컨페티 → 하나씩 잔잔하게
 // 자리는 하늘의 각도가 아니라 보는 화면으로 정한다. 그래서 큰 불꽃도 화면 안에서 온전히 핀다.
 export const LENGTH=300,CYCLE=100;
+/* 높은 탑: 0시에 올려다볼 때 꼭대기가 화면 가운데쯤 보이게 한다. [동, 북, 높이] */
+export const TOP={dubai:[-161,189,284],london:[-145,4,96]};
 const RISE=1.5,TAU=Math.PI*2,W=[1,1,1],GOLD=[1,.5,.13],SILVER=[.62,.75,1];
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255].map(c=>c**2.2);
 const PAL=[0xff4b4b,0xff8a2b,0xffd23f,0x59e36b,0x37d6d0,0x4a86ff,0x9a62ff,0xff62b8].map(hex).map(c=>{const m=Math.max(...c);return c.map(v=>v/m*1.05+.05)});
@@ -51,7 +53,7 @@ vec2 P=vec2(projectionMatrix[0][0],projectionMatrix[1][1]),D=(A.xy/A.w-B.xy/B.w)
 float z=e.w/o.w*mix(1.,.6,smoothstep(n.w*.7,1.,q)),r=max(z,px),m=smoothstep(.5,4.,l*L/(d*(u<.01?1.:2.))/r),W=r*mix(1.,.42,u*m);/* 멈춘 별은 방향 없는 둥근 점 */o.xy+=(D*position.z+vec2(-D.y,D.x)*position.y)*W*P*o.w;gl_Position=o;
 float tw=mix(1.,pow(.5+.5*sin(t*(5.+6.*n.x)+n.x*60.),3.)*1.9,f.w*smoothstep(.12,.3,q)),o1=n.w+.12+(.88-n.w)*.6*fract(n.x*7.31),fade=1.-smoothstep(o1-.13,o1,q);/* 다 같이 흐려지면 겹친 자리가 탁해진다. 별마다 다른 때에 또렷한 채로 꺼진다 */
 vec3 C=mix(e.rgb,f.rgb,smoothstep(n.z-.07,n.z+.07,q));C=mix(C,vec3(1.,.93,.8)*max(C.r,max(C.g,C.b)),.6*exp(-s*6.));
-v=C*fade*tw*min(1.,z*z/(r*r)+.12);w=vec4(position.z,position.y,u*m,(s-u*L)*38.);h=vec2(n.x,n.y);}`,
+/* 막 터진 자리에 별이 다 겹쳐 하얀 공이 되지 않게 */C*=mix(.16,1.,smoothstep(0.,.32,s));v=C*fade*tw*min(1.,z*z/(r*r)+.12);w=vec4(position.z,position.y,u*m,(s-u*L)*38.);h=vec2(n.x,n.y);}`,
 fragmentShader:`varying vec3 v;varying vec4 w;varying vec2 h;
 void main(){float d=dot(w.xy,w.xy);if(d>1.)discard;float i=exp(-d*11.)+.2*exp(-d*3.)*(1.-d),k=pow(1.-w.z,1.35)*mix(1.,.55,step(.001,w.z));
 /* 꼬리의 불티: 지나간 자리에 남아 저마다 빛난다 */
@@ -104,13 +106,13 @@ const names=['peony','chrys','ring','saturn','palm','crossette','glitter','thous
 
 const rise=(x,z,y,t,c,size,from=0)=>{const k=1.25,h=Math.max(20,y-from),q=h*k/(1-Math.exp(-k*RISE));put(x,from,z,0,q,0,t-RISE,{life:RISE,k,g:0,size,len:.42,glit:.7,fade:.75},c,c,.8)};
 /* 지금 핀 불꽃의 자리와 크기. 시험에서 화면 안에 드는지 잰다 */const shown=[];
-const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,X:[1,0],...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,o.r*.03,o.from||0);KINDS[kind](o);if(!o.soft)put(o.x,o.y,o.z,0,0,0,o.t,{life:.5,k:1,g:0,size:o.r*.42,fade:0},o.c,o.c,.22);if(!o.soft)flashes.push([o.t,o.c,kind,o]);if(o.stage){shown.push([o.x,o.y,o.z,o.r,o.t,kind]);if(shown.length>80)shown.shift()}};
+const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,X:[1,0],...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,o.r*.03,o.from||0);KINDS[kind](o);if(!o.soft)put(o.x,o.y,o.z,0,0,0,o.t,{life:.5,k:1,g:0,size:o.r*.3,fade:0},o.c,o.c,.16);if(!o.soft)flashes.push([o.t,o.c,kind,o]);if(o.stage){shown.push([o.x,o.y,o.z,o.r,o.t,kind]);if(shown.length>80)shown.shift()}};
 
 /* ── 무대: 보는 화면에서 건물에 가리지 않는 하늘. u v는 무대의 -1~1, 크기 1은 무대에 꼭 차는 반지름 ──
 v: x y z 눈, yaw 방향, up 올려다보는 각, vf 세로 시야각, asp 가로/세로, off 화면을 밀어 둔 비율, sky 트인 하늘 */
-const stage=(v,D)=>{const cu=Math.cos(v.up),su=Math.sin(v.up),cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),F=[sy*cu,su,-cy*cu],X=[cy,0,sy],Y=[-sy*su,cu,cy*su],ty=Math.tan(v.vf/2),tx=ty*v.asp,g=v.sky,
+const stage=(v,D,low=0)=>{const cu=Math.cos(v.up),su=Math.sin(v.up),cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),F=[sy*cu,su,-cy*cu],X=[cy,0,sy],Y=[-sy*su,cu,cy*su],ty=Math.tan(v.vf/2),tx=ty*v.asp,g=v.sky,
 see=(m,e)=>{const a=v.yaw+m,d=[Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)],f=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=Math.max(.05,f(d,F));return[f(d,X)/z/tx,f(d,Y)/z/ty+2*v.off]};
-let y1=.94,y0=Math.max(-.62,Math.min(.2,see(g.m,g.e)[1]));if(g.top<1.5)y1=Math.min(y1,Math.max(y0+.7,see(g.m,g.top)[1]));const mid=Math.min(1.2,g.e+.25);let x0=Math.max(-.95,see(g.m-g.w/2,mid)[0]),x1=Math.min(.95,see(g.m+g.w/2,mid)[0]);if(x1-x0<.7){const c=Math.max(-.6,Math.min(.6,(x0+x1)/2));x0=c-.35;x1=c+.35}
+let y1=.94,y0=Math.max(-.62,Math.min(.2,see(g.m,g.e)[1]))-low;if(g.top<1.5)y1=Math.min(y1,Math.max(y0+.7,see(g.m,g.top)[1]));const mid=Math.min(1.2,g.e+.25);let x0=Math.max(-.95,see(g.m-g.w/2,mid)[0]),x1=Math.min(.95,see(g.m+g.w/2,mid)[0]);/* 살핀 폭이 다 트였으면 화면 너비를 다 쓴다 */if(g.w>=g.h*2.9){x0=-.95;x1=.95}if(x1-x0<.7){const c=Math.max(-.6,Math.min(.6,(x0+x1)/2));x0=c-.35;x1=c+.35}
 const A=(x1-x0)/2*tx*D,B=(y1-y0)/2*ty*D,cx=(x0+x1)/2*tx*D,cyy=((y0+y1)/2-2*v.off)*ty*D,R=Math.min(A,B),lim=(a,m)=>Math.max(-m,Math.min(m,a));
 const point=(p,q)=>({x:v.x+D*F[0]+p*X[0]+q*Y[0],y:v.y+D*F[1]+q*Y[1],z:v.z+D*F[2]+p*X[2]+q*Y[2]});
 return{A,B,R,X:[cy,sy],Y,F,D,/* 반지름 f의 불꽃을 무대 안에 넣는다 */put:(u,w,f=0)=>{const r=f*R*.97;return{...point(cx+lim(u*A,Math.max(0,A-r)),cyy+lim(w*B,Math.max(0,B-r))),r,X:[cy,sy]}}}};
@@ -133,15 +135,15 @@ shown.push([c.x,c.y,c.z,0,o.t,'picture'])};
 /* ── 순서표 ── */
 let script=[],next=0,key='',base=0,was=['',0];
 /* 도시의 큰 건축물. x z 가운데, h 높이, r 높이마다의 반지름 */
-const FAR={sydney:760,hongkong:620};
+const FAR={sydney:760,hongkong:620,taipei:225,dubai:285};
 const BRIDGE=(u,up)=>({x:93+Math.cos(1.0996)*u*252,y:(up?5:1.5+12.5*(1-u*u)+4)*8,z:-612-Math.sin(1.0996)*u*252});
-const TOWER={dubai:{x:-161,z:-189,h:280,from:40,r:q=>27*(1-q)**.8+3},taipei:{x:81,z:-22,h:400,from:90,r:q=>q<.86?26:12}};
-const plan=(id,colors,rn,n)=>{const L=[],kr=seeded(n*31+7),on=(t,f,late=.7)=>L.push([t,f,late]),F=colors.map(hex),D=FAR[id]||330,keep=()=>!calm||kr()<.45,st=v=>v.st||(v.st=stage(v,D));
+const TOWER={dubai:{x:-161,z:-189,h:284,from:36,r:q=>27*(1-q)**.8+3},taipei:{x:81,z:-22,h:400,from:90,r:q=>q<.86?26:12}};
+const plan=(id,colors,rn,n)=>{const L=[],kr=seeded(n*31+7),on=(t,f,late=.7)=>L.push([t,f,late]),F=colors.map(hex),D=FAR[id]||330,keep=()=>!calm||kr()<.45,st=v=>v.st||(v.st=stage(v,D)),/* 절정에는 건물 옆의 낮은 하늘까지 쓴다 */wide=v=>v.wd||(v.wd=stage(v,D,id==='taipei'||id==='dubai'?.55:.2)),up=id==='taipei'||id==='dubai'?150:0;
 /* 넉 초 동안은 어울리는 두 빛깔만 쓴다. 아무 색이나 섞으면 겹친 자리가 탁해진다 */const shift=rn()*TONE.length|0,tone=t=>TONE[(Math.floor(t/4)+shift)%TONE.length];
 /* 한 발. u v 무대의 자리, f 크기. 색을 안 주면 뽑는다 */
-const S=(t,kind,u,w,f,ex={})=>{const[a,b]=tone(t),s=rn()*1e9|0;if(!keep()&&!ex.must)return;on(t-RISE,(v,now)=>{const p=st(v).put(u,w,f);shell(kind,{c:a,d:b,stage:true,...p,...ex,few:(ex.few||1)*(calm?.6:1),t:now+RISE,rn:seeded(s)})})};
+const S=(t,kind,u,w,f,ex={})=>{const[a,b]=tone(t),s=rn()*1e9|0;if(!keep()&&!ex.must)return;on(t-RISE,(v,now)=>{const p=(ex.wide?wide(v):st(v)).put(u,w,f);shell(kind,{from:up&&Math.max(0,p.y-up),c:a,d:b,stage:true,...p,...ex,few:(ex.few||1)*(calm?.6:1),t:now+RISE,rn:seeded(s)})})};
 /* 부채: 무대 아래에서 여러 줄기가 벌어진다. 끝이 무대 안에 든다 */
-const comet=(p,dx,dy,dz,len,t,c,ex={})=>{const k=1.3;put(p.x,p.y,p.z,dx*len*k*1.1,dy*len*k*1.1,dz*len*k*1.1,t,{life:1.9,k,g:len*.12,size:len*.016,len:.6,glit:.5,fade:.45,sw:.6,...ex},c,ex.d||GOLD)};
+const comet=(p,dx,dy,dz,len,t,c,ex={})=>{const k=1.3;put(p.x,p.y,p.z,dx*len*k*1.1,dy*len*k*1.1,dz*len*k*1.1,t,{life:1.9,k,g:len*.12,size:len*(up?.028:.016),len:.6,glit:.5,fade:.45,sw:.6,...ex},c,ex.d||GOLD)};
 const fan=(t,u,cnt,spread,h,c,gap=0,ex={})=>{if(!keep())return;on(t,(v,now)=>{const s=st(v),p=s.put(u,-1,0),l=s.B*2*h;for(let i=0;i<cnt;i++){const a=cnt>1?(i/(cnt-1)*2-1)*spread:spread;comet(p,s.X[0]*Math.sin(a)+s.Y[0]*Math.cos(a),s.Y[1]*Math.cos(a),s.X[1]*Math.sin(a)+s.Y[2]*Math.cos(a),l,now+i*gap,c,ex)}})};
 /* 건축물의 한 점에서 화면을 따라 뻗는다. a 위에서 오른쪽으로 기운 각 */
 const jet=(p,v,a,len,t,c,ex)=>comet(p,Math.cos(v.yaw)*Math.sin(a),Math.cos(a),Math.sin(v.yaw)*Math.sin(a),len,t,c,ex);
@@ -195,11 +197,13 @@ const rn2=seeded(n*97+id.length*13);ACT[id]();
 
 /* 도시의 막 아래에 낮은 층을 깔아 하늘이 비지 않게 한다: 두 마디마다 왼쪽과 오른쪽에서 번갈아 달려 나오는 줄기 */
 /* 그 위로 큰 꽃이 박자마다 자리를 옮기며 겹겹이 핀다: 색 꽃이 피면 금빛 갈기가 뒤를 받친다 */
-{const q=['chrys','peony','palm','chrys','crossette','peony','thousand','palm'],at=[[-.55,.5],[.6,.15],[.1,.7],[-.7,-.1],[.7,.6],[-.2,.1],[.4,.4],[-.6,.7]];for(let i=0;i<15;i++){const[u,w]=at[(i+n*3)%8];S(24.5+i,q[(i+id.length)%8],u,w,.62+.14*(i%3),{soft:i%2>0});if(i%4===1)S(25+i,'kamuro',-u,w+.1,.8,{few:.6,long:.75,soft:true,m:i%8===1?GOLD:SILVER})}}
+{const q=['chrys','peony','palm','chrys','crossette','peony','thousand','palm'],at=[[-.55,.5],[.6,.15],[.1,.7],[-.7,-.1],[.7,.6],[-.2,.1],[.4,.4],[-.6,.7]];for(let i=0;i<15;i++){const[u,w]=at[(i+n*3)%8];S(24.5+i,q[(i+id.length)%8],u,w,.62+.14*(i%3),{soft:i%2>0,wide:true});if(i%4===1)S(25+i,'kamuro',-u,w+.1,.8,{few:.6,long:.75,soft:true,m:i%8===1?GOLD:SILVER})}}
 for(let k=0;k<8;k++)for(let i=0;i<5;i++)fan(24+k*2+i*.125,(k%2?1:-1)*(.95-i*.22),2,.14,.3+.06*i,F[k%F.length],0,{d:k%3?W:GOLD});
 /* 5. 절정: 은빛과 금빛이 겹겹이 퍼져 오래 쏟아지며 하늘을 하얗게 채운다. 밝기는 번쩍이지 않고 차오른다 */
-for(let i=0;i<9;i++)fan(41+i*.16,(i/4-1)*.8,3,.2,.66,i%2?W:GOLD);
-const wh=[.95,.97,1.05];for(const[t,k,u,w,f,m]of[[42,'willow',0,.35,.95,wh],[44.1,'kamuro',-.75,.3,.85,GOLD],[44.7,'kamuro',.75,.3,.85,GOLD],[45.8,'glitter',0,.2,1,wh],[46.5,'willow',-.45,.45,.95,wh],[47.1,'willow',.45,.45,.95,wh],[48,'glitter',-.7,.1,.95,GOLD],[48.4,'glitter',.7,.1,.95,wh],[49.3,'kamuro',0,.5,1,GOLD],[50,'willow',-.8,.4,.95,wh],[50.4,'willow',.8,.4,.95,wh],[51.4,'glitter',0,.4,1,wh],[52.4,'willow',0,.5,1,wh],[52.8,'glitter',-.5,.3,1,wh],[53.2,'glitter',.5,.3,1,GOLD]])S(t,k,u,w,f,{m,c:m,d:W,few:1.15,must:t<44||t>52,soft:t>45&&t<52,long:t>52?1.2:1});
+for(let k=0;k<2;k++)for(let i=0;i<9;i++)fan(40.5+k*.75+i*.06,(k?1:-1)*(i/4-1)*.85,3,.2,.5+k*.2,(i+k)%2?W:GOLD);S(40.5,'crossette',-.6,.4,.7,{c:GOLD,d:W});S(41,'crossette',.6,.4,.7,{c:W,d:GOLD});
+const wh=[.95,.97,1.05],cast=['willow','kamuro','glitter','willow','kamuro','willow','glitter','willow'],spot=[[0,.45],[-.85,.35],[.85,.35],[-.4,.7],[.45,.6],[-.95,.75],[.95,.75],[0,-.1]];
+for(let i=0;i<26;i++){const t=42+i*.5,k=cast[i%8],[u,w]=spot[i%8],m=i%4===1?GOLD:wh,big=i%8===0;if(calm&&i%2)continue;S(t,k,u,w,big?1:.86,{m,c:m,d:W,few:big?1.5:1.15,wide:true,must:i%4===0,soft:i%4>0,long:t>51?1.15:.95})}
+for(let k=0;k<7;k++)for(let i=0;i<5;i++)fan(42.5+k*2+i*.1,(k%2?1:-1)*(.95-i*.45),3,.22,.42,i%2?wh:GOLD,0,{d:wh});
 /* 6. 하나씩 잔잔하게 */
 {const q=['peony','ring','palm','chrys','saturn','crossette','heart','thousand','glitter','kamuro'];let i=rn()*10|0;for(let t=63;t<95;t+=3.1){const u=(rn()*2-1)*.55;S(t,q[i++%10],u,.1+rn()*.4,.66+rn()*.22);if(i%3===0)S(t+.8,q[i++%10],-Math.sign(u||1)*.65,.2+rn()*.3,.5)}}
 return L.sort((a,b)=>a[0]-b[0])};
