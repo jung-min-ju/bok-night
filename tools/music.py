@@ -143,12 +143,16 @@ def make(city):
     crash(24); drums(24, 4, 1.12); chords(24, 4, .06, .5, 0, .5); line(c['b'], 24, L, V * 1.05); crash(32, .35); drums(32, 4, 1.12, fill=True); chords(32, 4, .1, .5, .12, .5); line(c['a'], 32, L, V, 0, -.2); line(c['b'], 32, c['sub'], .28, 0, .35)
     # 몰아치기 → 절정: 가락이 길어지고 화음이 두껍게 깔린다
     chords(40, 1, .12, 0, 0, 0); riser(40, 2, .22)
-    for t in np.arange(42, 58, 4): crash(t, .55 if t in (42, 50) else .35)
-    drums(42, 4, 1.1); drums(50, 4, 1.15, fill=True); chords(42, 8, .2, .4, .2, .58)
-    for t in (42, 50): line(c['fin'], t, L, V, 0, -.15, .45); line(c['fin'], t, synth if L is not synth else brass, .26, 12 if t == 50 else 0, .2, .5); line(c['fin'], t, brass, .2, -12, .3, .4)
-    line(c['b'], 50, c['sub'], .24, 0, .45)
+    for t in np.arange(42, 54, 4): crash(t, .55 if t in (42, 50) else .35)
+    drums(42, 4, 1.1); drums(50, 2, 1.15, fill=True); chords(42, 6, .2, .4, .2, .58)
+    for t, m in ((42, c['fin']), (50, c['fin'][:2])): line(m, t, L, V, 0, -.15, .45); line(m, t, synth if L is not synth else brass, .26, 12 if t == 50 else 0, .2, .5); line(m, t, brass, .2, -12, .3, .4)
+    line(c['b'][:2], 50, c['sub'], .24, 0, .45)
+    # 54~58: 북이 멎고, 한 발이 솟는 동안 소리도 함께 올라간다. 58초에 크게 터진다
+    line(c['fin'][2:], 54, c['sub'], .3, 0, 0, .7); n = int(4 * SR); x = np.linspace(0, 1, n); f = 180 * 2 ** (2.6 * x ** .8); add(np.sin(2 * np.pi * np.cumsum(f) / SR) * x ** 1.5 * (1 - x ** 40) * .1, 54, 1, 0, .5); add(filt(rng.normal(size=n), 'band', [900, 5000]) * x ** 3 * .12, 54, 1, 0, .4)
+    for m in c['ch'][0]: add(pad(60 + m, 5), 58, .22, .2, .6); add(brass(60 + m, 2.5), 58, .2, -.2, .5)
+    add(bass(36, 3), 58, .6)
     # 잔잔하게: 한 송이씩 바라보는 때
-    crash(58, .5); chords(58, 18, .15, 0, .2, 0, 2); add(D.get('jing' if city == 'seoul' else 'gong'), 58, .25, 0, .4)
+    crash(58, .8); chords(58, 18, .15, 0, .2, 0, 2); add(D.get('jing' if city == 'seoul' else 'gong'), 58, .25, 0, .4)
     line(c['fin'], 66, L, V * .5, 0, 0, .6); line(c['fin'], 82, c['sub'], .3, 0, 0, .6)
     drums(74, 10, .35, only=('hat', 'shaker', 'riq', 'block', 'ride', 'rim', 'gung', 'dum'))
     drums(94, 2, .75); chords(94, 2, .1, .3, 0, .45); riser(98, 2, .2)
