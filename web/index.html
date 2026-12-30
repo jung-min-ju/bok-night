@@ -45,11 +45,12 @@ body.on #loc{display:none}
 .ic svg{width:24px;height:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 카운트다운부터 불꽃이 끝날 때까지: 하늘의 숫자만 남긴다. 조이스틱은 안 보여도 움직인다 */
-header,#tags,#side,#nav,#note,#low,#act>*{transition:opacity .4s,visibility .4s}
-body.show:not(.touch) :is(header,#tags,#side,#nav,#note,#low,#act>:not(#stick)){opacity:0;visibility:hidden}
+header,#tags,#side,#nav,#note,#tip,#low,#act>*{transition:opacity .4s,visibility .4s}
+body.show:not(.touch) :is(header,#tags,#side,#nav,#note,#tip,#low,#act>:not(#stick)){opacity:0;visibility:hidden}
 body.show:not(.touch) #stick:not(:active){opacity:0}
 /* 숫자는 하늘에 불빛으로 그린다. 이 글자는 화면 읽기용이다 */
 #ten{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tip{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:max-content;max-width:88vw;margin:0;text-align:center;word-break:keep-all;color:#fff;font-size:16px;font-weight:600;text-shadow:0 1px 10px #050b1c,0 0 3px #050b1c;pointer-events:none}body.edit #tip{display:none}
 #note{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);width:max-content;max-width:88vw;padding:10px 16px;border-radius:8px;background:#fff;color:#0b1730}
 .tag{position:fixed;left:0;top:0;padding:2px 10px;border-radius:6px;background:#0b1730c0;color:#fff;font-size:14px;pointer-events:none;white-space:nowrap}
 [hidden]{display:none!important}
@@ -103,7 +104,7 @@ body.edit header,body.edit nav,body.edit footer,body.edit #side,body.edit #tags,
 <canvas id="c" tabindex="0" aria-label="걸어 다닐 수 있는 3D 거리"></canvas>
 <header><div><button id="pick" aria-expanded="false" aria-controls="nav"><h1 id="city">__NAME__</h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="sr">도시 바꾸기</span></button><p id="loc">거리를 불러오는 중이에요.</p><p id="who" class="sr" role="status"></p></div><div id="right"><div><span id="cl" class="sr"></span><b id="cn"></b></div><button id="snd" class="ic" type="button" aria-label="바람 소리" title="바람 소리" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="y" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="n" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button id="more" class="ic" aria-expanded="false" aria-controls="side" aria-label="메뉴" title="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <nav id="nav" aria-label="도시" hidden></nav>
-<div id="tags" aria-hidden="true"></div><p id="note" role="status" hidden></p><div id="ten" aria-live="assertive" hidden></div>
+<div id="tags" aria-hidden="true"></div><p id="note" role="status" hidden></p><p id="tip" role="status" hidden></p><div id="ten" aria-live="assertive" hidden></div>
 <div id="side" hidden><p id="info"></p><button id="edit">내 캐릭터</button><details id="lab" hidden><summary>시안 조절</summary><div id="ctl">
 <button id="jump">0시 10초 전으로</button>
 <label>시간 옮기기 <output id="hv">지금</output><input id="hrs" type="range" min="-12" max="48" step="0.25" value="0"></label>
@@ -417,7 +418,7 @@ const z2=n=>String(n).padStart(2,'0'),set=(i,t)=>{if($(i).textContent!==t)$(i).t
 const weather=()=>{const l=live?.[C.indexOf(cur)];if(trial)return{...trial[1],txt:trial[0]+' (시험)'};return{lv:.7,v:0,d:0,g:0,...l,c:l?.c??10,k:force||l?.k||'clear',txt:force?WX[force]+' (시안)':l?WX[l.k]+' '+l.t+'도':''}};
 function tick(){LM.move?.(me.p);const t=now(),i=C.indexOf(cur),left=cur.at-t,s=Math.ceil(left/1000),wx=weather();mood(sun(t,cur.la,cur.lo),wx.k);if(wz){wz.set(wx,edit,shown);$('snd').hidden=!wz.sound.wanted}document.body.classList.toggle('on',want===cur);set('info',`현지 시각 ${F[i].t.format(t)}${wx.txt?', '+wx.txt:''}`);
 if(s>0){const d=s/86400|0;set('cl',cur.n.split(' ')[0]+'의 새해까지');set('cn',(d?d+'일 ':'')+z2((s%86400)/3600|0)+':'+z2((s%3600)/60|0)+':'+z2(s%60))}else{set('cl',cur.n.split(' ')[0]+'에 새해가 왔어요');set('cn','2027')}
-const ten=s<=10&&s>0,hi=s<=0&&s>-12;const sh=s<=15&&s>-300;if(sh!==shown){if(sh&&shown===false){menu(false);more(false);if(edit)setEdit(false)}shown=sh;document.body.classList.toggle('show',sh)}$('ten').hidden=!(ten||hi);if(ten)set('ten',String(s));if(hi)set('ten',cur.hi);const on=s<=0;$('fire').hidden=!on;
+const ten=s<=10&&s>0,hi=s<=0&&s>-12;const sh=s<=15&&s>-300;if(sh!==shown){if(sh&&shown===false){menu(false);more(false);if(edit)setEdit(false)}shown=sh;document.body.classList.toggle('show',sh)}/* 마지막 1분: 버튼이 사라지기 전에 쏘는 법을 알린다 */const tip=s<=60&&s>12;if($('tip').hidden===tip){set('tip','0시가 되면 하늘을 톡 눌러 불꽃을 쏘세요');$('tip').hidden=!tip}$('ten').hidden=!(ten||hi);if(ten)set('ten',String(s));if(hi)set('ten',cur.hi);const on=s<=0;$('fire').hidden=!on;
 C.forEach((c,j)=>{const e=$('nav').children[j].lastChild,x=(t>=c.at?'새해 ':'')+F[j].t.format(t);if(e.textContent!==x)e.textContent=x})}
 const toEve=()=>{shift=cur.at-15000-Date.now()-skew;clearFx();tick()};
 $('jump').onclick=()=>{toEve();$('hv').textContent='0시 직전'};
