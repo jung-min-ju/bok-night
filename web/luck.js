@@ -88,6 +88,7 @@ export default function createLuck({ T, S, dot, calm, small, me, free, start, no
   let combo = 0, comboAt = -1e9, clock = 0, run = null, turned = null;
   /* 이만큼 모일 때마다 내 소원 별이 한 단계 커진다 (web/wish.js) */
   const LEVELS = [30, 100, 250, 500, 1000], level = () => LEVELS.filter(k => my.n >= k).length;
+  let grown = level();
   const show = () => { num.textContent = my.n.toLocaleString(); times.textContent = combo > 1 ? '×' + combo : ''; cities.textContent = `소원 별 ${level()}/5`; };
   function pick(i) {
     const s = slots[i], big = i === GOLD;
@@ -95,11 +96,13 @@ export default function createLuck({ T, S, dot, calm, small, me, free, start, no
     combo = clock - comboAt < COMBO ? Math.min(MOST, combo + 1) : 1; comboAt = clock;
     load();
     if (!my.n) note('복주머니를 모으면 내 소원 별이 커져요');
-    const was = level(); my.n += big ? 10 : combo;
-    if (big) { const id = city().id; taken = id + minute; if (!my.c.includes(id)) { my.c.push(id); note(`도시 도장 ${my.c.length}/8`); } }
+    const say = []; my.n += big ? 10 : combo;
+    if (big) { const id = city().id; taken = id + minute; if (!my.c.includes(id)) my.c.push(id); say.push(`황금 복주머니 +10, 도시 도장 ${my.c.length}/8`); }
     save(); show();
-    if (level() > was) { grow(); note(wished() ? (level() === 5 ? '내 소원 별이 가장 커졌어요! 0시에 크게 터져요' : '내 소원 별이 더 커졌어요. 0시에 더 크게 터져요') : '소원 별이 커질 힘이 모였어요. 소원을 빌어 보세요'); }
-    pop(me.p[0], 1.3, -me.p[1], big ? 50 : 9 + combo * 2); snd()?.luck(big || level() > was ? 'got' : combo); buzz(big ? 30 : 8);
+    const up = level() > grown; // 다른 탭에서 모은 것까지 합쳐 견준다
+    if (up) { grown = level(); grow(); say.unshift(wished() ? (level() === 5 ? '내 소원 별이 가장 커졌어요! 0시에 크게 터져요' : '내 소원 별이 더 커졌어요. 0시에 더 크게 터져요') : '소원 별이 커질 힘이 모였어요. 소원을 빌어 보세요'); }
+    if (say.length) note(say.join(' · '));
+    pop(me.p[0], 1.3, -me.p[1], big ? 50 : 9 + combo * 2); snd()?.luck(big || up ? 'got' : combo); buzz(big ? 30 : 8);
     run?.cancel(); run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: COMBO * 1000, fill: 'forwards' });
     if (!calm) num.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220 });
   }
