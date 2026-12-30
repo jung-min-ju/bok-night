@@ -375,7 +375,7 @@ let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c
 const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffffcc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)}));
 const FW=FM.fireworks(T,S,{small,calm,sprite:dot,flash}),fx=FW.obj,clearFx=()=>FW.clear();
 const shootAt=(x,y,a,d,h,r,few)=>FW.one(x+Math.sin(a)*d,-(y+Math.cos(a)*d),h,r,few,cur.f);
-/* 사람이 많은 거리에서 작은 불꽃이 하늘의 글자를 밀어내지 않게 간격을 둔다 */let otherAt=0;const shootFrom=o=>{const t=performance.now();if(t-otherAt<(FW.drawing((now()-cur.at)/1000)?600:120))return;otherAt=t;shootAt(o.x,o.y,o.h,45,42,18,.3)};
+/* 사람이 많은 거리에서 작은 불꽃이 하늘의 글자를 밀어내지 않게 간격을 둔다 */let otherAt=0;const shootFrom=o=>{const t=performance.now(),p=(now()-cur.at)/1000;/* 불꽃놀이 중에는 번쩍임이 겹치지 않게 더 드물게 */if(t-otherAt<(FW.drawing(p)?600:p>=0&&p<FM.LENGTH?300:120))return;otherAt=t;shootAt(o.x,o.y,o.h,45,42,18,.3)};
 /* 건물과 나무에 가리지 않는 네모난 하늘을 찾는다. e 아래 높이각, top 위 높이각, m 가운데에서 비낀 각, w 폭, h 살핀 반폭. 그림은 이 안에 맞춘다. 화면이 끊기지 않게 장면마다 광선을 조금씩만 쏜다 */
 const ray=new T.Raycaster,ws=new T.Sphere,rd=new T.Vector3,hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);let gap=null,scan=null,probeT=0;
 /* 건물이 한 덩어리로 합쳐져 있어 광선 하나도 오래 걸린다. 삼각형 200개마다 감싸는 공을 한 번 구해 두고, 광선이 지나는 묶음만 살핀다. 하나라도 막히면 바로 끝낸다 */
