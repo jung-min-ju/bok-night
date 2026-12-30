@@ -43,7 +43,7 @@ v=mix(mix(e.rgb,vec3(1.,.95,.85)*max(e.r,max(e.g,e.b)),.55*exp(-s*7.)),f.rgb,smo
 fragmentShader:`uniform sampler2D m;varying vec3 v;void main(){gl_FragColor=vec4(v,texture2D(m,gl_PointCoord).a);
 #include <colorspace_fragment>
 }`}));obj.frustumCulled=false;obj.visible=false;const v2=new T.Vector2;
-obj.onBeforeRender=(R,_,cam)=>{const rt=R.getRenderTarget();U.px.value=cam.projectionMatrix.elements[5]*(rt?rt.height:R.getDrawingBufferSize(v2).y)/2;obj.material.uniformsNeedUpdate=true};S.add(obj);
+obj.onBeforeRender=(R,_,cam)=>{const rt=R.getRenderTarget();U.px.value=cam.projectionMatrix.elements[5]*(cam.userData.tall||1)*(rt?rt.height:R.getDrawingBufferSize(v2).y)/2;obj.material.uniformsNeedUpdate=true};S.add(obj);
 
 let head=0,mark=0,count=0,end=0,clock=0,flashAt=-9,flashes=[];
 const add=(x,y,z,vx,vy,vz,o,c0,c1,lag=0,size=o.size,dim=1)=>{const i=head*STRIDE;head=(head+1)%N;count++;

@@ -19,7 +19,7 @@
 - 건물과 길의 위치: `web/data.json`의 지도 자료 (OpenStreetMap 기여자, Overture Maps). 화면 아래 표시에 이미 들어 있다.
 - 무늬: 외벽, 간판, 바닥을 모두 `tex.html`에서 코드로 그렸다. 간판은 약국, 국수, 안경처럼 업종 이름만 쓰고 실제 가게 이름과 로고는 넣지 않았다.
 - 간판 글꼴: Noto Sans TC, Noto Serif TC, Noto Kufi Arabic (SIL Open Font License 1.1). 그림으로 그려 넣어 글꼴 파일은 배포하지 않는다.
-- 두바이의 탑은 가상의 건물이다.
+- 두바이의 탑은 윤곽만 닮은 단순한 모양이다. 실제 도면이나 치수, 이름, 로고를 쓰지 않았다. `TOWER=old`를 붙여 굽고 `web/index.html`의 `OLD_TOWER`를 1로 바꾸면 이전의 가상 탑이 나온다.
 - 잎, 돌바닥, 차도 무늬도 `tex.html`에서 코드로 그렸다. 등, 화분, 노점, 방석 자리, 먼 산은 모두 `lib.py`와 도시 파일이 만드는 모양이다. 산사(sansatemple.com)에서는 빛과 재질의 방향만 참고했고 그림, 모델, 코드는 가져오지 않았다.
 
 ## 밤 불빛
