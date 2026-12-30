@@ -78,7 +78,7 @@ const shore=(D,f)=>{for(const w of D.w)for(const h of w){const n=h.length/2;let 
 export const fix=(id,d)=>CITY[id]?.fix?.(d);
 const sq=(x,y,r)=>[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]];
 /* 걸을 수 없는 자리 */
-export const blocks=id=>{const c=CITY[id];return!c?[]:[...(c.tables||[]).map(([x,y])=>sq(x,y,1.25)),...(id==='sydney'?[[[450,31],[536,11],[534,2.5],[448,22.5]]]:[]),...Object.entries(c.spots?.()||{}).flatMap(([k,l])=>c.size[k]?l.map(e=>sq(e[0],e[1],c.size[k])):[])]};
+export const blocks=id=>{const c=CITY[id];return!c?[]:[...(c.blocks?.()||[]),...(c.tables||[]).map(([x,y])=>sq(x,y,1.25)),...(id==='sydney'?[[[450,31],[536,11],[534,2.5],[448,22.5]]]:[]),...Object.entries(c.spots?.()||{}).flatMap(([k,l])=>c.size[k]?l.map(e=>sq(e[0],e[1],c.size[k])):[])]};
 /* 바꿀 건물이면 외벽 이름, 아니면 null. index.html이 이 건물들을 따로 묶어 두었다가 자료가 오면 숨긴다 */
 export const styleOf=(id,h,ring,far)=>{const c=CITY[id];if(!c||far)return null;let x=0,y=0;for(const p of ring){x+=p.x;y+=p.y}x/=ring.length;y/=ring.length;return Math.hypot(x-c.at[0],y-c.at[1])>c.r?null:c.style(h,x,y,ring)};
 
@@ -88,7 +88,7 @@ const glow=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('
 mats={kit:glow(mat(0xffffff,{vertexColors:true,emissive:0xffecd0})),roof:mat(0xffffff,{vertexColors:true}),tex:new Map}}
 /* 바닥 재질 셋에 도시별 무늬를 곱한다. 무늬가 없으면 원래 색 그대로 */
 function paveable(m){m.userData.pave={tPave:{value:null},kPave:{value:0},sPave:{value:4},tLight:{value:null},cLight:{value:new T.Vector3(0,0,.003)}};m.emissive.set(0xffffff);m.emissiveIntensity=0;m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.pave);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPave=(modelMatrix*vec4(position,1.)).xz;');
-s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;uniform sampler2D tPave,tLight;uniform float kPave,sPave;uniform vec3 cLight;').replace('#include <color_fragment>','#include <color_fragment>\nvec4 qL=vec4(0.,0.,0.,1.);if(kPave>0.){qL=texture2D(tLight,(vPave-cLight.xy)*cLight.z+.5);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tPave,vPave/sPave).rgb,kPave)*qL.a;}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=diffuseColor.rgb*qL.rgb;')};return m}
+s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPave;uniform sampler2D tPave,tLight;uniform float kPave,sPave;uniform vec3 cLight;').replace('#include <color_fragment>','#include <color_fragment>\nvec4 qL=vec4(0.,0.,0.,1.);if(kPave>0.){qL=texture2D(tLight,(vPave-cLight.xy)*cLight.z+.5);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tPave,vPave/sPave).rgb,kPave*(1.-.85*smoothstep(.5,.65,diffuse.b)))*qL.a;}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=diffuseColor.rgb*qL.rgb;')};return m}
 /* 바닥에 고이는 빛과 그늘을 위에서 본 그림 한 장으로 굽는다. 가로등과 가게 불빛은 색(밤에만), 벽 아래 그늘은 알파(늘).
    등을 하나씩 비추면 휴대폰에서 느려서, 몇 개든 그림 한 번 읽는 값으로 끝낸다 */
 function groundLight([cx,cy],R,near,spots,shop,trees){const n=512,k=n/R/2,pad=(bg,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=bg;g.fillRect(0,0,n,n);g.setTransform(k,0,0,-k,n/2-cx*k,n/2+cy*k);g.lineJoin='round';f(g);return g.getImageData(0,0,n,n).data};
@@ -111,7 +111,7 @@ const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttrib
 const m=airy({map:{value:tex},glow:{value:new T.Color(glow)}},'varying vec2 u;void main(){u=uv;vec4 e=vec4(mat3(viewMatrix)*mat3(modelMatrix)*position*3000.,1.);gl_Position=projectionMatrix*e;gl_Position.z=gl_Position.w*.99999;}',
 `uniform sampler2D map;uniform vec3 fog,glow;uniform float night;varying vec2 u;void main(){vec3 q=texture2D(map,u).rgb;float h=max(0.,u.y-.09),c=max(q.r,q.g),mist=exp(-h*8.),k=min(.5*night*mist,1.);if(c<.01&&k<.012)discard;float day=1.-night;
 vec3 cool=mix(vec3(.30,.42,.56),vec3(.012,.02,.05),night),far=mix(fog,cool,.42+.1*day),nr=mix(fog,cool,.66+.12*day);far=mix(far,fog,mist*.75);nr=mix(nr,fog,mist*.6);
-vec3 g=glow*night*mist;vec3 l=mix(far,nr,q.g)+vec3(1.,.72,.4)*q.b*night*.75+g*.22*(1.-q.g*.6);gl_FragColor=vec4(mix(g,l,c),mix(k,1.,c));`,{side:T.DoubleSide,fog:false});
+vec3 g=glow*night*mist;vec3 l=mix(far,nr,q.g)+vec3(1.,.72,.4)*q.b*night*.75+g*.22*(1.-q.g*.6);gl_FragColor=vec4(mix(g,l,c),mix(k,1.,c));`,{side:T.DoubleSide,fog:false,/* 비치는 재질은 바닥보다 나중에 그려진다. 바닥이 스텐실에 적어 둔 자리는 건너뛰어야 먼 바닥이 안개로 하얗게 덮이지 않는다 */stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc});
 const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-18;o.onBeforeRender=(R,S)=>{m.feed(R,S);m.uniformsNeedUpdate=true};G.add(o);return o}
 /* 피어오르는 김. [x,y,높이] */
 /* 움직임 줄이기: 저절로 움직이는 새 떼와 증기를 뺀다 */const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -186,4 +186,4 @@ if(c.kerb){const W=new Wall;kerbs(x.D,c.at,c.r*.75,W,c.kerb,x.cell);if(W.i.lengt
 const GL=groundLight(c.look||c.at,small?150:190,x.near,spots,c.shop||'#ffc890',(x.trees||[]).concat(r.trunks||[]));
 for(const[m,k]of Object.entries({...c.pave,...(road?c.road:{})})){const f=x.floor[m];if(f&&!f.userData.pave){paveable(f);f.needsUpdate=true}const p=f?.userData.pave;if(p){p.tPave.value=c.pave[m]?pave:road;p.kPave.value=k[0];p.sPave.value=k[1];p.tLight.value=GL.t;p.cLight.value.copy(GL.c);f.userData.e=c.lum||3.2;lit.push(f)}}
 const undo=topFirst(x.FL);if(hal.length)halos(G,small?hal.filter(e=>Math.hypot(e[0]-x.me[0],e[1]-x.me[1])<170):hal);if(ring)horizon(G,ring,c.glow);if(c.birds&&!still())flock(G,c.birds);
-move(x.me);return{G,lit,move,blocks,...r,free(){undo();for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();road?.dispose();ring?.dispose();GL.t.dispose();for(const m of IT){m.map.dispose();m.emissiveMap.dispose()}for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}
+move(x.me);return{G,lit,move,blocks,roof:mats.roof,...r,free(){undo();for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();road?.dispose();ring?.dispose();GL.t.dispose();for(const m of IT){m.map.dispose();m.emissiveMap.dispose()}for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}
