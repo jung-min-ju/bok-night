@@ -222,5 +222,6 @@ def traffic(x, y, r, s):
 c.walk_road(140, 14, -2.2, traffic, minw=6)
 c.walk_road(140, 24, 1.0, lambda x, y, r, s: (c.lamp(x, y, 8.5, r - s * math.pi / 2, 1.8, '#8a9094', 0), c.box('sign', x, y, 2.5, 1.7, .06, .46, r, uv=c.Hs(8), bottom=True) if R.random() < .35 else None) if not c.inside(x, y, .5) else None)
 c.walk_road(140, 16, 2.4, lambda x, y, r, s: (c.tree(x, y, 6, 1.9), c.block(x, y, .5, .5)) if not c.inside(x, y, 2.4) and R.random() < .5 else None)
-c.spawn = (-60, -25); c.beams = [[round(x), round(y), round(z), k] for z, x, y, k in sorted(roofs, reverse=True)[:14]]; c.keep = True; c.cover = [[[-60, 0, 130]], [[40, 110, 140], [-60, 0, 130]]]; c.paving(330)
+c.spawn = (-60, -25); c.beams = [[round(x), round(y), round(z), k] for z, x, y, k in sorted(roofs, reverse=True)[:14] if math.hypot(x, y) < 2600]   # 너무 먼 빌딩은 흐려져 빛줄기만 허공에 떠 보인다
+c.keep = True; c.cover = [[[-60, 0, 130]], [[40, 110, 140], [-60, 0, 130]]]; c.paving(330)
 c.export({'foliage': ('leaf', 0), 'flat_road': ('road', 0), 'old': ('hk_old', 1), 'glass': ('hk_glass', .95), 'sky': ('hk_sky', 1.25), 'tile': ('hk_tile', 0), 'brick': ('hk_brick', .8), 'stone': ('hk_stone', .8), 'sign': ('hk_sign', 1.35), 'flat_base': ('pave_hk', 0), 'flat_walk': ('pave_hk', 0), 'flat_path': ('pave_hk', 0)}, {**ORDER, 'flat_base': -8.5}, sys.argv[-1], 'pave_hk')
