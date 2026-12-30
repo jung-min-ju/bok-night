@@ -196,12 +196,12 @@ export class Block extends DurableObject {
     } else if (d.t === 'e' && cleanPlay(d.k) !== null && now - (a.e || 0) >= LIMIT.playMs) {
       a.e = a.t = now;
       this.say(a.room, [a.id, d.k]);
-    } else if (d.t === 'e' && d.k === WISH && cleanLight(d.c) !== null && !a.z) { // 한 접속에서 한 번만
-      a.z = 1; a.g = 0; a.t = now; ws.serializeAttachment(a);
+    } else if (d.t === 'e' && d.k === WISH && cleanLight(d.c) !== null && now - (a.z || 0) >= LIMIT.wishMs) {
+      a.z = now; a.g = 0; a.t = now; ws.serializeAttachment(a);
       this.say(a.room, [a.id, WISH, d.c]);
       const s = this.sky(a.room, now);
       if (s.c.length < STARS) { s.c.push(d.c); this.stars.set(a.room, s); this.ctx.storage.put('stars:' + a.room, s); }
-    } else if (d.t === 'g' && (d.v === 0 ? a.g : d.v === 1 && !a.g && !a.z && now - (a.gt || 0) >= LIMIT.glowMs)) {
+    } else if (d.t === 'g' && (d.v === 0 ? a.g : d.v === 1 && !a.g && now - (a.z || 0) >= LIMIT.wishMs && now - (a.gt || 0) >= LIMIT.glowMs)) {
       a.g = d.v; a.t = now; if (d.v) a.gt = now; ws.serializeAttachment(a);
       this.say(a.room, [a.id, d.v ? GLOW : DIM]);
     }

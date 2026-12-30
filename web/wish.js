@@ -147,7 +147,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   let film = null, view = null, dusk = 0, sec = 0, orbAt = 0, thunder = 0;
   const fire = (from, to, c, dur, wait = 0) => { const i = orbAt++ % MAXO; OU.A.value[i].set(from.x, from.y, from.z, sec + wait); OU.B.value[i].set(to.x, to.y, to.z, dur); OU.C.value[i].set(LIGHTS[c][4]).lerp(col(LIGHTS[c][3]), .35); };
   /* 트인 하늘에서 불꽃이 들어갈 자리. 트인 곳이 너무 좁으면 건물 앞에 그린다 */
-  const place = () => { const s = sky() || { e: .3, top: 1.6, a: me.yaw, w: 9 }, hf = hfov(), want = Math.min(hf * .4, .33), r = clamp(Math.min(want, s.w * .55, (Math.min(s.top, 1.5) - s.e) * .5), want * .8, want), e = clamp(s.e + r * .95, .44, 1.1); return { a: s.w > 0 ? s.a : me.yaw, e, r, front: s.w < .22 || s.top - s.e < .24 }; };
+  const place = () => { const k = sky(), s = k || { e: .3, top: 1.6, a: me.yaw, w: 9 }, hf = hfov(), want = Math.min(hf * .4, .33), r = clamp(Math.min(want, s.w * .55, (Math.min(s.top, 1.5) - s.e) * .5), want * .8, want), e = clamp(s.e + r * .95, .44, 1.1); return { a: s.w > 0 ? s.a : me.yaw, e, r, front: !k || s.w < .22 || s.top - s.e < .24 }; };
   function cast(text) {
     if (done() || film || blocked()) return close();
     const c = Math.random() * LIGHTS.length | 0, w = { d: today(now()), c, a: me.yaw, e: .8, t: text.slice(0, MOST), p: city() }, old = read();
@@ -156,9 +156,10 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
     me.to = null; me.light = c; me.lit = sec; play()?.start(me, PRAY); me.head = me.yaw; snd()?.wish('turn'); button(done());
   }
   /* 시점을 놓아준다. back: 원래 시점으로 돌아가기, 아니면 보던 방향 그대로 */
-  const free = back => { if (!film || film.free) return; film.free = true; document.body.classList.remove('film'); const f = film.from; if (back) { me.yaw = f.yaw; me.pitch = f.pitch; me.dist = f.dist; } else film.dz = .6; };
+  /* back이 'dist'면 새 거리의 방향은 그대로 두고 거리만 되돌린다 */
+  const free = back => { if (!film || film.free) return; film.free = true; document.body.classList.remove('film'); const f = film.from; if (back) { if (back !== 'dist') { me.yaw = f.yaw; me.pitch = f.pitch; } me.dist = f.dist; } else film.dz = .6; };
   /* 도중에 무슨 일이 생겨도 소원과 별은 남는다 */
-  const finish = () => { if (!film) return; free(true); if (!film.star) { film.star = 1; bornMine = -9; layStars(); } if (!film.told) tell(film.w); film = null; bloom(false); };
+  const finish = (back = true) => { if (!film) return; free(back); if (!film.star) { film.star = 1; bornMine = -9; layStars(); } if (!film.told) tell(film.w); film = null; bloom(false); };
   const tell = w => { if (film) film.told = 1; show('result', ...light(w), x()); timer = setTimeout(() => mode === 'result' && close(false), 9000); };
   function follow(dt) {
     const f = film, t = f.t += dt, w = f.w, over = performance.now() - f.wall > 25000;
@@ -185,7 +186,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   }
   /* 내 소원 보기: 별 쪽으로 돌아본다. 별이 건물에 가리면 가까운 트인 하늘로 옮긴다 */
   function look(i) {
-    const l = mine(), w = l[i]; if (!w) return; setGlow(false);
+    const l = mine(), w = l[i]; if (!w) return; setGlow(false); if (film) film.told = 1;
     view = { w, t: 0, free: false }; me.to = null;
     show('view', ...light(w), el('p', 'text', w.t ? `“${w.t}”` : '마음속으로 빈 소원이에요.'), ...(l.length > 1 ? [btn(i ? '2027년 나의 빛 보기' : '가장 최근 소원 보기', () => look(i ? 0 : 1), 'link')] : []), x()); snd()?.wish('star');
   }
@@ -214,7 +215,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
     if (edit()) { if (mode) close(false); finish(); }
     if (film) { if (!LOCK && !film.free && (moving || dragging)) free(false); follow(dt); }
     if (view) { if (moving || dragging) view.free = true; gaze(dt); if (moving && view?.t > 1) close(false); }
-    if (mode === 'write' && (blocked() || edit())) close();
+    if (blocked()) { if (mode === 'write' || mode === 'view') close(false); if (film && past() > -20) { finish(); close(false); } } // 0시 화면을 가리거나 시점을 붙잡지 않는다
     /* 낮에는 내 화면만 잠깐 밤이 된다 */
     const want = view || film && film.t < HOME ? 1 : 0; dusk = clamp(dusk + Math.sign(want - dusk) * Math.min(Math.abs(want - dusk), dt / 1.5), 0, 1);
     /* 몸의 빛 */
@@ -232,7 +233,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   addEventListener('keydown', e => { if (e.key === 'Escape' && mode) { e.stopPropagation(); close(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { finish(); if (mode === 'write') close(false); } });
   /* 도시를 옮기면 */
-  const enter = () => { finish(); if (mode) close(false); theirs = []; moved = {}; for (const a of OU.A.value) a.w = -99; layStars(); };
+  const enter = () => { finish('dist'); if (mode) close(false); theirs = []; moved = {}; for (const a of OU.A.value) a.w = -99; layStars(); };
   layStars();
   return { g, up, press, step, other, skyful, enter, done, state: () => ({ mode, film: film && { t: film.t, free: !!film.free, spot: film.spot }, view: !!view, theirs: theirs.length, stars: sg.instanceCount, glow, wish: read() }), test: { fire, place, theirs: n => { theirs = [...Array(n)].map((_, i) => ({ c: i % 12, at: -9 + hash(i) })); layStars(); } },
     get busy() { return mode === 'write' || !!view || !!film && !film.spot; }, get held() { return !!film && !film.free; }, get locked() { return LOCK && !!film && !film.free; }, get writing() { return glow; }, get dusk() { return ease(dusk); } };

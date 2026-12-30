@@ -18,6 +18,7 @@ export const LIMIT = {
   rate: 10, // 초당 메시지
   fireMs: 400,
   playMs: 1200, // 놀이. 화면은 1.5초에 한 번으로 막는다
+  wishMs: 6e5, // 한 접속에서 소원. 하루 한 번은 화면이 막고, 0시를 넘겨 계속 있는 사람은 다시 빌 수 있어야 한다
   glowMs: 3000, // 소원 쓰는 중 켜기
 };
 const LOOK_SIZES = [6, 5, 4, 4, 6, 4, 2]; // hair, hc, skin, top, tc, acc, body
