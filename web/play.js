@@ -1,4 +1,4 @@
-/* 기다리며 놀기: 손 흔들기, 춤추기, 불꽃 막대, 눈 뭉치.
+/* 기다리며 놀기: 손 흔들기, 춤추기, 불꽃 막대, 눈 뭉치(여름 도시에서는 물풍선).
    사람(나, 다른 사람, 행인)은 모두 {o: 모델, p: [x, y]}로 다룬다. 서버에는 놀이 번호만 보낸다.
    이 파일을 못 받아도 거리와 카운트다운은 그대로 돈다. */
 const DUR = [2.6, 6, 18, .8, .5], WAVE = 0, DANCE = 1, SPARKLER = 2, BALL = 3, HIT = 4;
@@ -16,6 +16,7 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
     o.frustumCulled = false; o.visible = false; g.add(o);
     let at = 0;
     return {
+      tint(c) { o.material.color.setHex(c); },
       add(q, speed, secs) {
         const a = Math.random() * 6.283, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u) * speed, i = at;
         at = (at + 1) % n; life[i] = secs * (.5 + Math.random() * .5);
@@ -132,5 +133,7 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
     }
     sparks.step(dt); flakes.step(dt);
   }
-  return { g, mine, start, step, cool: COOL, state: () => ({ acts: [...acts].map(([a, s]) => [a === me ? 'me' : mobs().includes(a) ? 'npc' : 'other', s.k]), balls: balls.length }) };
+  /* 여름 도시: 눈 뭉치 대신 물풍선 */
+  const warm = h => { ballM.color.setHex(h ? 0x3aa8ff : 0xffffff); ballM.emissive.setHex(h ? 0x123a66 : 0x556070); flakes.tint(h ? 0x9fdcff : 0xffffff); };
+  return { g, warm, mine, start, step, cool: COOL, state: () => ({ acts: [...acts].map(([a, s]) => [a === me ? 'me' : mobs().includes(a) ? 'npc' : 'other', s.k]), balls: balls.length }) };
 }
