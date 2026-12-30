@@ -374,13 +374,15 @@ const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.add
 const FW=FM.fireworks(T,S,{small,calm,sprite:dot,flash}),fx=FW.obj,clearFx=()=>FW.clear();
 const shootAt=(x,y,a,d,h,r,few)=>FW.one(x+Math.sin(a)*d,-(y+Math.cos(a)*d),h,r,few,cur.f);
 const shootFrom=o=>shootAt(o.x,o.y,o.h,45,42,18,.3);
-/* 건물에 가리지 않는 하늘을 찾는다. e 높이각, m 가운데에서 비낀 각, w 폭, h 살핀 반폭. 건물 사이가 좁으면 그림을 그 틈에 맞춘다. 화면이 끊기지 않게 장면마다 광선을 조금씩만 쏜다 */
+/* 건물과 나무에 가리지 않는 네모난 하늘을 찾는다. e 아래 높이각, top 위 높이각, m 가운데에서 비낀 각, w 폭, h 살핀 반폭. 그림은 이 안에 맞춘다. 화면이 끊기지 않게 장면마다 광선을 조금씩만 쏜다 */
 const ray=new T.Raycaster,rd=new T.Vector3,hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);let gap=null,scan=null,probeT=0;
-function*skyScan(){const h=Math.min(hfov()*.4,.5),yaw=me.yaw;let best={e:.5,m:0,w:0};for(let e=.12;e<1.1;e+=.08){let run=0,top={w:0,m:0};for(let i=0;i<=8;i++){const q=(i/4-1)*h,a=yaw+q;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;const hit=ray.intersectObjects(G.children,true).length;yield;if(hit){run=0;continue}run++;const w=(run-1)*h/4;if(w>top.w)top={w,m:q-w/2}}if(top.w>best.w+.01)best={e,...top};if(top.w>h*1.7)break}gap={...best,h}}
+function*skyScan(){const h=Math.min(hfov()*.4,.5),yaw=me.yaw,want=Math.min(hfov()*.76,.95),X=9,Y=15,st=h/4,el=j=>.12+j*.08,open=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const e=el(j),a=yaw+(i-4)*st;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;open.push(!ray.intersectObjects(G.children,true).length);yield}
+let best=null,top=-9;for(let i0=0;i0<X;i0++)for(let i1=i0+1;i1<X;i1++)for(let j0=0;j0<Y;j0++)for(let j1=j0;j1<Y;j1++){let ok=true;for(let i=i0;i<=i1&&ok;i++)ok=open[j1*X+i];if(!ok)break;/* 살핀 폭 끝까지 트였으면 그 바깥도 트였다고 본다. 화면은 아주 높이 못 보니, 높은 자리는 양 끝이 아래까지 트여야 한다 */const L=i0?0:.3,H=i1<X-1?0:.3,w=(i1-i0)*st+L+H,e=el(j0),t=j1===Y-1?1.6:el(j1),m=((i0+i1)/2-4)*st+(H-L)/2;for(let j=Math.min(j0,7);j<j0&&ok;j++)ok=open[j*X+i0]&&open[j*X+i1];if(!ok)break;const q=Math.min(want,i1-i0===X-1?9:(w+st*.5)*Math.cos(e+.2),(t-e)*1.6)-Math.abs(m)*.15-e*.1;if(q>top+1e-6){top=q;best={e,top:t,m,w,h}}}
+gap=best||{e:.5,top:1.6,m:0,w:0,h}}
 const probe=past=>{if(past<-20||past>=FM.LENGTH||edit){gap=scan=null;return}const old=!scan||scan.c!==G||scan.d!==LM.detail||Math.abs(me.yaw-scan.yaw)>.08||Math.hypot(me.p[0]-scan.x,me.p[1]-scan.y)>4;if(old){if(scan&&scan.c!==G)gap=null;scan={c:G,d:LM.detail,yaw:me.yaw,x:me.p[0],y:me.p[1],g:skyScan()}}const t0=performance.now(),most=Math.min(40,(t0-probeT)*.12);probeT=t0;do if(scan.g.next().done)break;while(performance.now()-t0<most)};
-const viewer=()=>({x:me.p[0],z:-me.p[1],yaw:me.yaw,hf:hfov(),up:-me.pitch,sky:gap||{e:.3,m:0,w:1,h:.5}});
+const viewer=()=>({x:me.p[0],z:-me.p[1],yaw:me.yaw,hf:hfov(),up:-me.pitch,sky:gap||{e:.3,top:1.6,m:0,w:1,h:.5}});
 /* 카운트다운이 시작되거나 불꽃놀이 중에 들어오면 하늘 쪽으로 천천히 올려다본다. 직접 화면을 돌리면 멈춘다 */
-let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){if(!gap)return;look0=sec;lookAt=Math.max(-1.1,Math.min(me.pitch,-Math.max(.34,gap.e+.36)));/* 움직임 줄이기: 천천히 움직이는 대신 한 번에 바꾼다 */if(calm){me.pitch=lookAt;lookAt=null}}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
+let look0=0,lookAt=0;const lookUp=(sec,past,dt)=>{if(past<-13||past>=FM.LENGTH||edit){look0=0;return}if(!look0){if(!gap)return;look0=sec;lookAt=Math.max(-1.1,Math.min(me.pitch,-Math.max(.34,gap.e+.03+Math.min(.33,(gap.top-gap.e)/2))));/* 움직임 줄이기: 천천히 움직이는 대신 한 번에 바꾼다 */if(calm){me.pitch=lookAt;lookAt=null}}if(drag)lookAt=null;if(lookAt!==null&&sec-look0<4)me.pitch+=(lookAt-me.pitch)*Math.min(1,dt*1.6)};
 $('fire').onclick=()=>{shootAt(me.p[0],me.p[1],me.yaw+(Math.random()-.5)*.5,75,48+Math.random()*14,26,.6);net.fire()};
 
 /* 기다리며 놀기: 첫 화면을 늦추지 않게 따로 받는다. 못 받으면 버튼이 나오지 않는다 */
