@@ -91,7 +91,7 @@ if(!o.quiet)flashes.push([o.t,GOLD])};
 /* ── 순서표 ── */
 let script=[],next=0,key='',base=0,was=['',0];
 const plan=(id,colors,rn,n)=>{const L=[],kr=seeded(n*31+7),on=(t,f,late=.7)=>L.push([t,f,late]),F=colors.map(hex),any=()=>rn()<.5?F[rn()*F.length|0]:PAL[rn()*8|0],pick=a=>a[rn()*a.length|0],/* 줄일지는 따로 뽑아, 남은 불꽃은 모두에게 같게 한다 */keep=()=>!calm||kr()<.34;
-const sky=(t,kind,az,el,d,r,ex={})=>{const c=any(),e=any(),s=rn()*1e9|0;if(!ex.must&&!keep())return;on(t-RISE,(v,now)=>{/* 건물 사이가 좁으면 앞쪽 불꽃을 트인 틈으로 모으고, 한곳이 번쩍이지 않게 반만 쏜다 */const g=v.sky,tight=t>20&&narrow(g)&&Math.abs(az)<1.2,half=tight&&t<34&&s%2;if(half)return;const p=at(v,v.yaw+(tight?g.m+az*g.w*.6:az),tight?Math.max(el,g.e+.12):el,d);shell(kind,{...p,r,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
+const sky=(t,kind,az,el,d,r,ex={})=>{const c=any(),e=any(),s=rn()*1e9|0;if(!ex.must&&!keep())return;on(t-RISE,(v,now)=>{/* 건물 사이가 좁으면 앞쪽 불꽃을 트인 틈으로 모으고, 한곳이 번쩍이지 않게 반만, 별도 줄여 쏜다 */const g=v.sky,tight=t>20&&narrow(g)&&Math.abs(az)<1.2,half=tight&&t<34&&s%2;if(half)return;const p=at(v,v.yaw+(tight?g.m+az*g.w*.6:az),tight?Math.max(el,g.e+.12):el,d);shell(kind,{...p,r,few:tight&&t<34?.65:1,t:now+RISE,c,d:e,rn:seeded(s),...ex})})};
 const fan=(t,az,n,h,spread,c,gap)=>{if(!keep())return;on(t,(v,now)=>{const p=at(v,v.yaw+az,0,210),a=v.yaw+az;for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0;comet(p.x,p.z,Math.cos(a),Math.sin(a),q*spread,h,now+i*gap,c)}})};
 /* 0. 카운트다운 숫자: 0이 되는 순간 국기가 터진다 */
 if(!n)for(let i=10;i>0;i--)on(-i,(v,now)=>picture(v,words([String(i)],small?17:21,(q,l,y)=>[1.2,.38+.34*y,.04+.24*y]),i>9?.5:.3,{t:now,life:1.06,k:9,cols:small?20:26,fat:1.8,rise:false,quiet:true,g:0,tw:0}));
