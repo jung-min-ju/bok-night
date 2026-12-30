@@ -22,6 +22,7 @@
 | 파리 빛, 뉴욕 밝기, 시드니 배 (BD-8~10) | `faa8437` 12/30 17:51 | `faa8437` 12/30 17:51 | 같은 커밋 ④ |
 | 편하게 걷고 둘러보기 (MV-4~7, HP, LD) | `c78f77f` 12/30 18:24 | `a9638a1` 12/30 18:47 | **먼저.** 확인 18:42 |
 | 소원 빌기 (WS-1~12) | `0dd950d` 12/31 00:22 | `c213fcb` 12/31 00:33 | **먼저.** 확인은 색만 00:29 ⑤ |
+| 복주머니 모으기 (LK-1~8) | `e6d7c74` 12/31 03:46 | `9e75cf5` 12/31 03:51 | **먼저.** LK-8은 확인받고 만듦 |
 
 - ① 커밋 시각만 보면 명세가 먼저지만 그렇지 않다. 명세를 쓸 때 이미 만들고 있었고, 만들던 코드가 늦게 커밋됐다. 같은 커밋의 `specs/README.md`에도 "구현이 시작된 뒤에 썼다"고 적었다.
 - ② 안내 한 줄만 해당한다. 하늘을 톡 눌러 쏘는 기능 자체는 결정 전에 만들어져 있었고, 제품 주인이 12월 30일에 그 방식을 골랐다.
@@ -44,6 +45,7 @@
 | [fireworks.md](fireworks.md) | `dee74a9`, `e190ef3`, `ee5e6b1` | `test/fireworks.mjs`, `same.mjs`, `solo.mjs` | FW-6 (실제 기기) |
 | [screen-text.md](screen-text.md) | `f439e45`, `8214f99`, `78012fa` | `test/quiet.mjs` | 없음 |
 | [play.md](play.md) | `772672e`, `c329fed` | `test/play.mjs`, `attack.mjs` | 없음 |
+| [luck.md](luck.md) | `9e75cf5` | `test/luck.mjs` | 실제 휴대폰의 속도 |
 | [weather.md](weather.md) | `78171fd` | `test/weather.mjs`, `rules.test.mjs` | 없음 |
 | [sound.md](sound.md) | `70944b4` | `test/sound.mjs` | SO-3 (사람이 듣기) |
 | [move.md](move.md) | `70944b4`, `a9638a1`, `2f9128e` | `test/move.mjs`, `camera.mjs` | MV-3 (실제 기기) |

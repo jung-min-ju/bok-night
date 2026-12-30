@@ -30,7 +30,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease 
 /* 이 기기의 날짜. 하루 한 번은 모든 도시를 합쳐 센다 */
 export const today = t => { const d = new Date(t); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
-export default function createWish({ T, S, cam, calm, small, me, others, play, net, snd, now, city, past, hfov, sky, edit, note, night, button }) {
+export default function createWish({ T, S, cam, calm, small, me, others, play, net, snd, now, city, past, hfov, sky, edit, note, night, button, level = () => 0 }) {
   const g = new T.Group(), up = new T.Group(); S.add(g, up); // g 거리의 빛, up 하늘(물에 비친다)
   const col = h => new T.Color(h), V3 = () => new T.Vector3(), OUT = '#include <colorspace_fragment>';
   const mat = (uniforms, vertexShader, fragmentShader) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, blending: T.AdditiveBlending });
@@ -96,7 +96,7 @@ v=c.rgb*born*tw*mix(dim,1.,n>0.?.3+.7*dim:0.)*(e<0.?1.:1.-smoothstep(1.1,2.6,e))
   `varying vec2 u;varying vec3 v;varying float o,m;float dots(float d,float a,float r,float n,float w){float s=6.28319/n,q=mod(a+r*9.,s)-.5*s;return exp(-((d-r)*(d-r)+q*q*r*r)*w);}
 void main(){float d=length(u);if(d>1.)discard;float x=max(0.,1.-abs(u.x)*18.)*exp(-abs(u.y)*3.6)+max(0.,1.-abs(u.y)*18.)*exp(-abs(u.x)*3.6),s=(exp(-d*d*70.)*1.6+exp(-d*d*9.)*.22+x*(m>0.?.75:.35))*(1.-d);
 /* 0시에 별은 점으로 된 동그란 꽃으로 핀다. 가운데서 뻗는 빛살은 욱일기로 보일 수 있어 쓰지 않는다 */
-float a=atan(u.y,u.x),k=m>0.?1.9*(dots(d,a,.82,20.,1100.)+dots(d,a,.62,14.,1100.)):1.5*(dots(d,a,.76,9.,190.)+dots(d,a,.4,5.,190.));gl_FragColor=vec4(v*mix(s,k*.55,o)+vec3(1.)*exp(-d*d*240.)*(1.-o)*.5*v,1.);${'\n' + OUT}\n}`), up, 1);
+float a=atan(u.y,u.x),k=m>0.?1.9*(dots(d,a,.82,20.,1100.)+dots(d,a,.62,14.,1100.)+(m>45.?dots(d,a,.43,10.,1100.):0.)+(m>55.?dots(d,a,.25,6.,1100.):0.)):1.5*(dots(d,a,.76,9.,190.)+dots(d,a,.4,5.,190.));gl_FragColor=vec4(v*mix(s,k*.55,o)+vec3(1.)*exp(-d*d*240.)*(1.-o)*.5*v,1.);${'\n' + OUT}\n}`), up, 1);
 
   /* ── 저장 ── first: 이 기기의 첫 소원("2027년 나의 빛"), last: 가장 최근 소원 */
   let mem = null;
@@ -141,7 +141,7 @@ float a=atan(u.y,u.x),k=m>0.?1.9*(dots(d,a,.82,20.,1100.)+dots(d,a,.62,14.,1100.
   function layStars() {
     let n = 0; const put = (d, c, size, born) => { if (n >= MAXS) return; sp.set([...d, born], n * 4); const q = col(c); sc.set([q.r, q.g, q.b, size], n++ * 4); };
     theirs.forEach(({ c, at }, i) => put(dirOf(...spot(i)), LIGHTS[c][4], 0, at));
-    mine().forEach((w, i, l) => { const m = moved[w.d] || w; put(dirOf(m.a, m.e), LIGHTS[w.c][4], 36, i === l.length - 1 ? bornMine + i * .001 : -9 + i * .37); });
+    mine().forEach((w, i, l) => { const m = moved[w.d] || w; put(dirOf(m.a, m.e), LIGHTS[w.c][4], 36 * (1 + .15 * level()), i === l.length - 1 ? bornMine + i * .001 : -9 + i * .37); });
     sg.instanceCount = n; sg.attributes.p.needsUpdate = sg.attributes.c.needsUpdate = true; stars.visible = n > 0;
   }
 
@@ -237,6 +237,6 @@ float a=atan(u.y,u.x),k=m>0.?1.9*(dots(d,a,.82,20.,1100.)+dots(d,a,.62,14.,1100.
   /* 도시를 옮기면 */
   const enter = () => { finish('dist'); if (mode) close(false); theirs = []; moved = {}; for (const a of OU.A.value) a.w = -99; layStars(); };
   layStars();
-  return { g, up, press, step, other, skyful, enter, done, state: () => ({ mode, film: film && { t: film.t, free: !!film.free, spot: film.spot }, view: !!view, theirs: theirs.length, stars: sg.instanceCount, glow, wish: read() }), test: { fire, place, theirs: n => { theirs = [...Array(n)].map((_, i) => ({ c: i % 12, at: -9 + hash(i) })); layStars(); } },
+  return { g, up, grow: layStars, press, step, other, skyful, enter, done, state: () => ({ mode, film: film && { t: film.t, free: !!film.free, spot: film.spot }, view: !!view, theirs: theirs.length, stars: sg.instanceCount, glow, wish: read() }), test: { fire, place, theirs: n => { theirs = [...Array(n)].map((_, i) => ({ c: i % 12, at: -9 + hash(i) })); layStars(); } },
     get busy() { return mode === 'write' || !!view || !!film && !film.spot; }, get held() { return !!film && !film.free; }, get locked() { return LOCK && !!film && !film.free; }, get writing() { return glow; }, get dusk() { return ease(dusk); } };
 }

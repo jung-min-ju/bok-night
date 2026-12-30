@@ -87,6 +87,8 @@ export default function createSound() {
     wave() { play('wave', t => { tone(784, 784, t, .004, .1, .22, 'triangle'); tone(1047, 1047, t + .11, .004, .1, .34, 'triangle'); }); },
     /* 춤: 몸이 흔들리는 박자(0.483초)에 맞춘 짧은 가락 */
     dance() { play('dance', t => { const b = Math.PI / 6.5; [0, 4, 7, 9, 7, 4, 2, 4, 7, 12, 9, 7].forEach((n, i) => { const a = t + i * b; tone(130, 48, a, .003, i % 2 ? .12 : .24, .13); hiss('highpass', 6500, 6000, .6, a + b / 2, .002, .045, .05); const f = 392 * 2 ** (n / 12); tone(f, f, a, .004, .085, .26, 'triangle'); if (i % 4 === 3) tone(f * 1.5, f * 1.5, a + b / 2, .004, .05, .2, 'triangle'); }); }); },
+    /* 복주머니: 이어 모을수록 음이 올라간다. gold 황금 복주머니가 나타남, got 그것을 주움 */
+    luck(k) { play('luck', t => { const up = k === 'got' ? [0, 4, 7, 12, 16] : k === 'gold' ? [7, 12] : [[0, 2, 4, 7, 9][k - 1] || 0]; up.forEach((n, i) => { const f = 784 * 2 ** (n / 12), v = k === 'gold' ? .05 : .11; tone(f, f, t + i * .08, .004, v, .22); tone(f * 2, f * 2, t + i * .08, .002, v * .3, .12); }); }); },
     /* 소원: turn 변신하는 동안 차오르는 하프, rise 오르는 빛, bloom 하늘에서 피는 순간, star 별이 될 때 */
     wish(k) { play('wish-' + k, t => { const ting = (f, a, v, d) => { tone(f, f, a, .004, v, d, 'sine', Math.random() - .5); tone(f * 2.76, f * 2.76, a, .002, v * .22, d * .4); };
       if (k === 'turn') { [0, 4, 7, 11, 12, 16, 19, 23, 24, 28, 31, 35].forEach((n, i) => ting(261.6 * 2 ** (n / 12), t + .1 + i * .2, .05 + i * .004, 1.4)); hiss('bandpass', 2400, 7000, 1.4, t, 2.3, .03, .7); }
