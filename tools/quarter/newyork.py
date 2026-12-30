@@ -56,9 +56,9 @@ def boards(path):
         while ImageFont.truetype(f, z).getlength(s) > S*w: z -= 4
         g.text((S/2, y), s, fill=col, font=ImageFont.truetype(f, z), anchor='mm')
     W = [(('#1b1464', '#c2185b'), ['HAPPY', 'NEW YEAR'], '#ffe27a'), (('#0b0b16', '#2a1a4a'), ['2027'], '#ffcf5c'), (('#ff512f', '#f09819'), ['BIG', 'CITY', 'LIGHTS'], '#ffffff'), (('#0f2027', '#2c7a7b'), ['MIDNIGHT', 'MUSICAL'], '#c8fff4'),
-         (('#7b1fa2', '#e91e63'), None, 'rings'), (('#003973', '#38a3d1'), None, 'waves'), (('#111111', '#b71c1c'), ['ON STAGE', 'TONIGHT'], '#ffffff'), (('#ffe259', '#ffa751'), None, 'sun'),
+         (('#7b1fa2', '#e91e63'), None, 'rings'), (('#003973', '#38a3d1'), None, 'waves'), (('#111111', '#b71c1c'), ['ON STAGE', 'TONIGHT'], '#ffffff'), (('#0d1b4c', '#3b5bd0'), None, 'bokeh'),
          (('#004d40', '#7cb342'), ['FRESH', 'COFFEE'], '#fff7d6'), (('#1a237e', '#3949ab'), None, 'city'), (('#ec407a', '#ffca28'), ['GOOD', 'LUCK'], '#4a1030'), (('#212121', '#424242'), ['LIVE', 'MUSIC'], '#ffd54f'),
-         (('#d50000', '#ff6d00'), None, 'stripes'), (('#e0f7fa', '#80deea'), ['SMILE'], '#00695c'), (('#263238', '#5e35b1'), None, 'stars'), (('#f5f5f5', '#ffcdd2'), ['LUCKY', 'NIGHT'], '#c62828')]
+         (('#4527a0', '#00838f'), None, 'blocks'), (('#e0f7fa', '#80deea'), ['SMILE'], '#00695c'), (('#263238', '#5e35b1'), None, 'stars'), (('#f5f5f5', '#ffcdd2'), ['LUCKY', 'NIGHT'], '#c62828')]
     for n, (bg, tx, c) in enumerate(W):
         im = grad(*bg); g = ImageDraw.Draw(im, 'RGBA')
         if tx:
@@ -66,9 +66,12 @@ def boards(path):
             k = len(tx); [T(g, s, S*(i+.5)/k*.8+S*.1, c, fs if n in (1, 3) else fp, mx=230 if k == 1 else 150) for i, s in enumerate(tx)]; g.rectangle([10, 10, S-10, S-10], outline=(255, 255, 255, 150), width=6)
         elif c == 'rings': [g.ellipse([S/2-q, S/2-q, S/2+q, S/2+q], outline=(255, 235-i*14, 120+i*10, 255), width=16) for i, q in enumerate(range(30, 330, 38))]
         elif c == 'waves': [g.line([(x, 90+j*52+30*math.sin(x/55+j)) for x in range(0, S+8, 8)], fill=(255, 255, 255, 90+j*18), width=18) for j in range(8)]
-        elif c == 'sun': [g.pieslice([-120, -20, S+120, S+220], i*15, i*15+7.5, fill=(230, 60, 50, 230)) for i in range(24)]; g.ellipse([156, 200, 356, 400], fill='#fff4d0')
+        elif c == 'bokeh':  # 가운데에서 퍼지는 줄무늬는 욱일기로 보여서 쓰지 않는다 (specs/backdrop.md BD-13)
+            q = random.Random(5)
+            for i in range(34): x, y, z = q.random()*S, q.random()*S, q.randint(14, 62); g.ellipse([x-z, y-z, x+z, y+z], fill=(*q.choice([(255, 226, 160), (190, 205, 255), (222, 190, 255), (255, 255, 255)]), q.randint(60, 170)))
         elif c == 'city': g.ellipse([330, 50, 430, 150], fill='#fff3c4'); [g.rectangle([i*36, S-q, i*36+32, S], fill=(12, 16, 50, 255)) or [g.rectangle([i*36+6+(j % 2)*12, S-q+14+(j//2)*24, i*36+12+(j % 2)*12, S-q+26+(j//2)*24], fill='#ffd76a') for j in range(int(q/13)) if r.random() < .6] for i, q in enumerate([r.randint(120, 360) for _ in range(15)])]
-        elif c == 'stripes': [g.polygon([(i*90-200, S), (i*90-150, S), (i*90+110, 0), (i*90+60, 0)], fill='#ffe082') for i in range(9)]
+        elif c == 'blocks':
+            q = random.Random(9); [g.rounded_rectangle([14+x*83, 14+y*83, 14+x*83+69, 14+y*83+69], 14, fill=(*q.choice([(178, 235, 242), (209, 196, 233), (255, 236, 179), (128, 222, 234)]), q.randint(90, 240))) for x in range(6) for y in range(6)]
         elif c == 'stars':
             for i in range(70): x, y, q = r.random()*S, r.random()*S, r.choice([4, 7, 12, 20]); g.polygon([(x, y-q), (x+q*.25, y-q*.25), (x+q, y), (x+q*.25, y+q*.25), (x, y+q), (x-q*.25, y+q*.25), (x-q, y), (x-q*.25, y-q*.25)], fill=(255, 240, 180, 255))
         A.paste(im, (n % 4*S, n//4*S))

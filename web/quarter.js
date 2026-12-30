@@ -144,11 +144,13 @@ const o=new T.Mesh(g,m);o.renderOrder=3;o.raycast=()=>{};o.onBeforeRender=(R,S)=
 /* 개선문 벽을 물들이는 빛 그림. 우리가 그린 무늬 다섯 장을 12초마다 3초에 걸쳐 천천히 바꾼다. 돌의 밝기에 곱해서 새긴 모양이 그대로 보인다 */
 function projection(arc,lit){const U={c:{value:0},night:{value:0},s:{value:arc.scale.x}},m=mats.kit.clone(),calm=still();m.customProgramCacheKey=()=>'arc';m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader='uniform float s;varying vec3 P,N;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=position*s;N=normal;');
 q.fragmentShader=`uniform float c,night;varying vec3 P,N;float h(vec2 x){return fract(sin(dot(x,vec2(12.9,78.2)))*437.5);}float ln(float x){return smoothstep(.75,1.,abs(cos(x)));}
+/* 흩어져 반짝이는 점 */float dots(vec2 g,float k){vec2 n=floor(g),f=fract(g)-.5-(vec2(h(n+7.),h(n+31.))-.5)*.5;return step(.45,h(n))*smoothstep(.22,.05,length(f))*(.55+.45*sin(c*k+h(n+3.)*6.3));}
+/* 그림마다 샴페인 금빛, 흰빛, 파랑, 연보라만 쓴다. 가운데에서 퍼지는 줄무늬(욱일기로 보인다), 빨간 바탕과 노란 점(오성홍기로 보인다), 국기 배색은 쓰지 않는다. 스펙: backdrop.md BD-13 */
 vec3 art(float i,vec2 q){float y=q.y/50.;if(i<.5){float w=.5+.5*sin(q.x*.5+sin(q.y*.1+c*.4)*2.);return mix(vec3(.04,.16,.78),vec3(.12,.46,1.),w)+vec3(.3,.45,.3)*ln(q.y*.42-c*.5)*.5;}
-if(i<1.5){float r=length(q-vec2(0.,16.)),w=ln(r*.3-c*.45),v=ln(atan(q.y-16.,q.x)*9.);return mix(vec3(.24,.62,.10),vec3(1.,.80,.10),smoothstep(.1,.9,y+.25*sin(q.x*.2+c*.3)))*(.72+.28*w)+vec3(.35,.3,.05)*w*v;}
-if(i<2.5){vec2 g=vec2(q.x*.42,q.y*.42-c*.4),f=fract(g)-.5;float r=h(floor(g));return mix(vec3(.58,.03,.03),vec3(.84,.17,.05),y)+vec3(.5,.7,.4)*step(.74,r)*smoothstep(.24,.05,length(f));}
-if(i<3.5){float x=q.x/44.+.02*sin(q.y*.25+c*.7);return mix(mix(vec3(.05,.18,.92),vec3(.95,.97,1.),smoothstep(-.18,-.155,x)),vec3(.95,.07,.08),smoothstep(.155,.18,x));}
-float a=atan(q.y-24.,q.x),r=length(q-vec2(0.,24.)),w=smoothstep(-.25,.25,cos(a*16.+c*.3)*cos(r*.33-c*.35));return mix(vec3(.84,.40,.42),vec3(1.,.80,.38),w);}
+if(i<1.5)return mix(vec3(.80,.68,.50),vec3(.97,.86,.66),y)*.74+vec3(.35,.34,.30)*dots(q*.5,2.2);
+if(i<2.5){float n=floor(q.x*.55),l=fract(q.y*.022+c*.16+h(vec2(n,3.)));return mix(vec3(.30,.26,.80),vec3(.66,.55,.95),y)*.8+vec3(.42,.42,.36)*pow(l,5.)*smoothstep(0.,.3,1.-abs(fract(q.x*.55)*2.-1.));}
+if(i<3.5){float w=.5+.5*sin(q.y*.16+sin(q.x*.12+c*.25)*1.6-c*.35);return mix(vec3(.70,.60,.90),vec3(1.,.92,.78),smoothstep(.1,.9,w))*.86;}
+return mix(vec3(.10,.20,.62),vec3(.30,.46,.92),y)+vec3(.62,.60,.50)*dots(vec2(q.x*.42+.3*sin(q.y*.3+c*.5),q.y*.42+c*.55),1.1);}
 vec3 paint(){float side=step(abs(N.z),abs(N.x)),i=floor(c/12.),f=smoothstep(9.,12.,mod(c,12.));vec2 q=vec2(mix(P.x,P.z,side),P.y);vec3 a=art(i,q);if(f>0.)a=mix(a,art(mod(i+1.,5.),q),f);return pow(mix(vec3(1.),min(a,1.)*1.84,smoothstep(.02,.6,night)),vec3(2.2));}
 `+q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.a;').replace('#include <colorspace_fragment>','if(night>.02)gl_FragColor.rgb*=paint();\n#include <colorspace_fragment>')};
 arc.material=m;lit.push(m);arc.onBeforeRender=()=>{U.night.value=m.emissiveIntensity/1.7;U.c.value=calm?4:Date.now()/1000%60};return m}
