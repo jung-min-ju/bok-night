@@ -1,4 +1,4 @@
-// 복주머니 모으기: PREVIEW=1 서버를 띄우고 BASE=... node test/luck.mjs [play|cities]
+// 복주머니 모으기: PREVIEW=1 서버를 띄우고 BASE=... node test/luck.mjs [play|more|cities]
 import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp',ONLY=process.argv[2];
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -9,7 +9,7 @@ const ready=p=>p.waitForFunction(()=>__t.luck.slots.slice(0,15).filter(Boolean).
 const sec=(p,s)=>p.evaluate(s=>{const c=__t.C.find(c=>'#'+c.id===location.hash);__t.at(-7200+s-(c.at/1000%60))},s);
 const grab=(p,i)=>p.evaluate(i=>{const s=__t.luck.slots[i];if(!s)return false;__t.me.p=[s.x,s.y];return true},i);
 const n=p=>p.evaluate(()=>__t.luck.my.n);
-if(ONLY!=='cities'){
+if(!ONLY||ONLY==='play'){
 const p=await mk();await sec(p,35);await ready(p);assert.equal(await p.isVisible('#luck'),false);
 await p.evaluate(()=>window.dispatchEvent(new Event('blur')));
 /* 이어 모으기: 1+2+3+4+5+5 */
@@ -26,8 +26,16 @@ const total=await n(p);await p.reload();await p.waitForFunction(()=>window.__t?.
 await p.evaluate(()=>__t.at(-10));await p.waitForFunction(()=>document.body.classList.contains('show'));await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>__t.luck.g.children.filter(o=>o.visible).length),0);assert.equal(await p.isVisible('#luck'),false);
 await p.evaluate(()=>__t.at(-.5));await p.waitForTimeout(2500);assert.equal(await p.evaluate(()=>__t.luck.left),0,'국기를 가리지 않는다');await p.evaluate(()=>__t.at(20.5));await p.waitForFunction(()=>__t.luck.left>0,null,{timeout:8000,polling:20});await p.waitForFunction(()=>__t.luck.left===0,null,{timeout:20000});console.log('새로고침해도 남고, 카운트다운에는 숨고, 피날레에 터짐');
 assert.ok(p.sent.concat(q.sent).every(s=>s==='p'||['j','m','e'].includes(JSON.parse(s).t)));assert.equal(await p.evaluate(()=>__t.luck.my.n),total);
+}
+if(!ONLY||ONLY==='more'){
+/* 두 탭: 서로 모은 것을 덮어쓰지 않는다. 같은 분에 다른 도시로 가도 황금 복주머니가 나온다 */
+{const cx=await b.newContext({viewport:{width:480,height:360}}),a=await mk('seoul',undefined,cx),d=await mk('taipei',undefined,cx);for(const x of[a,d]){await x.bringToFront();await sec(x,2);await x.waitForFunction(()=>__t.luck.slots[15],null,{timeout:8000});const w=await n(x);await x.waitForFunction(w=>{const s=__t.luck.slots[15];if(s&&!s.t)__t.me.p=[s.x,s.y];return __t.luck.my.n>=w+10},w,{timeout:15000})}
+assert.ok(await n(d)>=20);assert.equal(await d.evaluate(()=>__t.luck.my.c.length),2);await d.evaluate(()=>__t.go(__t.C.find(c=>c.id==='london')));await sec(d,4);await d.waitForFunction(()=>location.hash==='#london'&&__t.luck.slots[15],null,{timeout:20000});await cx.close();console.log('두 탭에서 모아도 합쳐지고, 도시를 옮겨도 황금 복주머니가 나옴')}
+/* 폰에서 불꽃 쏘기 버튼과 함께 보여도 넘치거나 겹치지 않는다 */
+for(const w of[360,390]){const f=await mk('sydney',{...PH,viewport:{width:w,height:740}});await f.evaluate(()=>{__t.luck.my.n=1234;__t.luck.my.c.push('seoul');__t.at(602)});await f.waitForSelector('#fire:not([hidden])');await ready(f);await f.evaluate(()=>{const s=__t.luck.slots.find((s,i)=>s&&i<15);__t.me.p=[s.x,s.y]});await f.waitForFunction(()=>__t.luck.my.n>1234,null,{timeout:10000});await f.evaluate(()=>{document.querySelector('#luck .x').textContent='×5'});
+const r=await f.evaluate(()=>['#stick','#luck','#fire'].map(s=>{const e=document.querySelector(s).getBoundingClientRect();return[e.left,e.right,e.width,e.height]}));await f.screenshot({path:`${OUT}/luck-fire-${w}.png`});assert.ok(Math.abs(r[0][2]-r[0][3])<1&&r[0][0]>=0&&r[0][1]<=r[1][0]&&r[1][1]<=r[2][0]&&r[2][1]<=w,JSON.stringify(r));await f.context().close()}console.log('폰에서 불꽃 쏘기 버튼과 겹치지 않음');
 /* 파일을 못 받아도 */
 const c=await b.newContext({viewport:{width:480,height:360}});await c.route('**/luck.js',r=>r.abort());const z=await c.newPage();z.on('pageerror',e=>errs.push(e.message));await z.goto(BASE+'/?preview#seoul');await z.waitForFunction(()=>window.__t?.play,null,{timeout:60000});await z.click('#done');await z.waitForTimeout(800);assert.equal(await z.isVisible('#luck'),false);assert.equal(await z.isVisible('#toys'),true);console.log('파일을 못 받아도 나머지는 그대로')}
-if(ONLY!=='play')for(const id of['sydney','seoul','taipei','hongkong','dubai','paris','london','newyork']){const p=await mk(id,PH);await sec(p,1);const t=Date.now();await p.waitForFunction(()=>__t.luck.slots.some((s,i)=>s&&i<15&&Math.hypot(s.x-__t.me.p[0],s.y-__t.me.p[1])<9),null,{timeout:8000});const ms=Date.now()-t;await ready(p).catch(()=>{});
-const r=await p.evaluate(()=>{const m=__t.me,s=__t.luck.slots;return{n:s.slice(0,15).filter(Boolean).length,ahead:s.slice(0,5).filter(Boolean).some(e=>Math.cos(Math.atan2(e.x-m.p[0],e.y-m.p[1])-m.yaw)>.5),gold:!!s[15],ok:s.every(e=>!e||__t.free(e.x,e.y))}});await p.evaluate(()=>{const l=__t.luck;l.my.n||(l.my.n=0)});await p.screenshot({path:`${OUT}/luck-${id}.png`});console.log(id,ms+'ms',JSON.stringify(r));assert.ok(r.n>=10&&r.ahead&&r.gold&&r.ok,id);await p.context().close()}
+if(!ONLY||ONLY==='cities')for(const id of['sydney','seoul','taipei','hongkong','dubai','paris','london','newyork']){const p=await mk(id,PH);await sec(p,1);const t=Date.now();await p.waitForFunction(()=>__t.luck.slots.some((s,i)=>s&&i<15&&Math.hypot(s.x-__t.me.p[0],s.y-__t.me.p[1])<9),null,{timeout:8000});const ms=Date.now()-t;await ready(p).catch(()=>{});await p.waitForFunction(()=>__t.luck.slots.every(e=>!e||e.t||__t.free(e.x,e.y)),null,{timeout:8000});
+const r=await p.evaluate(()=>{const m=__t.me,s=__t.luck.slots;return{n:s.slice(0,15).filter(Boolean).length,ahead:s.slice(0,5).filter(Boolean).some(e=>Math.cos(Math.atan2(e.x-m.p[0],e.y-m.p[1])-m.yaw)>.5),gold:!!s[15]&&Math.hypot(s[15].x-m.p[0],s[15].y-m.p[1])<38,ok:s.every(e=>!e||e.t||__t.free(e.x,e.y))}});await p.evaluate(()=>{const l=__t.luck;l.my.n||(l.my.n=0)});await p.screenshot({path:`${OUT}/luck-${id}.png`});console.log(id,ms+'ms',JSON.stringify(r));assert.ok(r.n>=10&&r.ahead&&r.gold&&r.ok,id);await p.context().close()}
 assert.deepEqual(errs,[]);await b.close();

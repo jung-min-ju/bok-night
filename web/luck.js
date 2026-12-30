@@ -6,13 +6,15 @@ const COMBO = 3.5, MOST = 5, PULL = 2.4, FAR = 50, GOLD_FOR = 30, BURST = 21, RO
 /* 분마다 같은 난수: 같은 도시에 있는 모두에게 황금 복주머니가 같은 자리에 나온다 */
 const seeded = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-export default function createLuck({ T, S, dot, calm, small, me, free, spot, now, city, off, snd, note, buzz, el }) {
+export default function createLuck({ T, S, dot, calm, small, me, free, start, now, city, off, snd, note, buzz, el }) {
   const g = new T.Group(), v = new T.Vector3(), q = new T.Object3D(), color = new T.Color();
   S.add(g);
 
   /* 저장: 모은 복, 황금 복주머니를 주운 도시 */
   const my = { n: 0, c: [] };
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (Number.isSafeInteger(o?.n) && o.n > 0) my.n = o.n; if (Array.isArray(o?.c)) my.c = [...new Set(o.c.filter(e => typeof e === 'string'))].slice(0, 8); } catch {}
+  /* 다른 탭에서 모은 것을 덮어쓰지 않게, 줍기 전에도 다시 읽는다 */
+  const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (Number.isSafeInteger(o?.n)) my.n = Math.max(my.n, o.n); if (Array.isArray(o?.c)) my.c = [...new Set([...my.c, ...o.c.filter(e => typeof e === 'string')])].slice(0, 8); } catch {} };
+  load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(my)); } catch {} };
 
   /* 모양: 한복에 다는 주머니. 밝기를 미리 칠해 조명 계산 없이 그린다 */
@@ -48,7 +50,7 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
   }
 
   /* 놓을 자리: 지금 서 있는 곳에서 막히지 않고 이어지는 줄만 쓴다 */
-  const clear = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / .6); for (let i = 1; i <= n; i++) if (!free(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
+  const clear = (x0, y0, x1, y1, skip = 0) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / .6); for (let i = 1 + Math.ceil(skip / .6); i <= n; i++) if (!free(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
   const slots = Array.from({ length: SLOTS }, () => null); // {x, y, t: 끌려오는 시간}
   const trail = k => slots.slice(k * EACH, k * EACH + EACH);
   let misses = 0, first = true, look = 0;
@@ -63,17 +65,19 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     l.forEach((s, i) => (slots[k * EACH + i] = s)); misses = 0; first = false;
   }
 
-  /* 황금 복주머니: 매분 0초부터 30초 동안. 시작 자리에서 곧게 걸어갈 수 있는 곳에만 나온다 */
-  let minute = -1, home = null, taken = -1;
+  /* 황금 복주머니: 매분 0초부터 30초 동안. 시작 자리에서 곧게 걸어갈 수 있는 곳에만 나온다.
+     시작 자리는 자세한 거리를 받기 전에 정한 것이라 모두에게 같다 */
+  let minute = -1, taken = '';
   function gold(t) {
-    const m = Math.floor(t / 60e3), left = GOLD_FOR - (t / 1000 - m * 60);
-    if (left <= 0 || taken === m) { if (slots[GOLD] && !slots[GOLD].t) slots[GOLD] = null; return; }
-    if (minute === m || !home) return;
+    const m = Math.floor(t / 60e3), key = city().id + m, left = GOLD_FOR - (t / 1000 - m * 60);
+    if (left <= 0 || taken === key) { if (slots[GOLD] && !slots[GOLD].t) slots[GOLD] = null; return; }
+    if (minute === m) return;
     minute = m; slots[GOLD] = null;
+    const home = start();
     const r = seeded(m * 31 + Math.round(city().lo * 100));
     for (let i = 0; i < 80; i++) {
       const a = r() * 6.283, d = 8 + r() * 26, x = home[0] + Math.sin(a) * d, y = home[1] + Math.cos(a) * d;
-      if (!free(x, y, .8) || !clear(...home, x, y)) continue;
+      if (!free(x, y, .8) || !clear(...home, x, y, 3)) continue;
       slots[GOLD] = { x, y, t: 0 }; if (Math.hypot(x - me.p[0], y - me.p[1]) < 70) snd()?.luck('gold');
       return;
     }
@@ -87,9 +91,10 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     const s = slots[i], big = i === GOLD;
     slots[i] = null;
     combo = clock - comboAt < COMBO ? Math.min(MOST, combo + 1) : 1; comboAt = clock;
+    load();
     if (!my.n) note('모은 복은 0시 불꽃놀이 때 내 머리 위에서 터져요');
     my.n += big ? 10 : combo;
-    if (big) { taken = minute; const id = city().id; if (!my.c.includes(id)) my.c.push(id); }
+    if (big) { const id = city().id; taken = id + minute; if (!my.c.includes(id)) my.c.push(id); }
     save(); show();
     pop(me.p[0], 1.3, -me.p[1], big ? 50 : 9 + combo * 2); snd()?.luck(big ? 'got' : combo); buzz(big ? 30 : 8);
     run?.cancel(); run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: COMBO * 1000, fill: 'forwards' });
@@ -114,10 +119,9 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     bag.visible = cord.visible = halo.o.visible = !hide;
     if (el.hidden !== (hide || !my.n)) el.hidden = hide || !my.n;
     if (hide) { beam.visible = false; return; }
-    home ??= spot(...city().s); // 지도를 다 받은 뒤에 정한다
     if (combo && clock - comboAt >= COMBO) { combo = 0; show(); }
     gold(t);
-    { const i = look = (look + 1) % SLOTS, s = slots[i]; if (s && !s.t && !free(s.x, s.y, .6)) slots[i] = null; } // 뒤늦게 놓인 가게나 울타리에 덮인 것은 뺀다
+    { const i = look = (look + 1) % SLOTS, s = slots[i]; if (s && !s.t && !free(s.x, s.y, .6)) { slots[i] = null; if (i === GOLD) minute = -1; } } // 뒤늦게 놓인 가게나 울타리에 덮인 것은 빼고, 황금은 다시 고른다
     for (let k = 0; k < TRAILS; k++) { const l = trail(k).filter(Boolean); if (l.length && l.every(s => Math.hypot(s.x - me.p[0], s.y - me.p[1]) > FAR)) for (let i = 0; i < EACH; i++) slots[k * EACH + i] = null; else if (!l.length) { for (let i = 0; i < 4 && !slots[k * EACH]; i++) lay(k); break; } }
     for (let i = 0; i < SLOTS; i++) {
       const s = slots[i], j = i * 3;
@@ -137,7 +141,7 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     if (s) { beam.position.set(s.x, 0, -s.y); const a = Math.round((Math.atan2(s.x - me.p[0], s.y - me.p[1]) - me.yaw) * 20) / 20; if (a !== turned) { turned = a; arrow.style.transform = `rotate(${a}rad)`; } }
   }
   /* 도시에 들어올 때: 새로 놓는다 */
-  function enter() { slots.fill(null); misses = 0; first = true; minute = -1; before = null; left = 0; home = null; }
+  function enter() { slots.fill(null); misses = 0; first = true; minute = -1; before = null; left = 0; }
   show(); enter();
   return { g, step, enter, my, slots, GOLD, get combo() { return combo; }, get left() { return left; } };
 }
