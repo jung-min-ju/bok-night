@@ -141,7 +141,7 @@ float x=(fract(u.x*C)-.5)/C,y=(fract(u.y*4.6+n)-.5)/4.6,w=fwidth(u.y),near=1.-sm
 float z=h(q.y*1.7+floor(c/3.)*.37);vec3 warm=vec3(1.,.52,.13),cool=vec3(.50,.66,1.),lilac=vec3(.80,.42,1.),a=z<.62?warm:z<.84?cool:lilac;
 gl_FragColor=vec4(a*b*run*(.12+1.05*night)*exp(-d*.0022)*(1.-smoothstep(far-25.,far,d)),1.);`,{blending:T.AdditiveBlending});
 const o=new T.Mesh(g,m);o.renderOrder=3;o.raycast=()=>{};o.onBeforeRender=(R,S)=>{m.feed(R,S);m.uniformsNeedUpdate=true};G.add(o);return o}
-/* 개선문 벽을 물들이는 빛 그림. 한곳에서 퍼지는 줄무늬는 욱일기로 보이므로 어떤 색으로도 쓰지 않는다. 빨간 바탕에 금빛 점도 다른 나라 국기로 보여 뺐다. 우리가 그린 무늬 세 장을 12초마다 3초에 걸쳐 천천히 바꾼다. 돌의 밝기에 곱해서 새긴 모양이 그대로 보인다 */
+/* 개선문 벽을 물들이는 빛 그림. 한곳에서 퍼지는 줄무늬는 욱일기로 보이므로 어떤 색으로도 쓰지 않는다. 빨간 바탕에 금빛 점도 다른 나라 국기로 보여 뺐다. 우리가 그린 무늬 다섯 장을 12초마다 3초에 걸쳐 천천히 바꾼다. 돌의 밝기에 곱해서 새긴 모양이 그대로 보인다 */
 function projection(arc,lit){const U={c:{value:0},night:{value:0},s:{value:arc.scale.x}},m=mats.kit.clone(),calm=still();m.customProgramCacheKey=()=>'arc';m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.vertexShader='uniform float s;varying vec3 P,N;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=position*s;N=normal;');
 q.fragmentShader=`uniform float c,night;varying vec3 P,N;float h(vec2 x){return fract(sin(dot(x,vec2(12.9,78.2)))*437.5);}float ln(float x){return smoothstep(.75,1.,abs(cos(x)));}
 /* 흩어져 반짝이는 점 */float dots(vec2 g,float k){vec2 n=floor(g),f=fract(g)-.5-(vec2(h(n+7.),h(n+31.))-.5)*.5;return step(.45,h(n))*smoothstep(.22,.05,length(f))*(.55+.45*sin(c*k+h(n+3.)*6.3));}
@@ -153,7 +153,7 @@ if(i<3.5){float w=.5+.5*sin(q.y*.16+sin(q.x*.12+c*.25)*1.6-c*.35);return mix(vec
 return mix(vec3(.10,.20,.62),vec3(.30,.46,.92),y)+vec3(.62,.60,.50)*dots(vec2(q.x*.42+.3*sin(q.y*.3+c*.5),q.y*.42+c*.55),1.1);}
 vec3 paint(){float side=step(abs(N.z),abs(N.x)),i=floor(c/12.),f=smoothstep(9.,12.,mod(c,12.));vec2 q=vec2(mix(P.x,P.z,side),P.y);vec3 a=art(i,q);if(f>0.)a=mix(a,art(mod(i+1.,5.),q),f);return pow(mix(vec3(1.),min(a,1.)*1.84,smoothstep(.02,.6,night)),vec3(2.2));}
 `+q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.a;').replace('#include <colorspace_fragment>','if(night>.02)gl_FragColor.rgb*=paint();\n#include <colorspace_fragment>')};
-arc.material=m;lit.push(m);arc.onBeforeRender=()=>{U.night.value=m.emissiveIntensity/1.7;U.c.value=calm?4:Date.now()/1000%36};return m}
+arc.material=m;lit.push(m);arc.onBeforeRender=()=>{U.night.value=m.emissiveIntensity/1.7;U.c.value=calm?4:Date.now()/1000%60};return m}
 /* 지붕에서 부채꼴로 퍼지는 파란 빛줄기. 카운트다운 20초 전부터 불꽃이 끝날 때까지는 머리 위 전구 줄과 함께 끈다 */
 function beams(G,x,y,z,r,n){const p=[],u=[],ix=[];for(let i=0;i<n;i++)for(const[a,b]of[[-1,0],[1,0],[1,1],[-1,1]]){const k=p.length/3;p.push((i-(n-1)/2)*2.2,0,0);u.push((i-(n-1)/2)/((n-1)/2),a,b);if(a<0&&b<1)ix.push(k,k+1,k+2,k,k+2,k+3)}
 const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('b',new T.Float32BufferAttribute(u,3));g.setIndex(ix);
