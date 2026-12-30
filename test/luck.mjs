@@ -24,7 +24,7 @@ await sec(q,33);await q.waitForFunction(()=>!__t.luck.slots[15],null,{timeout:80
 /* 저장, 0시 */
 const total=await n(p);await p.reload();await p.waitForFunction(()=>window.__t?.luck,null,{timeout:60000});assert.equal(await n(p),total);
 await p.evaluate(()=>__t.at(-10));await p.waitForFunction(()=>document.body.classList.contains('show'));await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>__t.luck.g.children.filter(o=>o.visible).length),0);assert.equal(await p.isVisible('#luck'),false);
-await p.evaluate(()=>__t.at(-.5));await p.waitForFunction(()=>__t.luck.left>0,null,{timeout:8000,polling:20});await p.waitForFunction(()=>__t.luck.left===0,null,{timeout:20000});console.log('새로고침해도 남고, 카운트다운에는 숨고, 0시에 터짐');
+await p.evaluate(()=>__t.at(-.5));await p.waitForTimeout(2500);assert.equal(await p.evaluate(()=>__t.luck.left),0,'국기를 가리지 않는다');await p.evaluate(()=>__t.at(20.5));await p.waitForFunction(()=>__t.luck.left>0,null,{timeout:8000,polling:20});await p.waitForFunction(()=>__t.luck.left===0,null,{timeout:20000});console.log('새로고침해도 남고, 카운트다운에는 숨고, 피날레에 터짐');
 assert.ok(p.sent.concat(q.sent).every(s=>s==='p'||['j','m','e'].includes(JSON.parse(s).t)));assert.equal(await p.evaluate(()=>__t.luck.my.n),total);
 /* 파일을 못 받아도 */
 const c=await b.newContext({viewport:{width:480,height:360}});await c.route('**/luck.js',r=>r.abort());const z=await c.newPage();z.on('pageerror',e=>errs.push(e.message));await z.goto(BASE+'/?preview#seoul');await z.waitForFunction(()=>window.__t?.play,null,{timeout:60000});await z.click('#done');await z.waitForTimeout(800);assert.equal(await z.isVisible('#luck'),false);assert.equal(await z.isVisible('#toys'),true);console.log('파일을 못 받아도 나머지는 그대로')}

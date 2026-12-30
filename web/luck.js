@@ -1,7 +1,7 @@
-/* 복주머니 모으기 (specs/tech/0004-luck.md): 거리에 놓인 복주머니를 이어 달리며 모으고, 0시에 내 머리 위에서 터뜨린다.
+/* 복주머니 모으기 (specs/tech/0004-luck.md): 거리에 놓인 복주머니를 이어 달리며 모으고, 0시 불꽃놀이의 피날레에 내 머리 위에서 터뜨린다.
    서버와는 아무것도 주고받지 않는다. 모은 수는 이 기기에만 저장한다. 못 받아도 나머지는 그대로 돈다. */
 const TRAILS = 3, EACH = 5, GOLD = TRAILS * EACH, SLOTS = GOLD + 1; // 다섯 개씩 세 줄, 마지막 칸은 황금 복주머니
-const COMBO = 3.5, MOST = 5, PULL = 2.4, FAR = 50, GOLD_FOR = 30, KEY = 'newyear-luck';
+const COMBO = 3.5, MOST = 5, PULL = 2.4, FAR = 50, GOLD_FOR = 30, BURST = 21, ROUND = 100, KEY = 'newyear-luck';
 
 /* 분마다 같은 난수: 같은 도시에 있는 모두에게 황금 복주머니가 같은 자리에 나온다 */
 const seeded = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -87,7 +87,7 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     const s = slots[i], big = i === GOLD;
     slots[i] = null;
     combo = clock - comboAt < COMBO ? Math.min(MOST, combo + 1) : 1; comboAt = clock;
-    if (!my.n) note('복주머니를 모으면 0시에 내 머리 위에서 터져요');
+    if (!my.n) note('모은 복은 0시 불꽃놀이 때 내 머리 위에서 터져요');
     my.n += big ? 10 : combo;
     if (big) { taken = minute; const id = city().id; if (!my.c.includes(id)) my.c.push(id); }
     save(); show();
@@ -96,11 +96,12 @@ export default function createLuck({ T, S, dot, calm, small, me, free, spot, now
     if (!calm) num.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220 });
   }
 
-  /* 0시: 모은 만큼 금빛 반짝이가 머리 위로 솟는다 */
+  /* 모은 만큼 금빛 반짝이가 머리 위로 솟는다. 국기, 2027, HAPPY NEW YEAR를 가리지 않게 피날레가 시작하는 21초에, 불꽃놀이가 되풀이될 때마다 한 번 */
   let before = null, left = 0, owed = 0;
   function midnight(dt, past) {
-    if (before !== null && before < 0 && past >= 0 && past < 3 && my.n) left = Math.min(calm ? 40 : small ? 160 : 300, 30 + my.n);
-    before = past;
+    const round = Math.floor((past - BURST) / ROUND);
+    if (before !== null && round === before + 1 && round >= 0 && round < 3 && my.n) left = Math.min(calm ? 40 : small ? 160 : 300, 30 + my.n);
+    before = round;
     if (left <= 0) return;
     owed += dt * (calm ? 20 : 110);
     while (owed >= 1 && left > 0) { owed--; left--; const a = Math.random() * 6.283, s = .3 + Math.random() * 1.3; puff(me.p[0], 2.2, -me.p[1], Math.cos(a) * s, 4 + Math.random() * 2.5, Math.sin(a) * s, 1 + Math.random() * .8); }
