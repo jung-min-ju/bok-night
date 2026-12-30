@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { CITIES, LIMIT, cleanNick, cleanLook, cleanPos, cleanPlay, canFire, pickStreet, usage, cleanWeather } from './rules.js';
+import { CITIES, LIMIT, cleanNick, cleanLook, cleanPos, cleanPlay, cleanLight, cityDay, WISH, GLOW, DIM, STARS, canFire, pickStreet, usage, cleanWeather } from './rules.js';
 
 /* 구조
    Lobby 1개: 거리마다 몇 명인지 알고 새 접속을 배정한다. 쓴 돈을 추정해 예산에서 멈추고, 날씨도 10분마다 받는다.
@@ -118,6 +118,8 @@ export class Block extends DurableObject {
     this.rooms = new Map(); // 거리 이름 -> 소켓 모음
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) this.enter(ws, a); }
     this.plays = new Map(); // 거리 이름 -> 이번 묶음에 실을 놀이
+    this.stars = new Map(); // 거리 이름 -> {d: 그 도시의 날, c: 소원 별의 색 번호}. 누가 빌었는지는 남기지 않는다
+    ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list({ prefix: 'stars:' })) this.stars.set(k.slice(6), v); });
     this.dirty = new Set(); this.timer = null; this.rep = null; this.msgs = 0; this.since = Date.now(); this.gone = new Set();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q'));
   }
@@ -160,6 +162,8 @@ export class Block extends DurableObject {
     } catch (e) { this.msgs += msgs; this.since = now - secs * 1000; console.warn(String(e)); }
   }
 
+  sky(room, now) { const d = cityDay(room.split(':')[0], now), s = this.stars.get(room); return s?.d === d ? s : { d, c: [] }; }
+  say(room, e) { if (!this.plays.has(room)) this.plays.set(room, []); this.plays.get(room).push(e); this.timer ??= setTimeout(() => this.flush(), TICK); }
   cast(room, o, except) { const s = JSON.stringify(o); for (const ws of this.rooms.get(room) || []) if (ws !== except && this.who.get(ws).l) try { ws.send(s); } catch {} }
 
   webSocketMessage(ws, raw) {
@@ -176,8 +180,8 @@ export class Block extends DurableObject {
       const l = cleanLook(d.l), p = cleanPos(city, d.x, d.y, d.h);
       if (!l || !p) return;
       Object.assign(a, { n: cleanNick(d.n), l, p, t: now }); ws.serializeAttachment(a);
-      const o = []; for (const w of this.rooms.get(a.room)) { const b = this.who.get(w); if (w !== ws && b.l) o.push([b.id, b.n, b.l, ...b.p]); }
-      ws.send(JSON.stringify({ t: 'w', id: a.id, n: a.n, now, k: typeof d.k === 'number' ? d.k : 0, p: o }));
+      const o = [], g = []; for (const w of this.rooms.get(a.room)) { const b = this.who.get(w); if (w !== ws && b.l) { o.push([b.id, b.n, b.l, ...b.p]); if (b.g) g.push(b.id); } }
+      ws.send(JSON.stringify({ t: 'w', id: a.id, n: a.n, now, k: typeof d.k === 'number' ? d.k : 0, p: o, g, z: this.sky(a.room, now).c }));
       this.cast(a.room, { t: 'a', p: [a.id, a.n, a.l, ...a.p] }, ws);
       this.report();
     } else if (!a.l) return;
@@ -191,12 +195,15 @@ export class Block extends DurableObject {
       this.cast(a.room, { t: 'f', id: a.id }, ws);
     } else if (d.t === 'e' && cleanPlay(d.k) !== null && now - (a.e || 0) >= LIMIT.playMs) {
       a.e = a.t = now;
-      let to; // 없으면 앞으로 던진다
-      // 눈 뭉치를 받을 사람은 같은 거리에 입장한 사람만. 받은 글자가 아니라 서버가 아는 id를 보낸다
-      if (d.k === 3 && typeof d.to === 'string') for (const w of this.rooms.get(a.room)) { const b = this.who.get(w); if (b.l && b.id === d.to) { to = b.id; break; } }
-      if (!this.plays.has(a.room)) this.plays.set(a.room, []);
-      this.plays.get(a.room).push(to ? [a.id, d.k, to] : [a.id, d.k]);
-      this.timer ??= setTimeout(() => this.flush(), TICK);
+      this.say(a.room, [a.id, d.k]);
+    } else if (d.t === 'e' && d.k === WISH && cleanLight(d.c) !== null && !a.z) { // 한 접속에서 한 번만
+      a.z = 1; a.g = 0; a.t = now; ws.serializeAttachment(a);
+      this.say(a.room, [a.id, WISH, d.c]);
+      const s = this.sky(a.room, now);
+      if (s.c.length < STARS) { s.c.push(d.c); this.stars.set(a.room, s); this.ctx.storage.put('stars:' + a.room, s); }
+    } else if (d.t === 'g' && (d.v === 0 ? a.g : d.v === 1 && !a.g && !a.z && now - (a.gt || 0) >= LIMIT.glowMs)) {
+      a.g = d.v; a.t = now; if (d.v) a.gt = now; ws.serializeAttachment(a);
+      this.say(a.room, [a.id, d.v ? GLOW : DIM]);
     }
   }
   flush() {

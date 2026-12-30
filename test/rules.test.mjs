@@ -9,7 +9,7 @@ test('거리 배정',()=>{assert.equal(pickStreet(new Map(),40),0);assert.equal(
 import {usage} from '../src/rules.js';
 test('1만 명이 48시간 내내 있어도 10만 원 안',()=>{const s=48*3600,blocks=50,m=1.25,h=2.86,play=1000/LIMIT.playMs;const cost=k=>blocks*usage.block(s,200*k*s,200)+blocks*(s/15)*usage.block(0,0,0);console.log('보통 $'+cost(m).toFixed(1)+', 쉬지 않고 걸으면 $'+cost(h).toFixed(1)+', 걸으며 놀이도 쉬지 않고 누르면 $'+cost(h+play).toFixed(1));assert.ok((cost(h+play)+5)*1.1<75)});
 import {cleanPlay,LIMIT} from '../src/rules.js';
-test('놀이는 정한 번호만',()=>{for(const k of[0,1,2,3])assert.equal(cleanPlay(k),k);for(const v of[4,-1,.5,NaN,'0',null,undefined,[1],{},true])assert.equal(cleanPlay(v),null)});
+test('놀이는 정한 번호만',()=>{for(const k of[0,1,2])assert.equal(cleanPlay(k),k);for(const v of[3,4,5,-1,.5,NaN,'0',null,undefined,[1],{},true])assert.equal(cleanPlay(v),null)});
 import {cleanWeather} from '../src/rules.js';import {read,push,loud,TRY} from '../web/weather.js';
 test('날씨 값: 바람이 이상하면 바람만 비운다',()=>{const mk=c=>Object.keys(CITIES).map(()=>({current:{temperature_2m:-3.2,weather_code:71,cloud_cover:90,...c}}));
 assert.deepEqual(cleanWeather(mk({wind_speed_10m:4,wind_direction_10m:300,wind_gusts_10m:9}))[0],[-3.2,71,90,4,300,9]);
@@ -17,3 +17,5 @@ for(const v of[undefined,null,-1,1e9,'5',NaN])assert.deepEqual(cleanWeather(mk({
 for(const bad of[mk({temperature_2m:99}),mk({weather_code:null}),mk({cloud_cover:'1'}),mk({}).slice(1),[...mk({}).slice(1),null],{},null])assert.equal(cleanWeather(bad),null)});
 test('화면이 쓰는 날씨: 예전 모양(세 칸)과 빈 바람도 받는다',()=>{for(const e of[[1,0,0],[1,0,0,null,null,null]])assert.deepEqual(read(e),{c:1,lv:.6,v:0,d:0,g:0});assert.equal(read([1,75,0,6,90,3]).g,6);
 assert.equal(push(2),0);assert.equal(push(40),1);assert.equal(loud(5),0);assert.ok(loud(8)>0);for(const[n,w]of TRY)assert.ok(n&&w.g>=w.v)});
+import {cleanLight,cityDay} from '../src/rules.js';
+test('소원 별은 열두 색 번호만, 도시의 0시마다 새로',()=>{for(let c=0;c<12;c++)assert.equal(cleanLight(c),c);for(const v of[12,-1,.5,NaN,'0','소원',null,undefined,[1],{},true])assert.equal(cleanLight(v),null);for(const[c,{at}]of Object.entries(CITIES)){assert.equal(cityDay(c,at-1),-1);assert.equal(cityDay(c,at),0);assert.equal(cityDay(c,at+864e5),1)}});
