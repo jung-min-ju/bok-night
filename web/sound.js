@@ -87,8 +87,12 @@ export default function createSound() {
     wave() { play('wave', t => { tone(784, 784, t, .004, .1, .22, 'triangle'); tone(1047, 1047, t + .11, .004, .1, .34, 'triangle'); }); },
     /* 춤: 몸이 흔들리는 박자(0.483초)에 맞춘 짧은 가락 */
     dance() { play('dance', t => { const b = Math.PI / 6.5; [0, 4, 7, 9, 7, 4, 2, 4, 7, 12, 9, 7].forEach((n, i) => { const a = t + i * b; tone(130, 48, a, .003, i % 2 ? .12 : .24, .13); hiss('highpass', 6500, 6000, .6, a + b / 2, .002, .045, .05); const f = 392 * 2 ** (n / 12); tone(f, f, a, .004, .085, .26, 'triangle'); if (i % 4 === 3) tone(f * 1.5, f * 1.5, a + b / 2, .004, .05, .2, 'triangle'); }); }); },
-    toss() { play('toss', t => hiss('bandpass', 500, 1900, 1.4, t + .26, .08, .16, .16)); },
-    splat(d, wet) { play(wet ? 'splash' : 'splat', t => { const v = .6 / (1 + d * .12); hiss('lowpass', wet ? 3600 : 1500, wet ? 500 : 260, .8, t, .002, v, wet ? .26 : .13); if (wet) for (let i = 0; i < 4; i++) tone(700 + Math.random() * 700, 1500 + Math.random() * 900, t + .03 + i * .045, .004, v * .16, .05); else tone(190, 80, t, .002, v * .7, .08); }); },
+    /* 소원: turn 변신하는 동안 차오르는 하프, rise 오르는 빛, bloom 하늘에서 피는 순간, star 별이 될 때 */
+    wish(k) { play('wish-' + k, t => { const ting = (f, a, v, d) => { tone(f, f, a, .004, v, d, 'sine', Math.random() - .5); tone(f * 2.76, f * 2.76, a, .002, v * .22, d * .4); };
+      if (k === 'turn') { [0, 4, 7, 11, 12, 16, 19, 23, 24, 28, 31, 35].forEach((n, i) => ting(261.6 * 2 ** (n / 12), t + .1 + i * .2, .05 + i * .004, 1.4)); hiss('bandpass', 2400, 7000, 1.4, t, 2.3, .03, .7); }
+      else if (k === 'rise') { tone(520, 1760, t, .3, .05, 1.3); hiss('bandpass', 1200, 5200, 2, t, .5, .05, 1.1); }
+      else if (k === 'bloom') { tone(92, 38, t, .006, .5, 1.1); hiss('lowpass', 1900, 90, .5, t, .004, .4, 1.3); [0, 4, 7, 11, 14].forEach((n, i) => ting(523.3 * 2 ** (n / 12), t + .05 + i * .05, .07, 3.2)); hiss('highpass', 3000, 5200, .5, t + .5, .5, .16, 2, 0, crack, .8); }
+      else [12, 19, 24].forEach((n, i) => ting(523.3 * 2 ** (n / 12), t + i * .14, .06, 2.2)); }); },
     /* 불꽃 막대: 들고 있는 동안 치직거린다. 끝나면 스르르 멎는다 */
     sizzle(v) { if (v && on() && !fizz) { mark('sizzle'); const s = ac.createBufferSource(), c = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; c.buffer = crack; s.loop = c.loop = true; c.loopEnd = .9; f.type = 'highpass'; f.frequency.value = 3800; g.gain.value = .0001; const k = ac.createGain(); k.gain.value = .16; s.connect(k).connect(f); c.connect(f); f.connect(g).connect(out); g.gain.setTargetAtTime(.11, ac.currentTime, .15); s.start(); c.start(); fizz = { g, s, c }; } else if (!v && fizz) { const { g, s, c } = fizz, t = ac.currentTime; fizz = null; g.gain.setTargetAtTime(.0001, t, .12); s.stop(t + .8); c.stop(t + .8); } },
   };
