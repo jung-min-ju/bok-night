@@ -8,6 +8,7 @@ const A=await mk({viewport:{width:390,height:844},isMobile:true,hasTouch:true,de
 assert.deepEqual(await look(B),{body:'f',hair:'long',hc:'#6b4630',skin:'#e8b995',top:'hanbok',tc:'#3d5fa8',acc:'muff'});console.log('예전에 저장한 캐릭터가 그대로 열림');
 assert.equal((await look(A)).hair,'bob');await A.screenshot({path:OUT+'/phone-f.png'});await pick(A,'body','m');assert.equal((await look(A)).hair,'part');await A.screenshot({path:OUT+'/phone-m.png'});
 await pick(A,'body','f');assert.equal((await look(A)).hair,'bob');await pick(A,'hair','curl');await pick(A,'body','m');assert.equal((await look(A)).hair,'curl');
+await pick(A,'hair','bob');await pick(A,'body','f');await pick(A,'body','m');assert.equal((await look(A)).hair,'bob');await pick(A,'hair','curl');console.log('직접 고른 머리는 그대로');
 const w=await A.evaluate(()=>{const m=document.querySelector('#me');return[m.scrollWidth-m.clientWidth,document.documentElement.scrollWidth-innerWidth,Math.min(...[...m.querySelectorAll('#opts button')].map(b=>b.getBoundingClientRect().height))]});assert.ok(w[0]<=0&&w[1]<=0&&w[2]>=44,String(w));
 await B.screenshot({path:OUT+'/pc-old.png'});for(const p of[A,B])if(await p.isVisible('#done'))await p.click('#done');await B.waitForFunction(()=>__t.others.size===1,null,{timeout:20000});
 let s=(await seen(B))[0];assert.equal(s.body,'m');assert.equal(s.hair,'curl');s=(await seen(A))[0];assert.equal(s.body,'f');assert.equal(s.hair,'long');console.log('서로의 화면에 고른 모습대로 보임');
