@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {NICK,cleanNick,cleanLook,cleanPos,canFire,CITIES} from '../src/rules.js';
 test('별명은 목록의 번호만',()=>{const m=NICK[0].length*NICK[1].length;assert.equal(cleanNick(0),0);assert.equal(cleanNick(m-1),m-1);for(const v of[m,-1,1.5,NaN,'0','시발',null,undefined,[1],{},true])assert.equal(cleanNick(v),null);for(const l of NICK){assert.equal(new Set(l).size,l.length);assert.ok(l.every(t=>/^[가-힣 ]{1,6}$/.test(t)))}});
-test('옷차림',()=>{assert.ok(cleanLook([0,4,3,3,5,3]));for(const v of[null,[],[4,0,0,0,0,0],[0,0,0,0,0,1.5],[0,0,0,0,0,-1],'000000'])assert.equal(cleanLook(v),null)});
+test('옷차림',()=>{assert.deepEqual(cleanLook([5,4,3,3,5,3,1]),[5,4,3,3,5,3,1]);assert.deepEqual(cleanLook([0,4,3,3,5,3]),[0,4,3,3,5,3,0]);for(const v of[null,[],[6,0,0,0,0,0],[0,0,0,0,0,0,2],[0,0,0,0,0,0,null],[0,0,0,0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,1.5],[0,0,0,0,0,-1],'000000'])assert.equal(cleanLook(v),null)});
 test('위치',()=>{assert.deepEqual(cleanPos('seoul',1.234,-5,0),[1.23,-5,0]);for(const v of[NaN,Infinity,481,'1',null])assert.equal(cleanPos('seoul',v,0,0),null)});
 test('불꽃은 현지 0시부터',()=>{assert.equal(canFire('sydney',CITIES.sydney.at-1),false);assert.equal(canFire('sydney',CITIES.sydney.at),true);for(const[k,z]of Object.entries({sydney:'Australia/Sydney',seoul:'Asia/Seoul',taipei:'Asia/Taipei',hongkong:'Asia/Hong_Kong',dubai:'Asia/Dubai',paris:'Europe/Paris',london:'Europe/London',newyork:'America/New_York'}))assert.equal(new Intl.DateTimeFormat('sv-SE',{timeZone:z,dateStyle:'short',timeStyle:'medium'}).format(CITIES[k].at),'2027-01-01 00:00:00')});
 import {pickStreet} from '../src/rules.js';

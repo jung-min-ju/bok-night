@@ -19,7 +19,7 @@ export const LIMIT = {
   fireMs: 400,
   playMs: 1200, // 놀이. 화면은 1.5초에 한 번으로 막는다
 };
-const LOOK_SIZES = [4, 5, 4, 4, 6, 4]; // hair, hc, skin, top, tc, acc
+const LOOK_SIZES = [6, 5, 4, 4, 6, 4, 2]; // hair, hc, skin, top, tc, acc, body
 
 // 다른 사람에게 보이는 별명: 앞말 + 동물. 브라우저는 번호만 보내서 글자를 보낼 길이 없다.
 // 어떤 조합도 놀리는 말이 되지 않게 고른다. 화면(web/index.html)에는 build.mjs가 넣어 준다.
@@ -29,6 +29,7 @@ export const NICK = [
 ];
 export const cleanNick = v => (Number.isInteger(v) && v >= 0 && v < NICK[0].length * NICK[1].length ? v : null);
 export function cleanLook(v) {
+  if (Array.isArray(v) && v.length === 6) v = [...v, 0]; // 남자 캐릭터가 생기기 전에 열어 둔 화면
   if (!Array.isArray(v) || v.length !== LOOK_SIZES.length) return null;
   return v.every((n, i) => Number.isInteger(n) && n >= 0 && n < LOOK_SIZES[i]) ? v : null;
 }
