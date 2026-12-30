@@ -11,7 +11,7 @@ cut("new URLSearchParams(location.search).has('preview')",'false');html=html.rep
 if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('빌드: rehearsal은 키의 SHA-256이어야 함');html=html.replace('if(REHEARSAL){','{').replaceAll('REHEARSAL',()=>JSON.stringify(site.rehearsal))}else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 미리 보기 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
 fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets',{recursive:true});
-for(const f of['fireworks.js','sound.js','play.js','weather.js','quarter.js','streets.js','seoul.js','district.js'])fs.copyFileSync('web/'+f,out+'/'+f);
+for(const f of['fireworks.js','sound.js','play.js','weather.js','quarter.js','streets.js','seoul.js','district.js','full.js'])fs.copyFileSync('web/'+f,out+'/'+f);
 fs.copyFileSync('web/confetti.js',out+'/confetti.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
 fs.copyFileSync(nm+'three/build/three.module.min.js',out+'/three.module.min.js');fs.copyFileSync(nm+'three/LICENSE',out+'/three.LICENSE.txt');
