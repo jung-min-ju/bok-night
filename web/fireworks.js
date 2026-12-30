@@ -22,7 +22,8 @@ london:n=>grid(n,2,(x,y)=>jack(x*30,y*30)),
 paris:n=>frame(grid(n*.8|0,1.5,x=>x<-1/3?BLUE:x<1/3?WHITE:RED),1.5,40,EDGE),
 dubai:n=>frame(grid(n*.9|0,2,(x,y)=>x<-.5?RED:y>1/6?GREEN:y>-1/6?WHITE:null),2,44,[.5,.52,.6]),
 newyork:n=>{const c=n+4,s=2/c;return grid(c,1.9,(x,y,h)=>{if(x<-.2&&y>h-h*2*7/13){const i=Math.round((x+1)/s-.5),j=Math.round((h-y)/s-.5);return(i+j)%2||j%2?NAVY:W}return Math.floor((h-y)/(h*2/13))%2?WHITE:RED})},
-taipei:flower(5,.62,hex(0xff5fa8),hex(0xffd0e6),GOLD),
+taipei:n=>{/* 청천백일만지홍: 왼쪽 위 1/4이 파랑, 그 가운데 흰 해와 빛살 12개. 칸으로는 빛살이 뭉개져서 해는 따로 찍는다 */const X=-.5,Y=1/3,o=grid(n,1.5,(x,y)=>x<0&&y>0?Math.hypot(x-X,y-Y)<.285?null:NAVY:RED),dot=(r,a,c)=>o.push([X+Math.sin(a)*r,Y+Math.cos(a)*r,c]);
+dot(0,0,W);for(const[r,k]of[[.04,6],[.08,12],[.118,18]])for(let i=0;i<k;i++)dot(r,i*TAU/k,W);for(let i=0;i<12;i++){const a=i*TAU/12;dot(.182,a-.13,W);dot(.182,a+.13,W);dot(.215,a,W);dot(.25,a,W);dot(.245,a+TAU/24,NAVY)}return o},
 hongkong:flower(5,.44,hex(0xd04cff),hex(0xff9ae0),GOLD)};
 const words=(lines,rows,color)=>{const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true}),F=`900 ${rows*4*1.36}px "Noto Sans KR Variable","Arial Black",Arial,sans-serif`,o=[];g.font=F;const ws=lines.map(t=>g.measureText(t).width),mw=Math.max(...ws);cv.width=mw+16;cv.height=rows*6;
 lines.forEach((t,li)=>{g.clearRect(0,0,cv.width,cv.height);g.font=F;g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(t,(cv.width-ws[li])/2,rows*4+4);const d=g.getImageData(0,0,cv.width,cv.height).data,x0=(cv.width-ws[li])/2;for(let r=0;r<rows+1;r++)for(let x=2;x<cv.width;x+=4){const y=r*4+4;if(d[(y*cv.width+(x|0))*4+3]>120){const y1=((lines.length-1)/2-li)*rows*5.4+rows*2-r*4;const at=(x-x0)/ws[li];o.push([(x-cv.width/2)/(mw/2),y1/(mw/2),color(at,li,1-r/rows),at,li])}}});return o};
