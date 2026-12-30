@@ -54,7 +54,7 @@ body.on #loc{display:none}
 body.show:not(.free) :is(#left,#right,#tags,#side,#nav,#note,#tip,#toys,#low,#help,#act>:not(#stick)){opacity:0;visibility:hidden}
 body.show:not(.free) #stick:not(:active){opacity:0}
 /* 전체 보기(full.js): 풍경만 남긴다. 톡 누르면 peep이 붙어 잠깐 나온다. 0시 앞뒤의 두 단추는 그대로 둔다 */
-body.full:not(.peep) :is(#left,#right,#tags,#side,#nav,#note,#tip,#toys,#low,#help,#act>:not(#stick)),body.full.free:not(.peep) #view{opacity:0;visibility:hidden}
+body.full:not(.peep) :is(#left,#right,#tags,#side,#nav,#tip,#toys,#low,#help,#act>:not(#stick)),body.full.free:not(.peep) #view{opacity:0;visibility:hidden}
 body.full:not(.peep) #stick:not(:active){opacity:0}
 #fs[aria-pressed=true] .n,#fs[aria-pressed=false] .y,body.edit #fshint{display:none}
 /* 카운트다운 동안의 두 단추. 고정하면 이것도 사라지고, 움직이면 원래 단추가 모두 돌아온다 */
