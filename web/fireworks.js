@@ -112,7 +112,7 @@ const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,X:[1,0],...o};if(o.ris
 v: x y z 눈, yaw 방향, up 올려다보는 각, vf 세로 시야각, asp 가로/세로, off 화면을 밀어 둔 비율, sky 트인 하늘 */
 const stage=(v,D,low=0)=>{const cu=Math.cos(v.up),su=Math.sin(v.up),cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),F=[sy*cu,su,-cy*cu],X=[cy,0,sy],Y=[-sy*su,cu,cy*su],ty=Math.tan(v.vf/2),tx=ty*v.asp,g=v.sky,
 see=(m,e)=>{const a=v.yaw+m,d=[Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)],f=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=Math.max(.05,f(d,F));return[f(d,X)/z/tx,f(d,Y)/z/ty+2*v.off]};
-let y1=.94,y0=Math.max(-.62,Math.min(.2,see(g.m,g.e)[1]))-low;if(g.top<1.5)y1=Math.min(y1,Math.max(y0+.7,see(g.m,g.top)[1]));const mid=Math.min(1.2,g.e+.25);let x0=Math.max(-.95,see(g.m-g.w/2,mid)[0]),x1=Math.min(.95,see(g.m+g.w/2,mid)[0]);/* 살핀 폭이 다 트였으면 화면 너비를 다 쓴다 */if(g.w>=g.h*2.9){x0=-.95;x1=.95}if(x1-x0<.7){const c=Math.max(-.6,Math.min(.6,(x0+x1)/2));x0=c-.35;x1=c+.35}
+let y1=.94,y0=Math.max(-.62,Math.min(.2,see(g.m,g.e)[1]))-low;if(g.top<1.5)y1=Math.min(y1,Math.max(y0+.7,see(g.m,g.top)[1]));/* 좁은 틈은 위로 갈수록 더 좁아 보인다. 넓은 아래쪽에 맺히게 */if(g.w<.4&&!low)y1=Math.min(y1,Math.max(y0+.5,.3));const mid=Math.min(1.2,g.e+.25);let x0=Math.max(-.95,see(g.m-g.w/2,mid)[0]),x1=Math.min(.95,see(g.m+g.w/2,mid)[0]);/* 살핀 폭이 다 트였으면 화면 너비를 다 쓴다 */if(g.w>=g.h*2.9){x0=-.95;x1=.95}{/* 좁은 틈에서는 글자가 건물에 가리지 않게 작아진다. 절정은 건물 뒤까지 넓게 편다 */const q=low?.45:.22;if(x1-x0<q*2){const c=Math.max(-.7,Math.min(.7,(x0+x1)/2));x0=c-q;x1=c+q}}
 const A=(x1-x0)/2*tx*D,B=(y1-y0)/2*ty*D,cx=(x0+x1)/2*tx*D,cyy=((y0+y1)/2-2*v.off)*ty*D,R=Math.min(A,B),lim=(a,m)=>Math.max(-m,Math.min(m,a));
 const point=(p,q)=>({x:v.x+D*F[0]+p*X[0]+q*Y[0],y:v.y+D*F[1]+q*Y[1],z:v.z+D*F[2]+p*X[2]+q*Y[2]});
 return{A,B,R,X:[cy,sy],Y,F,D,/* 반지름 f의 불꽃을 무대 안에 넣는다 */put:(u,w,f=0)=>{const r=f*R*.97;return{...point(cx+lim(u*A,Math.max(0,A-r)),cyy+lim(w*B,Math.max(0,B-r))),r,X:[cy,sy]}}}};
@@ -197,7 +197,7 @@ const rn2=seeded(n*97+id.length*13);ACT[id]();
 
 /* 도시의 막 아래에 낮은 층을 깔아 하늘이 비지 않게 한다: 두 마디마다 왼쪽과 오른쪽에서 번갈아 달려 나오는 줄기 */
 /* 그 위로 큰 꽃이 박자마다 자리를 옮기며 겹겹이 핀다: 색 꽃이 피면 금빛 갈기가 뒤를 받친다 */
-{const q=['chrys','peony','palm','chrys','crossette','peony','thousand','palm'],at=[[-.55,.5],[.6,.15],[.1,.7],[-.7,-.1],[.7,.6],[-.2,.1],[.4,.4],[-.6,.7]];for(let i=0;i<15;i++){const[u,w]=at[(i+n*3)%8];S(24.5+i,q[(i+id.length)%8],u,w,.62+.14*(i%3),{soft:i%2>0,wide:true});if(i%4===1)S(25+i,'kamuro',-u,w+.1,.8,{few:.6,long:.75,soft:true,m:i%8===1?GOLD:SILVER})}}
+{const q=['chrys','peony','palm','chrys','crossette','peony','thousand','palm'],at=[[-.55,.5],[.6,.15],[.1,.7],[-.7,-.1],[.7,.6],[-.2,.1],[.4,.4],[-.6,.7]];for(let i=0;i<15;i++){const[u,w]=at[(i+n*3)%8];S(24.5+i,q[(i+id.length)%8],u,w,.74+.12*(i%3),{soft:i%2>0,wide:true});if(i%4===1)S(25+i,'kamuro',-u,w+.1,.8,{few:.6,long:.75,soft:true,m:i%8===1?GOLD:SILVER})}}
 for(let k=0;k<8;k++)for(let i=0;i<5;i++)fan(24+k*2+i*.125,(k%2?1:-1)*(.95-i*.22),2,.14,.3+.06*i,F[k%F.length],0,{d:k%3?W:GOLD});
 /* 5. 절정: 은빛과 금빛이 겹겹이 퍼져 오래 쏟아지며 하늘을 하얗게 채운다. 밝기는 번쩍이지 않고 차오른다 */
 for(let k=0;k<2;k++)for(let i=0;i<9;i++)fan(40.5+k*.75+i*.06,(k?1:-1)*(i/4-1)*.85,3,.2,.5+k*.2,(i+k)%2?W:GOLD);S(40.5,'crossette',-.6,.4,.7,{c:GOLD,d:W});S(41,'crossette',.6,.4,.7,{c:W,d:GOLD});
@@ -205,7 +205,7 @@ const wh=[.95,.97,1.05],cast=['willow','kamuro','glitter','willow','kamuro','wil
 for(let i=0;i<26;i++){const t=42+i*.5,k=cast[i%8],[u,w]=spot[i%8],m=i%4===1?GOLD:wh,big=i%8===0;if(calm&&i%2)continue;S(t,k,u,w,big?1:.86,{m,c:m,d:W,few:big?1.5:1.15,wide:true,must:i%4===0,soft:i%4>0,long:t>51?1.15:.95})}
 for(let k=0;k<7;k++)for(let i=0;i<5;i++)fan(42.5+k*2+i*.1,(k%2?1:-1)*(.95-i*.45),3,.22,.42,i%2?wh:GOLD,0,{d:wh});
 /* 6. 하나씩 잔잔하게 */
-{const q=['peony','ring','palm','chrys','saturn','crossette','heart','thousand','glitter','kamuro'];let i=rn()*10|0;for(let t=63;t<95;t+=3.1){const u=(rn()*2-1)*.55;S(t,q[i++%10],u,.1+rn()*.4,.66+rn()*.22);if(i%3===0)S(t+.8,q[i++%10],-Math.sign(u||1)*.65,.2+rn()*.3,.5)}}
+{const q=['peony','ring','palm','chrys','saturn','crossette','heart','thousand','glitter','kamuro'];let i=rn()*10|0;for(let t=60;t<95;t+=3.1){const u=(rn()*2-1)*.55;S(t,q[i++%10],u,.1+rn()*.4,.66+rn()*.22);if(i%3===0)S(t+.8,q[i++%10],-Math.sign(u||1)*.65,.2+rn()*.3,.5)}}
 return L.sort((a,b)=>a[0]-b[0])};
 const seeded=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
