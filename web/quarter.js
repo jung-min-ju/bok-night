@@ -14,7 +14,7 @@ const R=[],L=[];shore(D,(x,y,r,nx,ny)=>{if(Math.hypot(x-380,y+60)>210)return;con
 R.forEach(([x,y,,r],i)=>{const e=Math.hypot(x-me[0],y-me[1]),nx=-Math.sin(r),ny=Math.cos(r),s=cell(x+nx*2,y+ny*2)===2?-1:1;if(i%6===2&&e>7&&cell(x+nx*s*1.5,y+ny*s*1.5)===0)F.push([x+nx*s*1.05,y+ny*s*1.05,1,r]);if((i*7)%11<3&&e>3)Gu.push([x+Math.cos(r)*(i%3-1),y+Math.sin(r)*(i%3-1),1,r+Math.PI/2+(i%5-2)*.5,1.14])});solid('agave',F,.85,.42);many('gull',[...Gu,[403,-24,1,1],[405.5,-22.6,1,2.2],[409,-18,1,-.5],[404.8,-28,1,3]],0);
 many('yacht',[[378,22,1,.35],[391,58,1.1,-.6],[352,40,1,.4],[318,84,1.25,-.5],[372,96,.9,2.2],[286,18,1.1,.9],[398,130,1.3,.2],[246,58,1,2.7],[330,150,1.15,1.2],[300,-40,.9,.2]].filter(e=>cell(e[0],e[1])===2));solid('chair',[[416,-14,1,2.3],[421,-3,1,2.6],[409,-33,1,2.1],[425,14,1,2.9],[402,-44,1,2.2]].filter(e=>cell(e[0],e[1])===0),.95,.6);solid('bin',[[413,-24],[398,-52],[430,30]],.32);
 many('globe',[...L,...lamps.filter(e=>!L.some(q=>Math.hypot(q[0]-e[0],q[1]-e[1])<16))])}},
-paris:{at:[-20,30],r:330,lod:48,start:[34,-11],look:[60,-22],glow:0x7a5230,kerb:[.36,.35,.33],road:{GR:[.92,3.4]},birds:[[0,20,20,24,10,0x8d929c]],pave:{G0:[.85,5],GS:[.85,5],GF:[.85,5]},
+paris:{at:[-20,30],r:330,lod:36,near:42,start:[34,-11],look:[60,-22],glow:0x7a5230,kerb:[.36,.35,.33],road:{GR:[.92,3.4]},birds:[[0,20,32,24,9,0x8d929c]],pave:{G0:[.85,5],GS:[.85,5],GF:[.85,5]},
 /* 광장 위에 잘못 놓인 건물 둘을 빼고, 샹젤리제를 실제 너비로 넓힌다 */
 fix:d=>{d.b=d.b.filter(b=>Math.hypot(...mid(b[1],-144,75))>95);const n=d.n.indexOf('Avenue des Champs-Élysées');for(const s of d.s)if(!s[0]&&s[2]===n)s[1]=24},
 axis:(t,o)=>[-81+.9003*t+.4353*o,45-.4353*t+.9003*o],
@@ -109,9 +109,9 @@ const o=new T.Points(g,m);o.renderOrder=3;o.onBeforeRender=(R,S)=>{m.feed(R,S);c
 function horizon(G,tex,glow){const N=48,A=19*Math.PI/180,B=-1.8*Math.PI/180,p=[],u=[],ix=[];for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,x=Math.sin(a),z=-Math.cos(a);p.push(x,Math.tan(B),z,x,Math.tan(A),z);u.push(i/N,0,i/N,1);if(i<N){const k=i*2;ix.push(k,k+1,k+3,k,k+3,k+2)}}
 const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);
 const m=airy({map:{value:tex},glow:{value:new T.Color(glow)}},'varying vec2 u;void main(){u=uv;vec4 e=vec4(mat3(viewMatrix)*mat3(modelMatrix)*position*3000.,1.);gl_Position=projectionMatrix*e;gl_Position.z=gl_Position.w*.99999;}',
-`uniform sampler2D map;uniform vec3 fog,glow;uniform float night;varying vec2 u;void main(){vec3 q=texture2D(map,u).rgb;float h=max(0.,u.y-.09),day=1.-night,mist=exp(-h*9.);
+`uniform sampler2D map;uniform vec3 fog,glow;uniform float night;varying vec2 u;void main(){vec3 q=texture2D(map,u).rgb;float h=max(0.,u.y-.09),c=max(q.r,q.g),mist=exp(-h*8.),k=min(.5*night*mist,1.);if(c<.01&&k<.012)discard;float day=1.-night;
 vec3 cool=mix(vec3(.30,.42,.56),vec3(.012,.02,.05),night),far=mix(fog,cool,.42+.1*day),nr=mix(fog,cool,.66+.12*day);far=mix(far,fog,mist*.75);nr=mix(nr,fog,mist*.6);
-vec3 g=glow*night*exp(-h*7.);float c=max(q.r,q.g);vec3 l=mix(far,nr,q.g)+vec3(1.,.72,.4)*q.b*night*.75+g*.22*(1.-q.g*.6);float k=min(.5*night*exp(-h*7.),1.);gl_FragColor=vec4(mix(g,l,c),mix(k,1.,c));if(gl_FragColor.a<.004)discard;`,{side:T.DoubleSide,fog:false});
+vec3 g=glow*night*mist;vec3 l=mix(far,nr,q.g)+vec3(1.,.72,.4)*q.b*night*.75+g*.22*(1.-q.g*.6);gl_FragColor=vec4(mix(g,l,c),mix(k,1.,c));`,{side:T.DoubleSide,fog:false});
 const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-18;o.onBeforeRender=(R,S)=>{m.feed(R,S);m.uniformsNeedUpdate=true};G.add(o);return o}
 /* 피어오르는 김. [x,y,높이] */
 function steam(G,l){const p=[],a=[];l.forEach(([x,y,z],j)=>{for(let i=0;i<16;i++){p.push(x,z,-y);a.push(i/16,Math.sin(i*7+j),Math.cos(i*3+j))}});const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('a',new T.Float32BufferAttribute(a,3));
@@ -139,7 +139,7 @@ const impG=({w,h})=>{const p=[],n=[],u=[],ix=[];for(const[x,z]of[[1,0],[-1,0],[0
 /* 소품마다 등이 달린 자리: at 자리들, s 번지는 크기, h 색, r 바닥에 고이는 빛의 반지름 */
 const BULB={yacht:{at:[[1.1,0,14.35]],s:2.2,h:0xffe6b0},chalet:{at:[[-1,-1.5,2.2],[0,-1.5,2.2],[1,-1.5,2.2]],s:1,h:0xffa850,r:6,k:.7,c:'255,170,90'},stand:{at:[[-1.4,-1.1,2.3],[0,-1.1,2.3],[1.4,-1.1,2.3]],s:.9,h:0xffd090,r:6,k:.6},bus:{at:[[5.15,-.85,.93],[5.15,.85,.93]],s:.9,h:0xfff0c8},cab:{at:[[2.35,-.63,.7],[2.35,.63,.7]],s:.8,h:0xfff0c8},taxi:{at:[[2.35,-.63,.7],[2.35,.63,.7]],s:.8,h:0xfff0c8},globe:{at:[[-.62,0,4.52],[.62,0,4.52],[0,0,4.98]],s:1.15,h:0xffdca0,r:11,k:.75},'paris.lamp':{at:[[-.85,0,5.85],[.85,0,5.85],[0,0,6.3]],s:1.6,h:0xffc070,r:12,k:.8},'london.lamp':{at:[[-.72,0,4.15],[.72,0,4.15],[0,0,4.85]],s:1.5,h:0xffcf88,r:11,k:.8},cobra:{at:[[2.2,0,8.9]],s:2,h:0xffe0b0,r:14,o:2.2,c:'255,214,160',k:.6},signal:{at:[[-5.1,0,5.4],[-2.8,0,5.25]],s:1,h:0x40ffa0},cafe:{at:[[-1.5,0,.85],[0,0,.85],[1.5,0,.85]],s:.45,h:0xffb060,r:3,k:.4},subway:{at:[[-1.1,-2.2,2.55],[1.1,-2.2,2.55]],s:1.2,h:0x90ffc0,r:5,c:'150,255,200',k:.4},phone:{at:[[0,0,1.6]],s:1.6,h:0xffd090,r:4,k:.5}};
 /* 멀면 그리지 않는 작은 소품 */
-const TINY=['gull','pigeon','bin','agave','flower','box','chair','bollard','barrier','saw','mail','bench','seats','hydrant','cafe','string','umbrella'];
+const TINY=['gull','pigeon','bin','agave','flower','box','chair','bollard','barrier','saw','mail','bench','seats','hydrant','cafe','string','umbrella','chalet'];
 /* 바닥은 같은 높이에 여러 겹을 덧칠해서 한 점을 두세 번 칠한다. 맨 위 겹부터 그리고 칠한 자리를 스텐실에 적어, 가려질 겹을 건너뛴다. 되돌리는 함수를 돌려준다 */
 function topFirst(FL,floor){const L=new Map;FL?.traverse(o=>{if(o.isMesh&&o.renderOrder<=-5&&o.renderOrder>=-10){const m=o.material,k=o.renderOrder;(L.get(m)??L.set(m,{k,l:[]}).get(m)).l.push(o)}});
 for(const[m,{k,l}]of L){m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=T.NotEqualStencilFunc;m.stencilZPass=T.ReplaceStencilOp;for(const o of l)o.renderOrder=-15-k}return()=>{for(const[m,{k,l}]of L){m.stencilWrite=false;for(const o of l)o.renderOrder=k}}}
@@ -172,7 +172,7 @@ const M4=new T.Matrix4,V=new T.Vector3,set=(o,l)=>{l.forEach(([X,Y,s=1,r=0,z=0],
 /* 이름 뒤에 ~가 붙은 간단한 모양이 있으면 먼 것은 그것으로 그리고, 걸어가면 바꾼다 */
 const hal=[],spots=[],glow=(X,Y,z,s,h,pr=0,pc='255,190,120',po=.5)=>{hal.push([X,Y,z,s,h]);if(pr)spots.push([X,Y,pr,pc,po])};
 const lods=[],many=(n,l,sh=1)=>{if(!K[n]||!l.length)return null;const u=BULB[n]||BULB[x.id+'.'+n];if(u)for(const[X,Y,s=1,r=0,z=0]of l){const co=Math.cos(r)*s,si=Math.sin(r)*s;for(const[a,b,h]of u.at)hal.push([X+a*co-b*si,Y+a*si+b*co,h*s+z,u.s,u.h]);if(u.r)spots.push([X+(u.o||0)*co,Y+(u.o||0)*si,u.r,u.c||'255,190,120',u.k||.6])}
-const im=IM.indexOf(n);if(!K[n+'~']&&im<0){const o=mesh(n,l,sh);if(TINY.includes(n))lods.push({l,a:o,r:(n==='string'||n==='umbrella'?1.6:1)*(small?55:150)});return o}const e={l,a:mesh(n,l,sh),b:im<0?mesh(n+'~',l,0):mesh(0,l,0,impG(info.imps[n]),IT[im])};if(im>=0)lit.push(IT[im]);lods.push(e);return e.a};let lx=1e9,ly=1e9;
+const im=IM.indexOf(n);if(!K[n+'~']&&im<0){const o=mesh(n,l,sh);if(TINY.includes(n))lods.push({l,a:o,r:(n==='string'||n==='umbrella'||n==='chalet'?1.6:1)*(small?(c.near||55):150)});return o}const e={l,a:mesh(n,l,sh),b:im<0?mesh(n+'~',l,0):mesh(0,l,0,impG(info.imps[n]),IT[im])};if(im>=0)lit.push(IT[im]);lods.push(e);return e.a};let lx=1e9,ly=1e9;
 const move=([X,Y])=>{if(Math.hypot(X-lx,Y-ly)<10)return;lx=X;ly=Y;const r=(c.lod||75)*(x.small?.6:1),R=x.small?180:1e9;for(const e of lods){const d=q=>Math.hypot(q[0]-X,q[1]-Y);if(!e.b){set(e.a,e.l.filter(q=>d(q)<e.r));continue}set(e.a,e.l.filter(q=>d(q)<r));set(e.b,e.l.filter(q=>d(q)>=r&&d(q)<R))}};
 const one=(n,X=0,Y=0,r=0,s=1,z=0)=>{const g=K[n];if(!g)return null;const o=box(g,mats.kit);o.scale.setScalar(g.userData.s*s);o.position.set(X,z,-Y);o.rotation.y=r;return o};
 /* 걸을 수 없는 소품: 놓은 자리를 네모로 막는다. w, d는 소품 폭과 깊이의 반 */
