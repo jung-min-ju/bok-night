@@ -1,0 +1,9 @@
+// NPC가 제자리에서 빙글빙글 돌지 않고 거리를 걷는지: BASE=... node test/npc.mjs [도시...] (PREVIEW 빌드)
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE||'http://localhost:8790',S=+process.env.SEC||10,ids=process.argv.slice(2),all=['sydney','seoul','taipei','hongkong','dubai','paris','london','newyork'];
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),bad=[];
+for(const id of ids.length?ids:all){const p=await b.newPage({viewport:{width:320,height:200}}),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(`${BASE}/?preview#${id}`);await p.waitForFunction(()=>window.__t?.mobs.length,null,{timeout:60000});await p.click('#done');await p.waitForTimeout(3500);
+const r=await p.evaluate(S=>new Promise(done=>{const T=__t,L=T.mobs.map(m=>({m,y:m.o.rotation.y,x:[...m.p],at:[...m.p],sum:0,far:0,jump:0,road:T.cell(...m.p)===3}));let n=0;const t0=performance.now(),f=()=>{n++;for(const l of L){let d=(l.m.o.rotation.y-l.y)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;l.y=l.m.o.rotation.y;l.sum+=d;const s=Math.hypot(l.m.p[0]-l.x[0],l.m.p[1]-l.x[1]);l.x=[...l.m.p];if(s>2)l.jump=1;else l.far+=s}performance.now()-t0<S*1000?requestAnimationFrame(f):done({n,all:L.length,spin:L.filter(l=>Math.abs(l.sum)>6.28).length,most:Math.max(...L.map(l=>Math.abs(l.sum)/6.28)),walk:L.filter(l=>l.far>1).length,road:L.filter(l=>l.road).length,inside:L.filter(l=>[1,2].includes(T.cell(...l.m.p))).length})};requestAnimationFrame(f)}),S);
+console.log(id,`장면 ${r.n}, NPC ${r.all}, 한 바퀴 넘게 돈 NPC ${r.spin} (최대 ${r.most.toFixed(1)}바퀴), 1m 넘게 걸은 NPC ${r.walk}, 찻길에서 시작 ${r.road}, 벽 속 ${r.inside}`,errs.join());
+if(r.spin||r.inside||r.walk<r.all/4||errs.length)bad.push(id);await p.close()}
+await b.close();assert.deepEqual(bad,[]);
