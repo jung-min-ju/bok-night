@@ -1,0 +1,12 @@
+// 홍콩의 배(BD-16)를 계산해 확인한다: BASE=... node test/harbour.mjs (PREVIEW 빌드)
+// 물 위로만 다니는지, 서로 겹치지 않는지, 첫 화면에 늘 한 척은 있는지, 가장 높은 빌딩을 얼마나 가리는지
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const run=async(name,o)=>{const p=await(await b.newContext(o)).newPage();p.on('pageerror',e=>console.log(e.message));await p.goto((process.env.BASE||'http://localhost:8790')+'/?preview#hongkong');await p.waitForFunction(()=>window.__t?.LM.K&&__t.S.getObjectByName('boat'),null,{timeout:60000});await p.evaluate(()=>__t.setEdit(false));await p.waitForTimeout(4000);
+const out=await p.evaluate(()=>{const I=[];__t.S.traverse(o=>{if(o.name==='boat'){o.geometry.computeBoundingBox();I.push(o)}});const cam=__t.cam,D=Date.now,m=cam.matrixWorld.clone(),V=cam.position.clone();cam.updateMatrixWorld();let bad=0,near=1e9,least=99,sum=0,top=0,n=0;
+for(let s=0;s<6000;s+=3){Date.now=()=>1.8e12+s*1000;__t.LM.K.hang(true);const Q=[];let seen=0;for(const o of I){o.updateMatrixWorld();const e=o.matrixWorld.elements,L=o.userData.L/2,W=o.userData.W/2,X=e[12],Y=-e[14],c=e[0]/1.25,d=-e[2]/1.25;/* 앞 방향 (c,d) */
+const at=(u,v)=>[X+c*u-d*v,Y+d*u+c*v];for(const u of[-L,-L/2,0,L/2,L])for(const v of[-W,W])if(__t.cell(...at(u,v))!==2)bad++;Q.push([X,Y,c,d,L,W]);
+V.set(X,4,-Y).project(cam);if(V.z<1&&Math.abs(V.x)<.95)seen++;V.set(X,e[13]+o.geometry.boundingBox.max.y*1.25,-Y).project(cam);if(V.z<1&&Math.abs(V.x)<1)top=Math.max(top,V.y)}
+/* 두 네모 사이의 가장 짧은 거리를 가장자리 점으로 어림한다 */for(let i=0;i<Q.length;i++)for(let k=0;k<i;k++){const A=Q[i],B=Q[k];if(Math.hypot(A[0]-B[0],A[1]-B[1])-A[4]-B[4]>40)continue;for(let u=-1;u<=1;u+=.25)for(let w=-1;w<=1;w+=.25)near=Math.min(near,Math.hypot(A[0]+A[2]*A[4]*u-B[0]-B[2]*B[4]*w,A[1]+A[3]*A[4]*u-B[1]-B[3]*B[4]*w)-A[5]-B[5])}
+least=Math.min(least,seen);sum+=seen;n++}Date.now=D;return{배:I.length,삼각형:I.reduce((a,o)=>a+o.geometry.attributes.position.count/3,0),땅:bad,배사이:+near.toFixed(1),첫화면최소:least,첫화면평균:+(sum/n).toFixed(1),돛꼭대기:+top.toFixed(2)}});console.log(name,out);assert.equal(out.땅,0);assert.ok(out.배사이>5);assert.ok(out.첫화면최소>=1)};
+try{await Promise.all([run('pc',{viewport:{width:1280,height:720}}),run('phone',{viewport:{width:390,height:844},isMobile:true,hasTouch:true})])}finally{await b.close()}
