@@ -12,6 +12,11 @@ if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('�
 fs.writeFileSync(out+'/index.html',html);
 fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets',{recursive:true});
 for(const f of['fireworks.js','sound.js','play.js','wish.js','weather.js','quarter.js','streets.js','seoul.js','district.js','harbour.js'])fs.copyFileSync('web/'+f,out+'/'+f);
+// 도시마다 쓰는 자료의 목록과 자료 전체의 해시를 files.js에 적는다. [파일, 휴대폰만(1) 또는 PC만(0)]
+{const h=createHash('sha256').update(fs.readFileSync('web/data.json')),L={};for(const c of Object.keys(JSON.parse(fs.readFileSync('web/data.json')))){const d=fs.existsSync('web/assets/'+c)?fs.readdirSync('web/assets/'+c).filter(f=>/\.(webp|json|bin|gz)$/.test(f)).map(f=>[c+'/'+f]):[];L[c]=d.map(([f])=>/\/far\./.test(f)?[f,0]:[f])}
+L.seoul.push(...fs.readdirSync('web/assets/kit').map(f=>/-512\./.test(f)?['kit/'+f,1]:/-1024\./.test(f)?['kit/'+f,0]:['kit/'+f]));
+for(const f of fs.readdirSync('web/assets',{recursive:true}).map(String).sort())if(fs.statSync('web/assets/'+f).isFile())h.update(f).update(fs.readFileSync('web/assets/'+f));
+const s=fs.readFileSync('web/files.js','utf8').replace("'__V__'",()=>JSON.stringify(h.digest('hex').slice(0,10))).replace('__LIST__',()=>JSON.stringify(L));if(/__(V|LIST)__/.test(s))throw new Error('빌드: 자료 목록');fs.writeFileSync(out+'/files.js',s)}
 fs.copyFileSync('web/pace.js',out+'/pace.js');
 fs.copyFileSync('web/confetti.js',out+'/confetti.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
@@ -25,6 +30,10 @@ fs.writeFileSync(out+'/_headers',`/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/assets/*
+  Cache-Control: public, max-age=86400
+/data/*
+  Cache-Control: public, max-age=86400
 /fonts/files/*
   Cache-Control: public, max-age=31536000, immutable
 `);

@@ -19,6 +19,9 @@
 <link rel="modulepreload" href="./three.module.min.js">
 <link rel="modulepreload" href="./fireworks.js">
 <link rel="modulepreload" href="./pace.js">
+<link rel="modulepreload" href="./quarter.js">
+<link rel="modulepreload" href="./weather.js">
+<script type="module" async src="./files.js"></script>
 <link rel="stylesheet" href="./fonts/fonts.css">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -195,15 +198,15 @@ body.edit #help{display:none}
 <div id="low"><span id="pop" hidden></span><p id="src"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, Overture Maps, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div></footer>
 <section id="me" aria-label="내 캐릭터 꾸미기"><h2>내 캐릭터</h2><fieldset id="nick"><legend>별명 (다른 사람에게 이렇게 보여요)</legend><select id="nk0" aria-label="별명 앞말"></select><select id="nk1" aria-label="별명 동물"></select><button id="nkr" type="button">다시 뽑기</button></fieldset><div id="opts" style="display:grid;gap:14px"></div><button id="done" class="go">거리로 나가기</button></section>
 <script type="module">
-/* 첫 도시 지도는 three.js를 기다리지 않고 바로 받기 시작한다 */
-const first={},early=id=>first[id]=fetch('./data/'+id+'.json').catch(()=>null);{const h=location.hash.slice(1);const at=[['sydney',13],['seoul',15],['taipei',16],['dubai',20],['paris',23],['london',24],['newyork',29]];early(/^(sydney|seoul|taipei|hongkong|dubai|paris|london|newyork)$/.test(h)?h:(at.find(([,t])=>Date.UTC(2026,11,31,t+1)>Date.now())||at[1])[0])}
+/* 자료 받기(web/files.js). 첫 도시 지도는 이 파일이 읽히는 대로 받기 시작한다 */
+const AP=import('./files.js').catch(()=>null);
 const $=i=>document.getElementById(i),QP=import('./quarter.js').catch(()=>null),wzFile=import('./weather.js').catch(()=>null);let T,FM,PC;
 try{[T,FM,PC]=await Promise.all([import('./three.module.min.js'),import('./fireworks.js'),import('./pace.js')])}catch{$('loc').textContent='3D 화면을 불러오지 못했어요. 새로고침해 주세요.'}
 if(T)try{await main()}catch(e){console.error(e);$('loc').textContent=e.net?'거리를 불러오지 못했어요. 새로고침해 주세요.':'이 기기에서는 3D 화면을 열 수 없어요.'}
 
-async function main(){const Q=await QP;
+async function main(){const Q=await QP,A=await AP;
 const PREVIEW=new URLSearchParams(location.search).has('preview');$('lab').hidden=!PREVIEW;
-const DATA={},load=async id=>{for(let i=0;!DATA[id];i++)try{const r=await first[id]||await fetch('./data/'+id+'.json');first[id]=null;if(!r.ok)throw 0;const d=await r.json();Q?.fix(id,d);DATA[id]=d}catch{if(i>1){const e=new Error('data '+id);e.net=1;throw e}await new Promise(f=>setTimeout(f,700*(i+1)))}};
+const DATA={},load=async id=>{for(let i=0;!DATA[id];i++)try{let d;if(A)d=await A.data(id);else{const r=await fetch('./data/'+id+'.json',{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}Q?.fix(id,d);DATA[id]=d}catch{if(i>1){const e=new Error('data '+id);e.net=1;throw e}await new Promise(f=>setTimeout(f,700*(i+1)))}};
 /* 좌표: x 동쪽, y 북쪽 (m). lm 명소, s 시작점, at 현지 1월 1일 0시(UTC) */
 const C=[
 {id:'sydney',n:'시드니',z:'Australia/Sydney',la:-33.858,lo:151.2095,at:Date.UTC(2026,11,31,13),hi:'Happy New Year',f:[0xffd15c,0x5cc8ff,0xffffff],lm:[93,612],hot:1,s:[395,-20],far:3200,pal:[0xc9b08a,0xb9b4a8,0x9fb0ba,0xd8cdb8]},
@@ -538,7 +541,7 @@ async function detail(c){if(!Q||c!==cur||LM.detail!=null)return;LM.detail=false;
 async function district(c){if(c!==cur||LM.K||LM.asked)return;LM.asked=true;const g=G;let K;try{const V=await import('./district.js');if(!V.HAVE.includes(c.id)||G!==g)return;K=await V.open(T,c.id,o=>{for(const m of o.children)if(m.material?.userData.o<0)finer(m.geometry,40,m.scale.x,m.position.x,m.position.z);return R.compileAsync(o,cam,S)});if(G!==g)return K.free();build(c,K);tick();if(!small&&await K.more(()=>LM.K===K&&G,()=>FL,lit)){LM.blocks.push(...K.J.farBlocks);makeGrid(c);unstick()}}catch(e){if(LM.K!==K)K?.free();console.warn('자세한 거리를 받지 못했어요.',e)}}
 /* 거리 꾸미기(web/streets.js)는 첫 화면이 나온 뒤에 받는다. 실패하면 지금 거리가 그대로 남는다 */
 let ST=null,stq=null;const finish=c=>{clearTimeout(stq);stq=setTimeout(async()=>{try{ST??=(await import('./streets.js')).streets({T,S,small,lit,me,add,ring,zone,along,cell,free,spot,cv,tx,Buf,Rib,M:{wallM,glassM,shopM,roofM,G0,GP,GR,GS,GF,GL,trunkM,leafM,poleM,bulbM},regrid:()=>makeGrid(cur),get G(){return G},get D(){return D},get FL(){return FL},get LM(){return LM},get mobs(){return mobs},get night(){return nightK}});if(c===cur)ST.enter(c)}catch(e){console.warn(e)}},300)};
-let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}cur=c;pace.again();fit(c);$('city').textContent=c.n;build(c);season();wish?.enter();for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);setTimeout(detail,250,c);setTimeout(district,250,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
+let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}A?.ahead(c.id);cur=c;pace.again();fit(c);$('city').textContent=c.n;build(c);season();wish?.enter();for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);setTimeout(detail,250,c);setTimeout(district,250,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
 
 /* 불꽃: 종류와 순서는 fireworks.js */
 const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffffcc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)}));
@@ -594,7 +597,7 @@ wat.uniforms.c.value.copy(U.mid.value).multiplyScalar(.5).lerp(tmp.set(0x1f5a66)
 
 const F=C.map(c=>({d:new Intl.DateTimeFormat('ko-KR',{timeZone:c.z,month:'long',day:'numeric',weekday:'short'}),t:new Intl.DateTimeFormat('ko-KR',{timeZone:c.z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),p:new Intl.DateTimeFormat('en-US',{timeZone:c.z,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'})}));
 $('nav').append(...C.map(c=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');n.textContent=c.n.split(' ')[0];b.dataset.id=c.id;b.append(n,s);b.onclick=()=>{menu(false);if(c!==(want||cur))go(c)};return b}));
-const drop=(b,l)=>{const f=v=>{$(l).hidden=!v;$(b).setAttribute('aria-expanded',v)};$(b).onclick=()=>f($(l).hidden);addEventListener('pointerdown',e=>{if(!$(l).hidden&&!e.target.closest(`#${l},#${b}`))f(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$(l).hidden){f(false);$(b).focus()}});return f},menu=drop('pick','nav');
+const drop=(b,l)=>{const f=v=>{$(l).hidden=!v;$(b).setAttribute('aria-expanded',v)};$(b).onclick=()=>f($(l).hidden);addEventListener('pointerdown',e=>{if(!$(l).hidden&&!e.target.closest(`#${l},#${b}`))f(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$(l).hidden){f(false);$(b).focus()}});return f},menu=drop('pick','nav');/* 고르는 동안 지도를 받아 두면 누르자마자 옮겨 간다 */$('pick').addEventListener('click',()=>A?.maps(C.map(c=>c.id).filter(k=>!DATA[k])));
 let more=()=>{};const owner=()=>{if($('own'))return;const b=document.createElement('button');b.id='own';b.type='button';b.className='ic';b.title='미리 보기';b.setAttribute('aria-label','미리 보기');b.setAttribute('aria-controls','side');b.setAttribute('aria-expanded',false);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.500" cy="8" r="2.300"/><circle cx="8.500" cy="16" r="2.300"/></svg>';$('right').append(b);more=drop('own','side')};
 /* 미리 보기로 시간을 옮겼을 때만, 톡 누르면 3초 동안 다시 보여 준다. 진짜 0시에는 끝까지 숨긴다 */
 let shown=null,shotAt=-1e4,nextT=0,rang=99;/* 버튼마다 톡 소리. 하늘과 놀이는 저마다의 소리가 있다 */addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&b.id!=='snd'&&b.id!=='fire'&&!b.closest('#toys')){snd?.tok(.6);buzz(6)}},true);const taps=new Map;/* 끌었거나, 두 손가락이거나, 길게 누른 것은 톡 누른 것으로 치지 않는다. 조이스틱을 잡은 손가락은 세지 않는다 */

@@ -1,0 +1,14 @@
+// 미리 받기 (PF-7~9): BASE=... node test/files.mjs (PREVIEW 빌드). CHROME으로 브라우저 자리를 바꾼다
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE||'http://localhost:8790',ids=(process.env.CITIES||'sydney,seoul,taipei,hongkong,dubai,paris,london,newyork').split(',');
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--ignore-gpu-blocklist']});
+const ready=()=>window.__t?.LM&&(__t.LM.detail||__t.LM.K||__t.street);
+const open=async(o={},cut)=>{const c=await b.newContext(o),p=await c.newPage(),l=[];p.on('request',r=>{const u=r.url().replace(BASE+'/','');if(/^(assets|data)\//.test(u))l.push(u)});if(cut)await cut(p);return{c,p,l}};
+const one=async([id,phone])=>{const{c,p,l}=await open({viewport:phone?{width:390,height:844}:{width:1280,height:800}});await p.goto(BASE+'/?preview#'+id);await p.waitForFunction(ready,null,{timeout:40000});await p.waitForTimeout(phone?800:3000);
+/* 미리 받은 것이 모두 쓰였는지: 목록에 있는데 안 쓰는 파일도, 두 번 받는 파일도 없어야 한다 */assert.deepEqual(l.filter((u,i)=>l.indexOf(u)!==i),[],id+' 두 번 받음');assert.deepEqual(l.filter(u=>!/\?v=\w{10}$/.test(u)),[],id+' 해시 없는 주소');
+const left=await p.evaluate(async()=>(await import('./files.js')).left());assert.deepEqual(left,[],id+' 받고 쓰지 않음');assert.ok(!phone||!l.some(u=>/far\.|-1024/.test(u)),id+' 휴대폰에 PC 자료');console.log(id,phone?'휴대폰':'PC',l.length+'개','통과');await c.close()};
+const all=ids.flatMap(i=>[[i,true],[i,false]]);await Promise.all([0,1,2].map(async()=>{while(all.length)await one(all.shift())}));
+/* 목록을 열면 지도를 받아 두고, 옮길 때 다시 받지 않는다 */{const{c,p,l}=await open({viewport:{width:390,height:844}});await p.goto(BASE+'/?preview#seoul');await p.waitForFunction(ready,null,{timeout:40000});await p.evaluate(()=>document.querySelector('#done').click());await p.click('#pick');await p.waitForTimeout(1500);const maps=()=>l.filter(u=>u.startsWith('data/'));assert.equal(maps().length,8);await p.click('#nav [data-id=paris]');await p.waitForFunction(()=>/파리/.test(document.querySelector('#city').textContent)&&__t.LM.detail,null,{timeout:30000});assert.equal(maps().length,8);console.log('목록에서 미리 받기 통과');await c.close()}
+/* 미리 받다 실패한 것은 쓸 때 다시 받는다 */{const seen=new Set,{c,p}=await open({viewport:{width:390,height:844}},p=>p.route(/\/(assets|data)\//,r=>{const u=r.request().url();if(seen.has(u))return r.continue();seen.add(u);return r.abort()}));await p.goto(BASE+'/?preview#taipei');await p.waitForFunction(ready,null,{timeout:40000});console.log('첫 요청이 모두 실패해도 열림 통과');await c.close()}
+/* files.js를 못 받아도 단순한 거리는 열린다 */{const{c,p}=await open({},p=>p.route('**/files.js',r=>r.abort()));await p.goto(BASE+'/?preview#paris');await p.waitForFunction(()=>window.__t&&!document.body.classList.contains('load'),null,{timeout:40000});console.log('files.js 없이도 열림 통과');await c.close()}
+await b.close();

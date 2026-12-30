@@ -1,13 +1,13 @@
 /* 도시별 거리를 첫 화면 뒤에 입힌다. 파일을 못 받으면 원래의 단순한 거리가 그대로 남는다.
    web/assets/도시/street.json 이 있는 도시만 HAS 에 적는다. 형식은 art/README.md */
+import {take,json,unzip} from './files.js';
 const HAS=['seoul'],KIT='./assets/kit/';
-const get=async(u,k='json')=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r[k]()};
-const img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(i),no);i.onerror=()=>no(new Error(u));i.src=u});
+const img=async u=>{const i=await take(u);await i.decode();return i};
 /* 한 번에 6ms(느린 기기는 화면 한 장 시간의 40%) 넘게 붙잡지 않는다 */
 let t0=0,bud=6;const rest=()=>{const t=performance.now();return t-t0<bud?null:new Promise(f=>setTimeout(()=>{t0=performance.now();bud=Math.max(6,Math.min(60,(t0-t)*.4));f()}))};
 
 /* art/kit.py 가 만든 .bin 읽기 */
-async function bin(u){let b=await get(u,'arrayBuffer');if(new Uint8Array(b,0,1)[0]===31)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+async function bin(u){const b=await unzip(u);
 const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const cut=(A,k)=>{const a=new A(b,o,k);o+=a.byteLength;return a},v=h.v;
 const p=cut(Int16Array,v*4),m=cut(Int8Array,v*4),uv=cut(Uint16Array,v*2),c=cut(Uint8Array,v*4),l=cut(Uint8Array,v*4),i=cut(h.big?Uint32Array:Uint16Array,h.t*3);
 const ao=new Uint8Array(m.buffer,m.byteOffset,v*4);for(let j=0;j<v;j++)c[j*4+3]=ao[j*4+3];return{s:h.s,v,p,m,uv,c,l,i}}
@@ -114,7 +114,7 @@ const CELL=50,key=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
 
 /* 받은 자료를 거리에 놓고, 필요하면 옛 명소와 건물을 뺀다 */
 async function enter(c){leave();if(!HAS.includes(c.id)||navigator.deviceMemory<=2)return;const W=now={on:true,mats:[],tex:[],tick:null,D:E.D,b:E.D.b},dir=`./assets/${c.id}/`;t0=performance.now();
-try{const j=W.j=await get(dir+'street.json');if(!W.on)return;const got=await Promise.all((j.put||[]).map(async p=>({p,d:await bin(dir+p.m+'.bin.gz'),t:p.tex&&await tex(dir+p.tex+'.webp')})));if(!W.on)return;await rest();
+try{const j=W.j=await json(dir+'street.json');if(!W.on)return;const got=await Promise.all((j.put||[]).map(async p=>({p,d:await bin(dir+p.m+'.bin.gz'),t:p.tex&&await tex(dir+p.tex+'.webp')})));if(!W.on)return;await rest();
 for(const{p,d,t}of got){const o=model(d,lit(baked(t),p.e??1.7));o.position.set(p.at[0],p.z||0,-p.at[1]);o.rotation.y=(p.r||0)*Math.PI/180;o.scale.multiplyScalar(p.s||1);E.G.add(o)}
 if(!j.keepLand&&j.put?.length){for(const o of E.LM.land){o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}E.LM.blocks.length=0}if(j.drop)E.D.b=W.b.filter(b=>!j.drop.some(([x,y])=>inside(x,y,b[1])));if(j.blocks)E.LM.blocks.push(...j.blocks);/* 큰 소품도 뚫고 지나가지 않는다 */
 for(const[k,x,y,r=0]of j.props||[]){const z={bus:[3.75,.95],fence:[1.65,.3],bench:[1,.35]}[k];if(!z)continue;const a=r*Math.PI/180,C=Math.cos(a),N=Math.sin(a);E.LM.blocks.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*z[0]*C-v*z[1]*N,y+u*z[0]*N+v*z[1]*C]))}

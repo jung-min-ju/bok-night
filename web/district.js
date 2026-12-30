@@ -1,11 +1,8 @@
 /* 도시 구역 모델(.bin.gz)을 읽는다. 만드는 쪽: tools/streets/lib.py의 write()
    [u32 머리말 길이][머리말 json][메시마다: 위치 i16x3, 무늬 좌표 i16x2, 색 u8x3, 법선 i8x3, (밤빛 u8x3), 삼각형 u16/u32. 모두 앞 값과의 차이] */
+import {take as grab,json,unzip} from './files.js';
 export const HAVE=['taipei','hongkong','dubai'];
 const cache=new Map;
-async function bytes(url){const r=await fetch(url);if(!r.ok)throw new Error(url);
-/* 서버가 이미 풀어서 준 경우도 받는다 */
-const b=await r.arrayBuffer(),h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-const image=url=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(new Error(url));i.src=url});
 /* 재질에 미리 구운 밤빛(nl)을 더한다. ground는 길 모양·그늘(m)과 밤빛(l) 그림을 땅의 자리에 맞춰 입히고, 보는 각도가 낮을수록 불빛이 바닥에 비친다 */
 const small=Math.min(innerWidth,innerHeight)<600;
 /* 홍콩 빛 쇼: 때(t)와 지붕 빛줄기의 세기(k)를 빌딩과 빛줄기가 함께 쓴다 */
@@ -31,8 +28,8 @@ const m=new T.PointsMaterial({map:new T.CanvasTexture(dot),vertexColors:true,tra
 /* 화면은 밤의 정도를 emissiveIntensity로 알려 준다 */
 Object.defineProperty(m,'emissiveIntensity',{get(){return this.opacity},set(v){this.opacity=Math.min(1,Math.max(0,v-.08)*1.5);this.visible=v>.1}});const o=new T.Points(g,m);o.renderOrder=2;return o};
 export async function load(T,id,part='near'){
-const dir=`./assets/${id}/`,b=await bytes(`${dir}${part}.bin.gz`),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
-const tex=(name,srgb)=>{const k=dir+name;if(!cache.has(k))cache.set(k,image(k+'.webp').then(i=>{const t=new T.Texture(i);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=/^pave/.test(name)?2:1;if(small&&!/^pave/.test(name))t.minFilter=T.LinearMipmapNearestFilter;if(/^ground/.test(name)){t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.ClampToEdgeWrapping}t.needsUpdate=true;return t}).catch(e=>{cache.delete(k);throw e}));return cache.get(k)};
+const dir=`./assets/${id}/`,b=await unzip(`${dir}${part}.bin.gz`),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
+const tex=(name,srgb)=>{const k=dir+name;if(!cache.has(k))cache.set(k,grab(k+'.webp').then(i=>{const t=new T.Texture(i);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=/^pave/.test(name)?2:1;if(small&&!/^pave/.test(name))t.minFilter=T.LinearMipmapNearestFilter;if(/^ground/.test(name)){t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.ClampToEdgeWrapping}t.needsUpdate=true;return t}).catch(e=>{cache.delete(k);throw e}));return cache.get(k)};
 const lamp=new Set(H.meshes.filter(m=>m.l).map(m=>m.m));for(const k of lamp)H.mats[k].l=1;const mats={};await Promise.all(Object.entries(H.mats).map(async([k,m])=>{const[map,em]=await Promise.all([m.map&&tex(m.map),m.e&&tex(m.map+'_e')]);const q=mats[k]=new T.MeshLambertMaterial({map:map||null,emissiveMap:em||null,emissive:em||m.l||m.g?0xffffff:0,vertexColors:true,...(m.cut?{alphaTest:.42}:{}),side:m.two||m.cut||m.haze?T.DoubleSide:T.FrontSide,...(m.o?{depthWrite:false}:{}),...(m.add?{transparent:true,opacity:m.add,blending:T.AdditiveBlending,depthWrite:false}:{})});q.name=k;q.userData={keep:1,e:m.e||(m.l||m.g?1:0),o:m.o||0}}));
 for(const k in mats)dress(mats[k],H.mats[k],k==='ground'?await Promise.all([tex('ground_m'),tex('ground_l')]):null);
 const G=new T.Group;G.name='district-'+part;let p=4+n;const B=new Uint8Array(b);
@@ -49,7 +46,7 @@ export function drop(G){const ms=new Set;for(const o of G.userData.all){o.remove
 
 /* 한 도시를 연다. free: 내린다, rest: 모델이 대신하는 단순한 건물을 뺀 목록, covers: 모델이 나무와 가로등까지 대신하는 자리인가, into: 가까운 구역을 화면에 넣기, more: 먼 구역을 받아 넣기 */
 const holds=(q,x,y)=>{let k=false;for(let i=0,j=q.length-2;i<q.length;j=i,i+=2){const ax=q[i]/5,ay=q[i+1]/5,bx=q[j]/5,by=q[j+1]/5;if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)k=!k}return k};
-export async function open(T,id,warm){/* 홍콩 앞바다의 배는 따로 받는다. 늦거나 받지 못해도 도시는 그대로 열린다 */const boat=id==='hongkong'?import('./harbour.js').catch(e=>{console.warn(e)}):null;let sea=null;const[J,near]=await Promise.all([fetch(`./assets/${id}/street.json`).then(r=>{if(!r.ok)throw new Error('street.json');return r.json()}),load(T,id,'near')]);for(const h of[0,1]){const l=(J.glow||[]).filter(g=>!!g[5]===!!h);if(!l.length)continue;const o=glows(T,l);if(h)o.userData.hang=1;near.add(o);near.userData.all.push(o)}if(LIVE&&J.beams){const o=beams(T,J.beams);near.add(o);near.userData.all.push(o)}const hung=near.userData.all.filter(o=>o.userData.hang);let gone=false;const all=[near];
+export async function open(T,id,warm){/* 홍콩 앞바다의 배는 따로 받는다. 늦거나 받지 못해도 도시는 그대로 열린다 */const boat=id==='hongkong'?import('./harbour.js').catch(e=>{console.warn(e)}):null;let sea=null;const[J,near]=await Promise.all([json(`./assets/${id}/street.json`),load(T,id,'near')]);for(const h of[0,1]){const l=(J.glow||[]).filter(g=>!!g[5]===!!h);if(!l.length)continue;const o=glows(T,l);if(h)o.userData.hang=1;near.add(o);near.userData.all.push(o)}if(LIVE&&J.beams){const o=beams(T,J.beams);near.add(o);near.userData.all.push(o)}const hung=near.userData.all.filter(o=>o.userData.hang);let gone=false;const all=[near];
 /* 바닥은 FL에 넣는다. 물에 비친 모습을 그릴 때 화면이 FL을 빼기 때문이다 */
 const put=(g,G,FL,lit)=>{G.add(g);const s=new Set;for(const o of[...g.children]){s.add(o.material);if(o.material.userData.o||o.isPoints)FL.add(o)}lit.push(...s)};await warm?.(near);
 return{J,/* 0시 앞뒤에는 머리 위의 줄과 등을 걷어 하늘의 글자를 가리지 않는다 */hang(on){sea?.step();/* 빛 쇼는 쉬는 동안 때를 멈춘다 */if(LIVE&&J.beams){const n=performance.now()/1000,d=Math.min(.1,n-(last||n));last=n;SHOW.k.value=Math.max(0,Math.min(1,SHOW.k.value+(on?d:-d*3)));if(on&&!calm.matches)SHOW.t.value+=d}if(hung[0]&&hung[0].userData.up!==on){hung[0].userData.up=on;for(const o of hung)o.layers.mask=on?1:0}},free(){gone=true;for(const g of all)drop(g);all.length=0},

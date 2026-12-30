@@ -1,5 +1,6 @@
 /* 도시별 자세한 거리. 첫 화면 뒤에 받아 시작점 주변의 건물, 명소, 나무, 가로등, 바닥을 바꾼다. 실패하면 단순한 거리가 그대로 남는다.
    자료는 tools/quarter/ 의 Blender 스크립트가 만든다. 좌표: x 동쪽, y 북쪽 (m). 도시를 더하려면 CITY에 항목 하나를 넣는다. */
+import {take,json,unzip} from './files.js';
 export const CITY={
 sydney:{at:[380,-90],r:340,lod:60,look:[392,-60],glow:0x5a4632,road:{GR:[.9,7]},birds:[[380,30,16,26,9,0xf4f4ee],[330,-120,12,18,6,0xf4f4ee]],pave:{G0:[.9,4],GS:[.9,4],GF:[.9,4]},
 fix:d=>{d.b=d.b.filter(b=>{const x=b[1][0]/5,y=b[1][1]/5;return b[2]||!(x>370&&x<425&&y>-60&&y<20)})},
@@ -182,14 +183,14 @@ const m=airy({},'attribute vec4 a;attribute vec3 b,c;uniform float t;varying vec
 const o=new T.Mesh(g,m);o.frustumCulled=false;o.onBeforeRender=(R,S)=>{m.feed(R,S);m.uniformsNeedUpdate=true};G.add(o);return o}
 /* 차도 가장자리의 돌턱. 다른 차도와 겹치는 자리는 끊는다 */
 function kerbs(D,[cx,cy],r,W,c,cell){const S=[],F=[];for(const s of D.s)for(let i=2;i<s[3].length;i+=2){const a=[s[3][i-2]/5,s[3][i-1]/5,s[3][i]/5,s[3][i+1]/5];if(Math.min(Math.hypot(a[0]-cx,a[1]-cy),Math.hypot(a[2]-cx,a[3]-cy))<r+60)(s[0]?F:S).push([...a,s[1]/2,s])}
-/* 보도가 차도 위로 덧칠된 자리에는 턱을 놓지 않는다 */const on=(x,y)=>F.some(q=>{if(Math.min(q[0],q[2])-5>x||Math.max(q[0],q[2])+5<x||Math.min(q[1],q[3])-5>y||Math.max(q[1],q[3])+5<y)return false;const dx=q[2]-q[0],dy=q[3]-q[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-q[0])*dx+(y-q[1])*dy)/l));return Math.hypot(x-q[0]-dx*t,y-q[1]-dy*t)<q[4]});
-const wet=(x,y)=>Math.hypot(x-cx,y-cy)>r;for(const q of S){const dx=q[2]-q[0],dy=q[3]-q[1],l=Math.hypot(dx,dy);if(l<.5)continue;const ux=dx/l,uy=dy/l;for(const s of[1,-1]){const nx=-uy*s,ny=ux*s,o=q[4]+.02,P=(t,e)=>[q[0]+ux*t+nx*(o+e),q[1]+uy*t+ny*(o+e)];let from=null;const end=t=>{if(from!=null&&t-from>.6){let a=from,b=t;const f=[s<0?a:b,s<0?b:a];W.quad([...P(f[0],0),0],[...P(f[1],0),0],[...P(f[1],0),.09],[...P(f[0],0),.09],[-nx,-ny,0],[0,0,0,0],c.map(v=>v*.7));W.quad([...P(f[0],0),.09],[...P(f[1],0),.09],[...P(f[1],.32),.07],[...P(f[0],.32),.07],[0,0,1],[0,0,0,0],c)}from=null};
+/* 보도가 차도 위로 덧칠된 자리에는 턱을 놓지 않는다 *//* 길 하나를 따라가는 동안에는 그 길 곁의 보도만 본다 */let by=F;const on=(x,y)=>by.some(q=>{if(Math.min(q[0],q[2])-5>x||Math.max(q[0],q[2])+5<x||Math.min(q[1],q[3])-5>y||Math.max(q[1],q[3])+5<y)return false;const dx=q[2]-q[0],dy=q[3]-q[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-q[0])*dx+(y-q[1])*dy)/l));return Math.hypot(x-q[0]-dx*t,y-q[1]-dy*t)<q[4]});
+const wet=(x,y)=>Math.hypot(x-cx,y-cy)>r;for(const q of S){const dx=q[2]-q[0],dy=q[3]-q[1],l=Math.hypot(dx,dy);if(l<.5)continue;const m=q[4]+7,x0=Math.min(q[0],q[2])-m,x1=Math.max(q[0],q[2])+m,y0=Math.min(q[1],q[3])-m,y1=Math.max(q[1],q[3])+m;by=F.filter(e=>Math.max(e[0],e[2])>x0&&Math.min(e[0],e[2])<x1&&Math.max(e[1],e[3])>y0&&Math.min(e[1],e[3])<y1);const ux=dx/l,uy=dy/l;for(const s of[1,-1]){const nx=-uy*s,ny=ux*s,o=q[4]+.02,P=(t,e)=>[q[0]+ux*t+nx*(o+e),q[1]+uy*t+ny*(o+e)];let from=null;const end=t=>{if(from!=null&&t-from>.6){let a=from,b=t;const f=[s<0?a:b,s<0?b:a];W.quad([...P(f[0],0),0],[...P(f[1],0),0],[...P(f[1],0),.09],[...P(f[0],0),.09],[-nx,-ny,0],[0,0,0,0],c.map(v=>v*.7));W.quad([...P(f[0],0),.09],[...P(f[1],0),.09],[...P(f[1],.32),.07],[...P(f[0],.32),.07],[0,0,1],[0,0,0,0],c)}from=null};
 for(let t=0;t<=l;t+=1){const[x,y]=P(t,.05);const[u,v]=P(t,-1),[a,b]=P(t,.7);if(wet(x,y)||cell(u,v)!==3||cell(a,b)===3||cell(a,b)===2||on(...P(t,-.3)))end(t);else from??=t}end(l)}}}
 
 const once=(k,f)=>{if(!cache.has(k)){const p=f();cache.set(k,p);p.catch(()=>cache.delete(k))}return cache.get(k)};
-const pic=(u,rep=1)=>new Promise((ok,no)=>new T.TextureLoader().load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=few;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;ok(t)},0,()=>no(new Error(u))));
+const pic=(u,rep=1)=>take(u).then(i=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.anisotropy=few;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.needsUpdate=true;return t});
 /* 모델 묶음: gzip, [머리 길이 u32][JSON][정점과 순서]. 정점 하나는 위치 int16 셋, 여백, 법선 int8 넷, 색과 빛 u8 넷 = 16바이트 */
-const kit=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),at=(4+n+3)&~3,o={};
+const kit=async u=>{const b=await unzip(u),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),at=(4+n+3)&~3,o={};
 for(const m of H){const g=new T.BufferGeometry,p=new T.InterleavedBuffer(new Int16Array(b,at+m.v,m.nv*8),8),q=new Int8Array(b,at+m.v,m.nv*16),c=new Uint8Array(b,at+m.v,m.nv*16);g.setAttribute('position',new T.InterleavedBufferAttribute(p,3,0,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(q,16),3,8,true));g.setAttribute('color',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(c,16),4,12,true));g.setIndex(new T.BufferAttribute(m.w>2?new Uint32Array(b,at+m.i,m.ni):new Uint16Array(b,at+m.i,m.ni),1));g.userData.s=m.s;g.computeBoundingSphere();o[m.n]=g}return o};
 /* 먼 나무: Blender에서 가까운 모양을 찍은 그림을 두 장 엇갈려 세운다 */
 const impM=(id,n)=>once(id+'/imp-'+n,async()=>{const[a,e]=await Promise.all([pic(`./assets/${id}/imp-${n}.webp`,0),pic(`./assets/${id}/imp-${n}-lit.webp`,0)]);const m=new T.MeshLambertMaterial({map:a,emissive:0xffffff,emissiveMap:e,alphaTest:.32});a.wrapS=e.wrapS=T.ClampToEdgeWrapping;m.userData.e=1.5;return m});
@@ -221,7 +222,7 @@ R.flat(top,h,rc);return{top,h}}
 
 /* 자료를 받아 묶음 하나로 돌려준다. x: 화면 쪽에서 넘기는 것 */
 export async function street(x){const c=CITY[x.id];if(!c)return null;/* 휴대폰: 비스듬한 바닥과 벽의 무늬 읽기가 한 장면에서 가장 오래 걸려 줄인다 */few=x.small?2:8;setup(x.T,x.mat);const base='./assets/'+x.id+'/';
-const info=await once(x.id,()=>fetch(base+'info.json').then(r=>{if(!r.ok)throw new Error('info');return r.json()}));
+const info=await once(x.id,()=>json(base+'info.json'));
 let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647;const names=[...new Set(x.near.map(b=>b.s))].filter(s=>info.walls[s]);
 const IM=Object.keys(info.imps||{}),[K,pave,road,ring,IT,...M]=await Promise.all([once(x.id+'.kit',()=>kit(base+'kit.bin')),c.pave?once(x.id+'.pave',()=>pic(base+'pave.webp')):null,c.road?once(x.id+'.road',()=>pic(base+'road.webp')).catch(()=>null):null,c.glow?once(x.id+'.ring',()=>pic(base+'ring.webp').then(t=>{t.anisotropy=1;t.colorSpace='';t.wrapT=T.ClampToEdgeWrapping;return t})).catch(()=>null):null,Promise.all(IM.map(n=>impM(x.id,n))),...names.map(s=>wallMat(x.id,s))]);
 if(!x.alive())return null;const small=x.small;
