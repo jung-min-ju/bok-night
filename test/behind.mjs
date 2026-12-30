@@ -1,0 +1,11 @@
+// 0시에 벽을 등지고 있을 때: BASE=... [C=paris,newyork] node test/behind.mjs (PREVIEW 빌드)
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp',C=(process.env.C||'paris,newyork').split(',');
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errs=[];
+for(const c of C){const p=await(await b.newContext({viewport:{width:480,height:640}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(BASE+'/?preview#'+c);await p.waitForFunction(()=>window.__t?.play,null,{timeout:60000});await p.evaluate(()=>document.querySelector('#done').click());await p.waitForFunction(()=>__t.LM.detail||__t.LM.K,null,{timeout:30000});await p.waitForTimeout(1500);
+/* 얇은 것(건물 너머가 다시 트인 자리)을 등진다 */const n=await p.evaluate(()=>{const t=__t,m=t.me,s=[...m.p],l=[];for(let r=2;r<90&&l.length<1;r+=1.5)for(let a=0;a<6.28;a+=.35){const x=s[0]+Math.sin(a)*r,y=s[1]+Math.cos(a)*r,q=d=>t.cell(x+Math.sin(a)*d,y+Math.cos(a)*d);if(t.free(x,y)&&[1.5,2,2.5].some(d=>q(d)===1)&&q(4.6)!==1&&q(4.2)!==1){l.push([x,y,a]);break}}if(!l[0])return 0;m.p=[l[0][0],l[0][1]];m.yaw=l[0][2]+Math.PI;m.pitch=-.12;m.dist=4.6;return 1});
+if(!n){console.log(c,'얇은 벽 없음');continue}
+await p.waitForTimeout(600);const near=()=>p.evaluate(()=>+__t.cam.near.toFixed(2)),far=()=>p.evaluate(()=>{const v=__t.cam.position,m=__t.me;return Math.hypot(v.x-m.p[0],v.z+m.p[1])});
+assert.equal(await near(),.15,c+' 평소');const d=await far();await p.screenshot({path:`${OUT}/behind-${c}-0.png`});await p.evaluate(()=>__t.at(-14));await p.waitForTimeout(9000);const q=await near();await p.evaluate(()=>__t.at(3));await p.waitForTimeout(6000);await p.screenshot({path:`${OUT}/behind-${c}-1.png`});assert.ok(q>1.5,c+' 0시 '+q);assert.ok(Math.abs(await far()-d)<.05,c+' 거리');const g=await p.evaluate(()=>__t.gap);assert.ok(g&&g.w>0,c+' 하늘 '+JSON.stringify(g));
+await p.evaluate(()=>__t.setEdit(true));await p.waitForTimeout(500);assert.equal(await near(),.15);await p.evaluate(()=>__t.setEdit(false));await p.evaluate(()=>__t.at(305));await p.waitForTimeout(800);assert.equal(await near(),.15,c+' 끝난 뒤');console.log(c,'통과. 앞에서 뺀 거리',q,'하늘 폭',g.w.toFixed(2))}
+assert.deepEqual(errs,[]);await b.close();
