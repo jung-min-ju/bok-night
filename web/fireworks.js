@@ -27,7 +27,7 @@ hongkong:flower(5,.44,hex(0xd04cff),hex(0xff9ae0),GOLD)};
 const words=(lines,rows,color)=>{const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true}),F=`900 ${rows*4*1.36}px "Noto Sans KR Variable","Arial Black",Arial,sans-serif`,o=[];g.font=F;const ws=lines.map(t=>g.measureText(t).width),mw=Math.max(...ws);cv.width=mw+16;cv.height=rows*6;
 lines.forEach((t,li)=>{g.clearRect(0,0,cv.width,cv.height);g.font=F;g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(t,(cv.width-ws[li])/2,rows*4+4);const d=g.getImageData(0,0,cv.width,cv.height).data,x0=(cv.width-ws[li])/2;for(let r=0;r<rows+1;r++)for(let x=2;x<cv.width;x+=4){const y=r*4+4;if(d[(y*cv.width+(x|0))*4+3]>120){const y1=((lines.length-1)/2-li)*rows*5.4+rows*2-r*4;const at=(x-x0)/ws[li];o.push([(x-cv.width/2)/(mw/2),y1/(mw/2),color(at,li,1-r/rows),at,li])}}});return o};
 
-export function fireworks(T,S,{small,calm,sprite,flash}){
+export function fireworks(T,S,{small,calm,sprite,flash,ear}){
 const N=small?22000:64000,dens=small?.55:1,STRIDE=20,data=new Float32Array(N*STRIDE),ib=new T.InterleavedBuffer(data,STRIDE).setUsage(T.DynamicDrawUsage),geo=new T.BufferGeometry();
 ['a','b','c','e','f'].forEach((n,i)=>geo.setAttribute(n,new T.InterleavedBufferAttribute(ib,4,i*4)));geo.setAttribute('position',geo.attributes.a);
 const U={t:{value:0},px:{value:800},m:{value:sprite}};
@@ -76,7 +76,7 @@ thousand(o){const n=Math.max(4,Math.round(11*Math.sqrt(dens)*(o.few||1)));ball(n
 const names=Object.keys(KINDS);
 
 const rise=(x,z,h,t,c,size)=>{const k=1.3,v=h*k/(1-Math.exp(-k*RISE));star(x,0,z,0,v,0,{t:t-RISE,life:RISE,k,g:0,size,tail:12,len:.3,glow:.7},c)};
-const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*1.3,.2);flashes.push([o.t,o.c])};
+const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*(o.soft?.5:1.3),.2);flashes.push([o.t,o.c,kind,o]);if(o.rise!==false)ear?.('rise',o)};
 /* 땅에서 부채꼴로 쏘는 혜성. a는 기울기 */
 const comet=(x,z,rx,rz,a,h,t,c)=>{const k=1,q=h*1.35;star(x,2,z,rx*Math.sin(a)*q,Math.cos(a)*q,rz*Math.sin(a)*q,{t,life:1.9,k,g:12,size:h*.028,tail:14,len:.45,glow:.8},c,GOLD)};
 
@@ -86,7 +86,7 @@ const narrow=g=>g.w<g.h*1.7;
 const picture=(v,pts,wide,o)=>{const g=v.sky,D=300,want=Math.min(v.hf*wide,.95),tall=pts.reduce((m,q)=>Math.max(m,Math.abs(q[1])),0),fit=Math.max(.25,Math.min(1,g.w>g.h*1.9?1:(g.w+g.h*.12)*Math.cos(g.e+.2)/want,g.top>1.5?1:(g.top-g.e+.03)/(want*tall))),w=D*Math.tan(want*fit/2),hh=Math.atan(w/D*tall),a=v.yaw+g.m,/* 하늘을 보고 있으면 화면 위로 잘리지 않게 */e=Math.min(1.3,v.up>.3?v.up+.36-hh:9,Math.max(g.e+hh+.03,g.top>1.5?Math.min(.95,v.up+.05):0)),c=at(v,a,e,D),rx=Math.cos(a),rz=Math.sin(a),ux=-Math.sin(a)*Math.sin(e),uy=Math.cos(e),uz=Math.cos(a)*Math.sin(e),k=o.k||3.4;
 if(o.rise!==false)rise(c.x,c.z,c.y,o.t,GOLD,3);const s=w*2/(o.cols||46);
 for(const[px,py,col,q=0,li=0]of pts){const t=o.t+(o.sweep?o.sweep(q,li):0),ox=o.from?o.from(q,li)*w:0,X=px*w-ox,Y=py*w,b=Math.sin(px*4)*w*.05;star(c.x+rx*ox,c.y,c.z+rz*ox,(rx*X+ux*Y-Math.sin(a)*b)*k,uy*Y*k,(rz*X+uz*Y+Math.cos(a)*b)*k,{t,life:o.life,k,g:o.g??9,hold:o.life*.72,size:s*(o.fat||1.15),tail:o.quiet?(small?3:2):small?1:3,len:o.quiet?.04:.16,glow:o.quiet?1:.35,tw:o.tw??.5},col,col)}
-if(!o.quiet)flashes.push([o.t,GOLD])};
+if(!o.quiet){const q={...c,r:120};flashes.push([o.t,GOLD,'peony',q]);if(o.rise!==false)ear?.('rise',q)}};
 
 /* ── 순서표 ── */
 let script=[],next=0,key='',base=0,was=['',0];
@@ -132,7 +132,8 @@ fragmentShader:`varying vec3 v;void main(){gl_FragColor=vec4(v,1.);
 /* 컨페티가 내리는 때: 회마다 21초부터 58초까지 */
 const rainOn=(p)=>{const c=Math.floor(p/CYCLE),q=p-c*CYCLE;return p>=0&&p<LENGTH&&q>=21&&q<80?q-21:-1};
 
-const one=(x,z,h,r,few,colors)=>{const F=colors.map(hex),k=names[Math.random()*names.length|0];shell(k,{x,z,y:h,r,few,t:clock+RISE*.8,c:F[Math.random()*3|0],d:PAL[Math.random()*8|0],rise:true})};
+/* 피날레 동안에는 하늘이 이미 가득하다. 모두가 쏴도 한곳이 번쩍이지 않게 옆 사람 것은 드물게, 내 것은 별을 줄여 부드럽게 쏜다 */let busy=false,otherAt=-9;
+const one=(x,z,h,r,few,colors,mine)=>{if(busy){if(!mine){if(Math.abs(clock-otherAt)<1)return;otherAt=clock}few*=.6}const F=colors.map(hex),k=names[Math.random()*names.length|0];shell(k,{x,z,y:h,r,few,t:clock+RISE*.8,c:F[Math.random()*3|0],d:PAL[Math.random()*8|0],rise:true,mine,soft:busy})};
 const wipe=()=>{data.fill(0);count=N;mark=head=0;end=0;flashAt=-9;flashes.length=0;upload();obj.visible=false},clear=()=>{wipe();key='';paper.visible=false};
 return{obj,paper,one,
 clear,
@@ -141,10 +142,10 @@ drawing:p=>p>=-11&&p<LENGTH-RISE&&(p<0||(p+RISE)%CYCLE<21),
 frame(now,past,id,colors,view,eye){
 /* 며칠 켜 둔 화면에서도 매끄럽게: 시각은 32비트로 넘기므로, 하늘이 비었을 때 기준을 새로 잡는다 */if(!obj.visible&&now-base>300&&now-base>=end){wipe();base=now}
 /* 시계가 뒤로 고쳐지면 지나친 순서를 다시 맞춘다 */if(id===was[0]&&past<was[1]-.5)clear();was=[id,past];
-const sec=now-base;clock=sec;U.t.value=sec;
+const sec=now-base;clock=sec;{const q=past%CYCLE;busy=past>=0&&past<LENGTH&&q>18&&q<38}U.t.value=sec;
 if(past>=-11&&past<LENGTH){const n=Math.min(LENGTH/CYCLE-1,Math.max(0,Math.floor((past+RISE+.2)/CYCLE))),p=past-n*CYCLE,k=id+n;if(k!==key){key=k;script=plan(id,colors,seeded(n*7919+id.length*31+id.charCodeAt(0)),n);next=0}
 let v=null;while(next<script.length&&script[next][0]<=p){const[t,f,late]=script[next++];if(p-t<late)f(v||(v=view()),sec-(p-t))}}
 const c=rainOn(past);paper.visible=c>=0;if(c>=0){CU.t.value=c;CU.stop.value=37;CU.eye.value.copy(eye)}
 /* 번쩍임은 0.45초에 한 번까지. 움직임 줄이기에서는 없다 */
-flashes=flashes.filter(([t,co])=>{if(t>sec)return true;if(!calm&&sec-t<.2&&sec-flashAt>.45){flashAt=sec;flash.color.setRGB(...co);flash.intensity=.4}return false});
+flashes=flashes.filter(([t,co,kind,o])=>{if(t>sec)return true;if(sec-t<.3)ear?.(kind,o);if(!calm&&sec-t<.2&&sec-flashAt>.45){flashAt=sec;flash.color.setRGB(...co);flash.intensity=.4}return false});
 upload();obj.visible=sec<end}}}

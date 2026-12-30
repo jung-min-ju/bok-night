@@ -13,6 +13,6 @@ console.log('draw calls',await A.evaluate(()=>__t.info().calls));
 await B.click('#pick');await B.click('nav button[data-id=sydney]');await A.waitForFunction(()=>!document.querySelector('#tags .tag'),null,{timeout:20000});console.log('B left seoul, A sees nobody');
 await B.waitForFunction(()=>/시드니/.test(document.querySelector('#city').textContent),null,{timeout:20000});
 await B.click('#pick');await B.click('nav button[data-id=seoul]');await A.waitForFunction(()=>document.querySelectorAll('#tags .tag').length===1,null,{timeout:20000});
-await B.click('#more');await B.click('#edit');await B.selectOption('#nk1','2');await B.click('#done');await A.waitForFunction(()=>document.querySelector('#tags .tag')?.textContent==='느긋한 토끼',null,{timeout:15000});console.log('별명을 바꾸면 A에게도 바뀜');
+await B.click('#edit');await B.selectOption('#nk1','2');await B.click('#done');await A.waitForFunction(()=>document.querySelector('#tags .tag')?.textContent==='느긋한 토끼',null,{timeout:15000});console.log('별명을 바꾸면 A에게도 바뀜');
 await B.ctx.setOffline(true);await B.ctx.close();await A.waitForFunction(()=>!document.querySelector('#tags .tag'),null,{timeout:20000});
 console.log('errors',A.errs,B.errs);assert.equal(A.errs.length+B.errs.length,0);await b.close();

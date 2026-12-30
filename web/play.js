@@ -4,7 +4,7 @@
 const DUR = [2.6, 6, 18, .8, .5], WAVE = 0, DANCE = 1, SPARKLER = 2, BALL = 3, HIT = 4;
 const COOL = 1500, TOSS = .3, NEAR = 9;
 
-export default function createPlay({ T, S, dot, calm, small, me, mobs, others, send }) {
+export default function createPlay({ T, S, dot, calm, small, me, mobs, others, send, snd }) {
   const g = new T.Group(), acts = new Map(), balls = [], later = [];
   S.add(g);
 
@@ -79,7 +79,7 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
     }
     return best;
   }
-  let ready = 0;
+  let ready = 0, wet = false;
   function mine(k) {
     const t = performance.now(); if (t < ready) return false;
     ready = t + COOL;
@@ -88,7 +88,7 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
       to = aim(); me.head = to ? Math.atan2(to.p[0] - me.p[0], to.p[1] - me.p[1]) : me.yaw;
       for (const [i, o] of others) if (o === to) id = i;
     }
-    start(me, k, to); send(k, id);
+    start(me, k, to); send(k, id); if (k === WAVE) snd()?.wave(); if (k === DANCE) snd()?.dance(); if (k === BALL) snd()?.toss();
     if (k === BALL) acts.get(me).h = me.head;
     if (k !== BALL) crowd([3, 4, 2][k]).forEach((m, i) => answer(m, k, .4 + i * .35 + Math.random() * .3));
     return true;
@@ -126,14 +126,16 @@ export default function createPlay({ T, S, dot, calm, small, me, mobs, others, s
       b.o.position.lerpVectors(b.from, b.end, u); b.o.position.y += Math.sin(u * Math.PI) * b.up;
       if (u < 1) continue;
       for (let k = 0; k < 26; k++) flakes.add(b.end, 1.7, .7);
+      snd()?.splat(Math.hypot(b.end.x - me.p[0], b.end.z + me.p[1]), wet);
       g.remove(b.o); balls.splice(i, 1);
       if (!b.to || !here(b.to)) continue;
       start(b.to, HIT);
       if (b.by === me && mobs().includes(b.to)) answer(b.to, BALL, .8 + Math.random() * .6);
     }
+    snd()?.sizzle(acts.get(me)?.k === SPARKLER);
     sparks.step(dt); flakes.step(dt);
   }
   /* 여름 도시: 눈 뭉치 대신 물풍선 */
-  const warm = h => { ballM.color.setHex(h ? 0x3aa8ff : 0xffffff); ballM.emissive.setHex(h ? 0x123a66 : 0x556070); flakes.tint(h ? 0x9fdcff : 0xffffff); };
+  const warm = h => { wet = h; ballM.color.setHex(h ? 0x3aa8ff : 0xffffff); ballM.emissive.setHex(h ? 0x123a66 : 0x556070); flakes.tint(h ? 0x9fdcff : 0xffffff); };
   return { g, warm, mine, start, step, cool: COOL, state: () => ({ acts: [...acts].map(([a, s]) => [a === me ? 'me' : mobs().includes(a) ? 'npc' : 'other', s.k]), balls: balls.length }) };
 }
