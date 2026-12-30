@@ -1,9 +1,9 @@
-// 캐릭터를 앞, 비스듬히, 옆, 뒤에서 한 장에 그린다: BASE=http://localhost:8788 CITY=seoul OUT=/tmp/c.png node test/characters.mjs 'hair=bob' 'hair=long,acc=beanie'
+// 캐릭터를 앞, 비스듬히, 옆, 뒤에서 한 장에 그린다: BASE=http://localhost:8788 CITY=seoul TEMP=20(기온) OUT=/tmp/c.png node test/characters.mjs 'hair=bob' 'hair=long,acc=beanie'
 import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
 const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp/characters.png',HEAD=!!process.env.HEAD;
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:1500,height:600}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(BASE+'/?preview#'+(process.env.CITY||'seoul'));await p.waitForFunction(()=>window.__t?.me.o,null,{timeout:60000});await p.waitForTimeout(2500);
+if(process.env.TEMP)await p.route('**/api/weather',r=>r.fulfill({json:{w:Array(8).fill([+process.env.TEMP,0,0,1,0,1])}}));await p.goto(BASE+'/?preview#'+(process.env.CITY||'seoul'));await p.waitForFunction(()=>window.__t?.me.o,null,{timeout:60000});await p.waitForTimeout(2500);
 const list=process.argv.slice(2),shots=[];
 for(const s of list){for(const e of s.split(',')){const[k,v]=e.split('=');await p.evaluate(([k,v])=>document.querySelector(`#opts [data-k="${k}"][data-v="${v}"]`).click(),[k,v])}
 shots.push(await p.evaluate(async HEAD=>{const T=await import(new URL('three.module.min.js',location.href)),{me,R}=__t,o=me.o.clone();o.position.set(0,0,0);const s=new T.Scene;s.background=new T.Color(0x8fa3bd);s.add(new T.HemisphereLight(0xffffff,0x8090a0,2.2));const l=new T.DirectionalLight(0xffffff,2);l.position.set(2,4,5);s.add(l,o);
