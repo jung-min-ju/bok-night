@@ -138,7 +138,7 @@ def stop(x, y, r):
 stop(212, -204.6, 0); stop(178, -290, math.pi / 2) if ok(178, -290, 1) else None
 def lantern(x, y, z, i):
     """골목 위에 걸린 종이 등: 붉은색과 노란색이 번갈아 달린다."""
-    K = ['#ff7258', '#ff7258', '#ffcf6a'][i % 3]; g = hexc('#2a2320'); c.cyl('paint', x, y, z - .1, .09, .09, .06, 6, g); c.lathe('sign', x, y, [(.1, z - .56), (.2, z - .47), (.23, z - .33), (.2, z - .19), (.1, z - .1)], 8, hexc(K), uv=c.Lt(2)[:2]); c.cyl('paint', x, y, z - .61, .08, .1, .05, 6, g); c.light(x, y, z - .75, 17, '#ff9a70' if i % 3 < 2 else '#ffd68a', .15, 1.0)
+    K = '#ff7258' if i % 2 else '#ffcb5c'; g = hexc('#2a2320'); c.cyl('paint', x, y, z - .1, .09, .09, .06, 6, g); c.lathe('sign', x, y, [(.1, z - .56), (.2, z - .47), (.23, z - .33), (.2, z - .19), (.1, z - .1)], 8, hexc(K), uv=c.Lt(2 if i % 2 else 1)[:2]); c.cyl('paint', x, y, z - .61, .08, .1, .05, 6, g); c.light(x, y, z - .75, 17, '#ff9a70' if i % 2 else '#ffd68a', .15, 1.0)
 # 시작점: 길 위로 가로질러 건 종이 등, 인도 쪽 야시장 노점과 화분
 AF, AS = (-.31, .951), (.951, .31); av = lambda t, u: (177.5 + AF[0] * t + AS[0] * u, -240 + AF[1] * t + AS[1] * u)
 for i, t in enumerate((5, 12, 20, 29, 39)):

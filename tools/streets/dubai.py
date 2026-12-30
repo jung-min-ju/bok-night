@@ -106,10 +106,10 @@ def shore():
             p = pts(ring)
             for a, b in zip(p, p[1:] + p[:1]):
                 if near(a, b) < 170 and math.dist(a, b) > 1: yield a, b, abs(area(p))
-LC = ['#ffcf96', '#ffb070', '#ffe2b4', '#d8f0e6']
+LC = ['#ffb24d', '#ffd690', '#ff9a48', '#62d6c8']
 def lantern(x, y, z, i):
     """색유리 등: 쇠고리, 볼록한 유리, 아래 꼭지."""
-    k = i % 3; c.lathe('paint', x, y, [(.02, z), (.1, z - .1), (.13, z - .13)][::-1], 6, hexc('#6b4a22')); c.lathe('sign', x, y, [(.05, z - .46), (.17, z - .34), (.18, z - .24), (.1, z - .12)], 6, hexc(LC[i % 4]), uv=c.Lt(2)[:2]); c.cyl('paint', x, y, z - .55, .01, .05, .1, 5, hexc('#6b4a22'))
+    k = i % 3; c.lathe('paint', x, y, [(.02, z), (.1, z - .1), (.13, z - .13)][::-1], 6, hexc('#6b4a22')); c.lathe('sign', x, y, [(.05, z - .46), (.17, z - .34), (.18, z - .24), (.1, z - .12)], 6, hexc(LC[i % 4]), uv=c.Lt(1)[:2]); c.cyl('paint', x, y, z - .55, .01, .05, .1, 5, hexc('#6b4a22'))
     c.light(x, y, z - .55, 16, LC[i % 4], .12, .9)
 def planter(x, y, r):
     """부겐빌레아가 넘치는 돌 화분."""
@@ -164,7 +164,7 @@ for i in range(7):
         if not av_ok(x, y): continue
         if i == 0:   # 바로 앞은 야자 대신 돌기둥: 잎이 0시 하늘을 가리지 않는다
             c.box('paint', x, y, 0, .95, .95, .5, ar, SA); c.box('paint', x, y, .5, .62, .62, 4.3, ar, LT); c.box('paint', x, y, 1.6, .7, .7, .1, ar, WD); c.box('paint', x, y, 4.0, .7, .7, .1, ar, WD); c.box('paint', x, y, 4.8, .85, .85, .18, ar, SA)
-            c.lathe('sign', x, y, [(.16, 4.98), (.27, 5.15), (.27, 5.5), (.1, 5.75)], 8, hexc('#ffcf96'), uv=c.Lt(2)[:2]); c.lathe('paint', x, y, [(.32, 5.5), (.2, 5.72), (.03, 6.0)], 8, WD); c.light(x, y, 4.6, 90, '#ffb765', .25, 2.4); c.block(x, y, .95, .95, ar); continue
+            c.lathe('sign', x, y, [(.16, 4.98), (.27, 5.15), (.27, 5.5), (.1, 5.75)], 8, hexc('#ffd690'), uv=c.Lt(1)[:2]); c.lathe('paint', x, y, [(.32, 5.5), (.2, 5.72), (.03, 6.0)], 8, WD); c.light(x, y, 4.6, 30, '#ffb765', .25, 2.4); c.block(x, y, .95, .95, ar); continue
         c.palm(x, y, 7.6 + R.random() * 1.4, wrap=True, dates=True); c.box('paint', x, y, 0, 1.7, 1.7, .14, ar, SA); c.cyl('paint', x, y, .14, .72, .8, .42, 8, LT); c.block(x, y, 1.7, 1.7, ar)
         for q in range(5): c.bush(x + math.cos(q * 1.257) * .5, y + math.sin(q * 1.257) * .5, .72, .3, .3, .3, 3, .5, '#8fb25c', flower=.5) if c.dist(x, y) < 40 else None
     for u in (-5.2, 5.2):
