@@ -25,7 +25,7 @@ const WRITING = [0xffe0a0, 0xc9a8ff]; // 쓰는 동안: 금색과 연보라
 
 const PRAY = 5, WRITE = 6, KEY = 'newyear-wish', MOST = 40;
 /* 빈 뒤의 시각(초): 빛이 손을 떠남, 하늘에서 핌, 별이 됨, 시점이 돌아가기 시작함 */
-const LAUNCH = 2.8, BLOOM = 4.5, STAR = 7.6, HOME = 9.4, BACK = 1.1, AURA = 3.8, FAR = 150, MAXP = 12, MAXO = 8, MAXS = 62;
+const LAUNCH = 2.8, BLOOM = 4.5, STAR = 7.6, HOME = 10.4, BACK = 1.1, AURA = 3.8, FAR = 150, MAXP = 12, MAXO = 8, MAXS = 62;
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 /* 이 기기의 날짜. 하루 한 번은 모든 도시를 합쳐 센다 */
 export const today = t => { const d = new Date(t); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -72,16 +72,22 @@ if(q<0.||t-a.w>b.w+.9){gl_Position=vec4(2.,2.,2.,1.);return;}q=min(q,1.);float e
 vec4 o=modelViewMatrix*vec4(p,1.);float z=-o.z;o.xy+=position.xy*(z*.0045+.05)*(s.y<.001?3.4:(1.-.6*s.y)*(.5+.8*s.z));v=C[i]*(s.y<.001?1.4:.55*(1.-s.y)*(.4+.6*sin(t*20.+s.w*30.)*sin(t*20.+s.w*30.)))*(1.-smoothstep(b.w,b.w+.7,t-a.w));gl_Position=projectionMatrix*o;}`,
   `varying vec2 u;varying vec3 v;void main(){float d=length(u);if(d>1.)discard;gl_FragColor=vec4(v*(exp(-d*d*7.)*.55+exp(-d*d*60.))*(1.-d),1.);${'\n' + OUT}\n}`), up, 4);
 
-  /* ── 내 불꽃: 민들레 홀씨. 활짝 핀 뒤 줄기가 사라지고 솜털이 바람을 타고 흩어진다 ── */
+  /* ── 내 불꽃: 민들레 홀씨. 활짝 핀 뒤 솜털이 저마다 작은 반짝이 가루로 부서져, 퍼지던 쪽으로 조금 더 나가다 잔잔히 내려앉는다 ── */
   const NS = calm ? 120 : small ? 170 : 240, BU = { T: { value: -1 }, R: { value: 40 }, w: { value: V3() }, A: { value: col(0) }, B: { value: col(0) }, C: { value: col(0) }, D: { value: col(0) } };
   const seeds = fill(NS, 4, i => { const y = 1 - 2 * (i + .5) / NS, s = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * s, y, Math.sin(a) * s, .86 + .14 * R()]; }), rnds = fill(NS, 4, () => [R(), R(), R(), R()]);
-  const part = tuft => mesh(quad(NS, [['q', seeds, 4], ['k', rnds, 4]], [0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), mat(BU, `uniform float T,R;uniform vec3 w;attribute vec4 q,k;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){float open=1.-exp(-2.7*T),off=2.5+k.w*1.3,s=max(T-off,0.),l=R*q.w*open*(1.+.012*sin(T*2.+k.x*9.));vec3 d=q.xyz;r=length((modelViewMatrix*vec4(d,0.)).xy);h=k.xz;g=smoothstep(-.6,.9,T-off);
-${tuft ? `u=vec2(position.x*2.-1.,position.y);vec3 c=d*l+w*(s*.17+s*s*.05)*R*(.6+.8*k.x)+vec3(sin(s*2.+k.y*9.),cos(s*1.6+k.x*9.),sin(s*1.8+k.z*9.))*.03*R*s;vec4 o=modelViewMatrix*vec4(c,1.);o.xy+=mat2(cos(s*k.y),sin(s*k.y),-sin(s*k.y),cos(s*k.y))*u*R*(.085+.05*k.x)*(.3+.7*open);
-a=smoothstep(0.,.25,T)*mix(.25,1.,open)*(1.-smoothstep(off+.8,off+2.2,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.7,off+.1,T+position.x*.35))*(.45+.55*open);z=0.;`}gl_Position=projectionMatrix*o;}`,
+  const part = tuft => mesh(quad(NS, [['q', seeds, 4], ['k', rnds, 4]], [0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), mat(BU, `uniform float T,R;uniform vec3 w;attribute vec4 q,k;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){float open=1.-exp(-2.7*T),off=2.3+k.w,s=max(T-off,0.),l=R*q.w*open*(1.+.012*sin(T*2.+k.x*9.));vec3 d=q.xyz;r=length((modelViewMatrix*vec4(d,0.)).xy);h=k.xz;g=smoothstep(-.6,.9,T-off);
+${tuft ? `u=vec2(position.x*2.-1.,position.y);vec3 c=d*l*(1.+.05*s);vec4 o=modelViewMatrix*vec4(c,1.);o.xy+=mat2(cos(s*k.y),sin(s*k.y),-sin(s*k.y),cos(s*k.y))*u*R*(.085+.05*k.x)*(.3+.7*open);
+a=smoothstep(0.,.25,T)*mix(.25,1.,open)*(1.-smoothstep(off+.05,off+.6,T))*mix(1.,.45+.9*pow(.5+.5*sin(T*(4.+4.*k.x)+k.y*30.),2.),smoothstep(1.6,2.8,T));z=k.y;` : `u=position.xy;vec4 o=modelViewMatrix*vec4(d*l*mix(.05,.97,position.x),1.);vec2 e=normalize((modelViewMatrix*vec4(d,0.)).xy+1e-4);o.xy+=vec2(-e.y,e.x)*position.y*R*.0062;a=smoothstep(0.,.12,T)*(1.-smoothstep(off-.5,off+.2,T-(position.x-.5)*.6))*(.45+.55*open);z=0.;`}gl_Position=projectionMatrix*o;}`,
   `uniform vec3 A,B,C,D;varying vec2 u;varying float r,z,a,g;varying vec2 h;void main(){${tuft ? `float d=length(u);if(d>1.)discard;float n=atan(u.y,u.x)+z*6.28,ray=pow(.5+.5*cos(n*9.),7.)*smoothstep(1.,.1,d)*smoothstep(0.,.18,d),v=(exp(-d*d*60.)*.85+exp(-d*d*6.)*.04+ray*.15)*mix(.38,1.,r*r)*(.4+.75*h.y);vec3 c=mix(mix(B,C,smoothstep(.3,.62,r+(h.x-.5)*.2)),D,max(step(.74,fract(h.x*5.3)),g*.8));c=mix(c,A,exp(-d*d*70.)*.45);` : `float v=exp(-u.y*u.y*4.)*smoothstep(0.,.3,u.x)*mix(.085,.035,u.x)*(.5+.8*h.y);vec3 c=mix(mix(A,B,smoothstep(0.,.3,u.x)),C,smoothstep(.55,.95,u.x));`}gl_FragColor=vec4(c*v*a,1.);${'\n' + OUT}\n}`), up, 5);
   const stems = part(false), tufts = part(true);
+  /* 반짝이 가루. 흐려지지 않고 또렷한 알갱이가 저마다 깜박이다 하나씩 꺼진다. 넷 중 하나는 줄기가 있던 안쪽에서 나온다 */
+  const NG = calm ? 6 : small ? 12 : 18, gi = i => i / NG | 0, grit = mesh(quad(NS * NG, [['q', fill(NS * NG, 4, i => seeds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['k', fill(NS * NG, 4, i => rnds.slice(gi(i) * 4, gi(i) * 4 + 4)), 4], ['m', fill(NS * NG, 4, () => { const y = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - y * y), l = .25 + .75 * R(); return [Math.cos(a) * s * l, y * l, Math.sin(a) * s * l, R()]; }), 4]]), mat(BU, `uniform float T,R;uniform vec3 w,A,B,C,D;attribute vec4 q,k,m;varying vec2 u;varying vec3 v;varying float g;void main(){u=position.xy;v=vec3(0.);g=0.;float n=fract(m.w*17.3),h=fract(m.w*53.7),s=T-(2.3+k.w)-n*.35+.1,life=1.3+1.9*h*h+.5*n;if(s<0.||s>life){gl_Position=vec4(2.,2.,2.,1.);return;}
+float in0=m.w<.25?.25+2.6*m.w:1.,ex=1.-exp(-1.5*s),y=s/life;vec3 c=q.xyz*R*(q.w*in0+.14*ex)+m.xyz*R*(.03+.2*ex)+w*.035*s*R;c.y-=R*(.035*s+.028*s*s);c.x+=sin(s*1.7+n*20.)*.012*R*s;vec4 o=modelViewMatrix*vec4(c,1.);
+g=pow(.5+.5*sin(s*(5.+7.*n)+h*40.),5.);float on=smoothstep(0.,.18,s)*(1.-step(1.-.3*n,y)*step(g,.35))*(1.-smoothstep(.88,1.,y));v=h<.3?B:h<.6?C:D;v=mix(v*mix(v,vec3(1.),.25),A,.22*g*g)*on*(.3+.8*g);o.xy+=u*R*(.0085+.009*n*n+.013*g);gl_Position=projectionMatrix*o;}`,
+  `varying vec2 u;varying vec3 v;varying float g;void main(){float d=length(u);if(d>1.)discard;float x=max(0.,1.-abs(u.x*u.y)*30.)*(1.-d);gl_FragColor=vec4(v*(smoothstep(.42,.2,d)+x*x*.7*g),1.);${'\n' + OUT}\n}`), up, 5);
+  const bloom = v => { stems.visible = tufts.visible = core.visible = grit.visible = v; };
   const core = mesh(new T.PlaneGeometry(2, 2), mat(BU, `uniform float R;varying vec2 u;void main(){u=position.xy;vec4 o=modelViewMatrix*vec4(0.,0.,0.,1.);o.xy+=u*R*1.5;gl_Position=projectionMatrix*o;}`,
-  `uniform vec3 A,B;uniform float T;varying vec2 u;void main(){float d=length(u);if(d>1.)discard;float s=smoothstep(0.,.15,T);gl_FragColor=vec4(s*(B*exp(-d*d*5.)*(.06+.13*exp(-T*2.2))+A*exp(-d*d*1900.)*.8+B*exp(-d*d*110.)*(.1+.4*exp(-T*4.)))*(1.-smoothstep(2.6,4.4,T))*(1.-d),1.);${'\n' + OUT}\n}`), up, 5);
+  `uniform vec3 A,B;uniform float T;varying vec2 u;void main(){float d=length(u);if(d>1.)discard;float s=smoothstep(0.,.15,T);gl_FragColor=vec4(s*(B*exp(-d*d*5.)*(.06+.13*exp(-T*2.2))+A*exp(-d*d*1900.)*.8+B*exp(-d*d*110.)*(.1+.4*exp(-T*4.)))*(1.-smoothstep(1.9,3.1,T))*(1.-d),1.);${'\n' + OUT}\n}`), up, 5);
 
   /* ── 소원 별. 방향만 정해 두고 하늘 끝에 찍는다. b: 0시가 지난 초(-1이면 평소) ── */
   const SU = { t: { value: 0 }, b: { value: -1 }, dim: { value: 0 }, px: { value: new T.Vector2() } }, sp = new Float32Array(MAXS * 4), sc = new Float32Array(MAXS * 4), sg = quad(0, [['p', sp, 4], ['c', sc, 4]]);
@@ -152,7 +158,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
   /* 시점을 놓아준다. back: 원래 시점으로 돌아가기, 아니면 보던 방향 그대로 */
   const free = back => { if (!film || film.free) return; film.free = true; document.body.classList.remove('film'); const f = film.from; if (back) { me.yaw = f.yaw; me.pitch = f.pitch; me.dist = f.dist; } else film.dz = .6; };
   /* 도중에 무슨 일이 생겨도 소원과 별은 남는다 */
-  const finish = () => { if (!film) return; free(true); if (!film.star) { film.star = 1; bornMine = -9; layStars(); } if (!film.told) tell(film.w); film = null; stems.visible = tufts.visible = core.visible = false; };
+  const finish = () => { if (!film) return; free(true); if (!film.star) { film.star = 1; bornMine = -9; layStars(); } if (!film.told) tell(film.w); film = null; bloom(false); };
   const tell = w => { if (film) film.told = 1; show('result', ...light(w), x()); timer = setTimeout(() => mode === 'result' && close(false), 9000); };
   function follow(dt) {
     const f = film, t = f.t += dt, w = f.w, over = performance.now() - f.wall > 25000;
@@ -161,10 +167,10 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
       const s = f.spot = place(), d = FAR, [dx, dy, dz] = dirOf(s.a, s.e), at = f.at = V3().set(cam.position.x + dx * d, cam.position.y + dy * d, cam.position.z + dz * d);
       fire(V3().set(me.p[0], me.o.position.y + 1.95, -me.p[1]), at, w.c, BLOOM - LAUNCH); snd()?.wish('rise');
       const L = LIGHTS[w.c]; BU.A.value.set(L[3]); BU.B.value.set(L[4]); BU.C.value.set(L[5]); BU.D.value.set(L[6]); BU.R.value = Math.tan(s.r) * d; BU.w.value.set(Math.cos(s.a), .55, Math.sin(s.a)).multiplyScalar(calm ? 0 : 1);
-      for (const o of [stems, tufts, core]) { o.position.copy(at); o.rotation.set(.3, -s.a + .4, 0); o.material.depthTest = !s.front; }
+      for (const o of [stems, tufts, core, grit]) { o.position.copy(at); o.rotation.set(.3, -s.a + .4, 0); o.material.depthTest = !s.front; }
       w.a = s.a; w.e = clamp(s.e + s.r * .6, .3, 1.3); const v = read(); save({ first: v.first?.d === w.d ? w : v.first, last: w }); moved = {}; bornMine = 1e6; layStars();
     }
-    BU.T.value = t - BLOOM; stems.visible = tufts.visible = core.visible = t > BLOOM && t < BLOOM + 6.2;
+    BU.T.value = t - BLOOM; bloom(t > BLOOM && t < BLOOM + 6.9); if (grit.visible) grit.visible = t > BLOOM + 2.2;
     if (t > BLOOM && !f.boom) { f.boom = 1; snd()?.wish('bloom'); play()?.cheer(); try { navigator.vibrate?.([20, 60, 40]); } catch {} }
     if (t > STAR && !f.star) { f.star = 1; bornMine = sec; layStars(); snd()?.wish('star'); }
     if (t > STAR + .5 && !f.told) tell(w);
@@ -175,7 +181,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
     }
     /* 손으로 풀었으면 카메라 거리만 원래대로 돌린다 */
     if (f.dz > 0) { me.dist += (f.from.dist - me.dist) * Math.min(1, dt / f.dz); f.dz -= dt; if (f.dz <= 0) me.dist = f.from.dist; }
-    if (t > BLOOM + 6.3 && f.free) film = null;
+    if (t > BLOOM + 7 && f.free) film = null;
   }
   /* 내 소원 보기: 별 쪽으로 돌아본다. 별이 건물에 가리면 가까운 트인 하늘로 옮긴다 */
   function look(i) {
@@ -210,7 +216,7 @@ float a=atan(u.y,u.x),k=pow(.5+.5*cos(a*8.),10.)*smoothstep(1.,.75,d)*(.25+exp(-
     if (view) { if (moving || dragging) view.free = true; gaze(dt); if (moving && view?.t > 1) close(false); }
     if (mode === 'write' && (blocked() || edit())) close();
     /* 낮에는 내 화면만 잠깐 밤이 된다 */
-    const want = view || film && film.t < BLOOM + 5.4 ? 1 : 0; dusk = clamp(dusk + Math.sign(want - dusk) * Math.min(Math.abs(want - dusk), dt / 1.5), 0, 1);
+    const want = view || film && film.t < HOME ? 1 : 0; dusk = clamp(dusk + Math.sign(want - dusk) * Math.min(Math.abs(want - dusk), dt / 1.5), 0, 1);
     /* 몸의 빛 */
     near.length = 0; for (const a of [me, ...others.values()]) { a.gk = clamp((a.gk || 0) + (a.glow ? dt : -dt) * 1.6, 0, 1); const tr = a.lit === undefined ? -1 : sec - a.lit; if (tr > AURA) a.lit = undefined; if (a.up && sec > a.up.at) { const [az, e] = spot(a.up.i), d = dirOf(az, e); if (a.o) { v2.copy(a.o.position); v2.y += 1.6; fire(v2, V3().set(v2.x + d[0] * FAR, v2.y + d[1] * FAR, v2.z + d[2] * FAR), a.up.c, 2.7); } a.up = null; } if ((a.gk > 0 || tr >= 0) && a.o?.visible) near.push([a === me ? -1 : Math.hypot(a.p[0] - me.p[0], a.p[1] - me.p[1]), a, tr]); }
     near.sort((p, q) => p[0] - q[0]); const n = Math.min(MAXP, near.length);
