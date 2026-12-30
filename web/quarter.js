@@ -38,16 +38,16 @@ for(const b of near){const n=b.p.length;for(let i=0;i<n;i++){const a=b.p[i],c=b.
 for(const e of S){spots.push([e[0],e[1],20,'255,205,130',.34]);const t=(e[0]+81)*.9003-(e[1]-45)*.4353;for(let w=-15.5;w<=15.5;w+=small?.8:.45){const q=Math.abs(w);if(q<5||q>8.7&&q<11.5)continue;const L=.7+rnd()*2.2,z=8.6+2.2*(w/16)**2;for(let h=0;h<L;h+=.24)add(dr,t,w,z-h,.075)}}
 twinkle(tw);over.push(twinkle(dr));for(let t=112;t<330;t+=9)for(const w of[-12.7,12.7])B.push([...A(t+4.5,w),1,Q]);
 for(let t=117;t<330;t+=27)for(const w of[-20.6,20.6])M.push([...A(t+13.5,w*.0+(w<0?-26.8:26.8)),1,Q]);for(const[t,w]of[[143,-20.4],[150,-20.4],[157,20.4],[164,20.4],[192,-20.4],[199,-20.4],[206,20.4],[213,20.4],[246,-20.4],[253,20.4]])H.push([...A(t,w),1,Q+(w>0?0:Math.PI)]);
-solid('chalet',H,1.6,1.3);solid('box',B.filter((_,i)=>i%6>1),.8,.42);solid('flower',M,.7,.4);many('bollard',B.filter((_,i)=>i%6<2));for(let i=0;i<34;i++){const c=[[118,-9],[132,8.5],[150,-15],[109,14]][i%4];P.push([...A(c[0]+rnd()*5,c[1]+rnd()*3.4),.9+rnd()*.25,rnd()*6.3])}many('pigeon',P,0);solid('bin',[A(127,-15.8),A(154,15.8),A(181,-15.8)],.32)}},
+/* 구역의 뒤쪽 끝은 큰길을 가로막은 새해 장터 */for(const w of[-10,-5,0,5,10])H.push([...A(200.5,w),1,Q-Math.PI/2]);solid('chalet',H,1.6,1.3);solid('box',B.filter((_,i)=>i%6>1),.8,.42);solid('flower',M,.7,.4);many('bollard',B.filter((_,i)=>i%6<2));for(let i=0;i<34;i++){const c=[[118,-9],[132,8.5],[150,-15],[109,14]][i%4];P.push([...A(c[0]+rnd()*5,c[1]+rnd()*3.4),.9+rnd()*.25,rnd()*6.3])}many('pigeon',P,0);solid('bin',[A(127,-15.8),A(154,15.8),A(181,-15.8)],.32)}},
 london:{at:[-16,30],r:340,lod:42,near:42,look:[-16,20],start:[-7,9.4],glow:0x6e4c30,kerb:[.4,.38,.34],road:{GR:[.95,7]},birds:[[30,60,13,30,10,0xeef0f0]],pave:{G0:[.85,5],GS:[.85,5],GF:[.85,5]},
 /* 웨스트민스터 다리: 가운데 선에서 o만큼 떨어진 자리(+가 북쪽), 폭 26m */
 br:(x,o)=>{const k=x<-8.4?-.0752:-.0412,y=x<-8.4?26.2-(x+104.2)*.0752:19-(x+8.4)*.0412;return[x-o*k,y+o,k]},
 fix(d){const n=d.n.indexOf('Westminster Bridge'),B=this.br,l=o=>[-80,-8.4,60,172].flatMap(x=>B(x,o).slice(0,2).map(v=>v*5));
 d.s=d.s.filter(s=>{const q=s[3],x=[q[0]/5,q[q.length-2]/5];return!(s[0]===1&&Math.min(...x)<-70&&Math.max(...x)>165)});for(const s of d.s)if(!s[0]&&s[2]===n)s[1]=21;d.s.push([1,5,-1,l(10.4)],[1,5,-1,l(-10.4)])},
-cars:[['bus',-58,-3.4,Math.PI],['bus',52,3.4,0],['cab',-36,3.2,0],['cab',14,-3.2,Math.PI],['cab',84,-3.2,Math.PI],['bus',128,-3.4,Math.PI]],
+cars:[['bus',-58,-3.4,Math.PI],['bus',52,3.4,0],['cab',-36,3.2,0],['cab',14,-3.2,Math.PI],['cab',84,-3.2,Math.PI],['bus',128,-3.4,Math.PI],/* 관람 구역 끝을 가로막은 이층 버스 둘 */['bus',79,-5.5,Math.PI/2],['bus',79,5.5,Math.PI/2]],
 phones:[[-93,41],[-93,42.3],[-91.5,-1]],
 spots(){const o={lamp:[]};for(let x=-76;x<172;x+=24)for(const w of[-12.75,12.75])o.lamp.push([...this.br(x,w).slice(0,2),1,0]);return o},size:{lamp:.55},
-blocks(){return[...this.cars.map(([k,x,o])=>{const[X,Y]=this.br(x,o),l=k==='bus'?5.4:2.6,w=k==='bus'?1.7:1.3;return[[X-l,Y-w],[X+l,Y-w],[X+l,Y+w],[X-l,Y+w]]}),...this.phones.map(([x,y])=>sq(x,y,.6))]},
+blocks(){return[...this.cars.map(([k,x,o,r])=>{const[X,Y]=this.br(x,o),a=k==='bus'?5.4:2.6,b=k==='bus'?1.7:1.3,[l,w]=r===Math.PI/2?[b,a]:[a,b];return[[X-l,Y-w],[X+l,Y-w],[X+l,Y+w],[X-l,Y+w]]}),...this.phones.map(([x,y])=>sq(x,y,.6))]},
 style:(h,x,y)=>h<4?null:x>-240&&x<-60&&y<14?'gothic':Math.hypot(x+152,y-68)<26?'bronze':'portland',
 dress({one,many,lamps,trees,hands,solid,cell,rnd}){const C=CITY.london,on=e=>e[0]>-86&&e[0]<178&&Math.abs(e[1]-C.br(e[0],0)[1])<16;one('tower',-145,4,.1);one('eye',201,289,75*Math.PI/180);
 for(const[h]of hands){h.position.y=55/2.55;h.position.z=6.98/2.55;h.scale.setScalar(.7)}
@@ -86,6 +86,19 @@ const shore=(D,f)=>{for(const w of D.w)for(const h of w){const n=h.length/2;let 
 export const fix=(id,d)=>CITY[id]?.fix?.(d);
 const sq=(x,y,r)=>[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]];
 /* 걸을 수 없는 자리 */
+/* 관람 구역: 상징 건물이 불꽃과 함께 알맞은 크기로 보이는 곳까지만 걷는다. [x, y, 반지름] 또는 볼록한 다각형을 겹쳐 만들고, 길이 트인 경계에는 울타리를 세운다 */
+const strip=(P,t0,t1,w)=>[P(t0,-w),P(t1,-w),P(t1,w),P(t0,w)].map(p=>p.slice(0,2));
+const nyAxis=(t,o)=>[-84+.367*t-.93*o,-178+.93*t+.367*o];
+const VIEW={sydney:[[425,-10,85],[515,110,120]],paris:[[-144,75,120],strip((t,o)=>CITY.paris.axis(t,o),20,204,42)],london:[[-150,15,112],strip((x,o)=>CITY.london.br(x,o),-80,0,16),strip((x,o)=>CITY.london.br(x,o),-20,76,16)],newyork:[strip(nyAxis,-20,322,48)]};
+const inShape=(q,x,y,m)=>{if(q.length===3&&!q[0].length)return Math.hypot(x-q[0],y-q[1])<q[2]-m;let s=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]))/l;if(Math.abs(d)<m)return false;if(!s)s=Math.sign(d);else if(Math.sign(d)!==s)return false}return true};
+export const view=id=>{const V=VIEW[id];return V?(x,y,m=.7)=>V.some(q=>inShape(q,x,y,m)):null};
+/* 경계를 따라 2.3m마다 하나. open(x, y)는 사람이 설 수 있는 땅인지 */
+export const fences=(id,open)=>{const o=[],V=VIEW[id]||[];for(const q of V){const L=[];if(q.length===3&&!q[0].length){const n=Math.ceil(6.2832*q[2]/2.3);for(let i=0;i<n;i++){const a=i/n*6.2832;L.push([q[0]+Math.cos(a)*q[2],q[1]+Math.sin(a)*q[2],a+Math.PI/2])}}else q.forEach((a,i)=>{const b=q[(i+1)%q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(l/2.3);for(let j=0;j<n;j++){const u=(j+.5)/n;L.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])])}});
+for(const[x,y,h]of L){const c=Math.cos(h)*.9,s=Math.sin(h)*.9;if(V.some(k=>k!==q&&inShape(k,x,y,.2)))continue;if(open(x,y)||open(x+c,y+s)||open(x-c,y-s))o.push([x,y,1,h])}}return o};
+/* 행사장 철제 울타리와 그 위의 작은 전구 */
+const pack=(T,l)=>{const p=[],n=[];for(const g0 of l){const g=g0.index?g0.toNonIndexed():g0;p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g};
+export const fence=T=>{const b=(w,h,d,x,y,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z),l=[b(2.26,.05,.05,0,1.1),b(2.26,.04,.04,0,.2),...[-1.1,1.1].map(x=>new T.CylinderGeometry(.03,.03,1.1,4,1,true).translate(x,.55,0)),b(.06,.04,.7,-.8,.03),b(.06,.04,.7,.8,.03)];for(let i=1;i<11;i++)l.push(new T.CylinderGeometry(.014,.014,.9,3,1,true).translate(-1.1+i*.2,.65,0));
+return[pack(T,l),pack(T,[-.9,-.3,.3,.9].map(x=>new T.TetrahedronGeometry(.07).translate(x,1.17,0)))]};
 export const blocks=id=>{const c=CITY[id];return!c?[]:[...(c.blocks?.()||[]),...(c.tables||[]).map(([x,y])=>sq(x,y,1.25)),...(id==='sydney'?[[[450,31],[536,11],[534,2.5],[448,22.5]]]:[]),...Object.entries(c.spots?.()||{}).flatMap(([k,l])=>c.size[k]?l.map(e=>sq(e[0],e[1],c.size[k])):[])]};
 /* 바꿀 건물이면 외벽 이름, 아니면 null. index.html이 이 건물들을 따로 묶어 두었다가 자료가 오면 숨긴다 */
 export const styleOf=(id,h,ring,far)=>{const c=CITY[id];if(!c||far)return null;let x=0,y=0;for(const p of ring){x+=p.x;y+=p.y}x/=ring.length;y/=ring.length;return Math.hypot(x-c.at[0],y-c.at[1])>c.r?null:c.style(h,x,y,ring)};
