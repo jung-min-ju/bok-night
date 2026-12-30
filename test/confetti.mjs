@@ -1,0 +1,13 @@
+// 타임스스퀘어 색종이(CF-1): 0시 전과 다른 도시에서는 없고, 0시 뒤에 화면 전체에 퍼지고, 파일을 막아도 오류 없이 넘어간다. BASE=... node test/confetti.mjs (PREVIEW 빌드)
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const BASE=process.env.BASE||'http://localhost:8790',b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const open=async(o,cut)=>{const p=await(await b.newContext(o)).newPage(),e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()==='error'&&/Shader|WebGL/.test(m.text())&&e.push(m.text().slice(0,300)));if(cut)await p.route(cut,r=>r.abort());await p.goto(BASE+'/?preview#newyork');await p.waitForFunction(()=>window.__t?.LM.detail,null,{timeout:60000});await p.click('#done');return{p,e}};
+const see=p=>p.evaluate(()=>{const l=[];__t.S.traverse(o=>{if(o.name==='confetti')l.push(o)});return l.length&&l[0].visible});
+for(const[n,o]of[['PC',{viewport:{width:900,height:560}}],['휴대폰',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],['움직임 줄이기',{viewport:{width:900,height:560},reducedMotion:'reduce'}]]){const{p,e}=await open(o);
+await p.evaluate(()=>__t.at(-16));await p.waitForTimeout(5000);assert.equal(!!await see(p),false,n+' 0시 전에 나왔다');await p.evaluate(()=>__t.at(5));await p.waitForTimeout(900);assert.equal(await see(p),true,n+' 안 나왔다');
+/* 색종이만 남겨 그려서, 화면을 6x6칸으로 나눈 모든 칸에 종이가 있는지 센다 */
+const r=await p.evaluate(()=>{const{R,S,cam}=__t,on=[];S.traverse(o=>{if(o.isMesh||o.isPoints){on.push([o,o.layers.mask]);if(o.name!=='confetti')o.layers.mask=0}});R.render(S,cam);const c=document.createElement('canvas');c.width=300;c.height=300;const g=c.getContext('2d');g.drawImage(R.domElement,0,0,300,300);for(const[o,m]of on)o.layers.mask=m;const d=g.getImageData(0,0,300,300).data,B=[0,1,2].map(k=>{const v=[];for(let i=k;i<d.length;i+=4)v.push(d[i]);return v.sort((a,b)=>a-b)[v.length>>1]}),q=Array(36).fill(0);let all=0;for(let i=0;i<90000;i++){if(Math.abs(d[i*4]-B[0])+Math.abs(d[i*4+1]-B[1])+Math.abs(d[i*4+2]-B[2])>60){all++;q[(i/300/50|0)*6+(i%300/50|0)]++}}return{빈칸:q.filter(x=>x<8).length,덮은:+(all/900).toFixed(1)}});
+console.log(n,JSON.stringify(r));if(n!=='움직임 줄이기'){assert.ok(r.빈칸<=2,n+' 빈 곳이 많다');assert.ok(r.덮은>4,n+' 너무 적다')}
+await p.evaluate(()=>{location.hash='seoul'});await p.waitForFunction(()=>/서울/.test(document.getElementById('city').textContent));await p.waitForTimeout(800);assert.equal(await see(p),false,'서울에도 나온다');assert.deepEqual(e,[]);await p.close()}
+{const{p,e}=await open({viewport:{width:600,height:400}},'**/confetti.js');await p.evaluate(()=>__t.at(5));await p.waitForTimeout(1500);assert.deepEqual(e,[]);console.log('파일을 막아도 이어짐')}
+await b.close();
