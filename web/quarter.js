@@ -114,7 +114,8 @@ vec3 cool=mix(vec3(.30,.42,.56),vec3(.012,.02,.05),night),far=mix(fog,cool,.42+.
 vec3 g=glow*night*mist;vec3 l=mix(far,nr,q.g)+vec3(1.,.72,.4)*q.b*night*.75+g*.22*(1.-q.g*.6);gl_FragColor=vec4(mix(g,l,c),mix(k,1.,c));`,{side:T.DoubleSide,fog:false});
 const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-18;o.onBeforeRender=(R,S)=>{m.feed(R,S);m.uniformsNeedUpdate=true};G.add(o);return o}
 /* 피어오르는 김. [x,y,높이] */
-function steam(G,l){const p=[],a=[];l.forEach(([x,y,z],j)=>{for(let i=0;i<16;i++){p.push(x,z,-y);a.push(i/16,Math.sin(i*7+j),Math.cos(i*3+j))}});const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('a',new T.Float32BufferAttribute(a,3));
+/* 움직임 줄이기: 저절로 움직이는 새 떼와 증기를 뺀다 */const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function steam(G,l){if(still())return;const p=[],a=[];l.forEach(([x,y,z],j)=>{for(let i=0;i<16;i++){p.push(x,z,-y);a.push(i/16,Math.sin(i*7+j),Math.cos(i*3+j))}});const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('a',new T.Float32BufferAttribute(a,3));
 const H={value:600},m=airy({H},'attribute vec3 a;uniform float H,t;varying float k;void main(){float q=fract(a.x+t*.11);vec3 P=position+vec3(a.y*q*1.1+q*q*2.2,q*6.5,a.z*q*1.1);vec4 e=viewMatrix*vec4(P,1.);k=smoothstep(0.,.12,q)*pow(1.-q,1.6);gl_PointSize=clamp((.5+q*2.6)*H*projectionMatrix[1][1]/-e.z,0.,200.);gl_Position=projectionMatrix*e;}','uniform float night;varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;r=max(0.,1.-r);float o=r*r*k*.3;if(o<.004)discard;gl_FragColor=vec4(mix(vec3(.93),vec3(.62,.55,.56),night),o);');
 const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=2;o.onBeforeRender=(R,S)=>{m.feed(R,S);const q=R.getRenderTarget();H.value=q?q.height:R.domElement.height;m.uniformsNeedUpdate=true};G.add(o)}
 /* 새 떼: 날개 두 장짜리 새가 둥글게 돈다. 움직임은 그래픽 장치에서만 계산한다. [x,y,높이,반지름,마리,색] */
@@ -184,5 +185,5 @@ const r=c.dress?.({...x,G,K,T,one,many,tops,box,pic,info,mats,lit,once,base,rnd,
 if(c.kerb){const W=new Wall;kerbs(x.D,c.at,c.r*.75,W,c.kerb,x.cell);if(W.i.length)box(W.geo(),mats.roof,0)}
 const GL=groundLight(c.look||c.at,small?150:190,x.near,spots,c.shop||'#ffc890',(x.trees||[]).concat(r.trunks||[]));
 for(const[m,k]of Object.entries({...c.pave,...(road?c.road:{})})){const f=x.floor[m];if(f&&!f.userData.pave){paveable(f);f.needsUpdate=true}const p=f?.userData.pave;if(p){p.tPave.value=c.pave[m]?pave:road;p.kPave.value=k[0];p.sPave.value=k[1];p.tLight.value=GL.t;p.cLight.value.copy(GL.c);f.userData.e=c.lum||3.2;lit.push(f)}}
-const undo=topFirst(x.FL);if(hal.length)halos(G,small?hal.filter(e=>Math.hypot(e[0]-x.me[0],e[1]-x.me[1])<170):hal);if(ring)horizon(G,ring,c.glow);if(c.birds&&!matchMedia('(prefers-reduced-motion:reduce)').matches)flock(G,c.birds);
+const undo=topFirst(x.FL);if(hal.length)halos(G,small?hal.filter(e=>Math.hypot(e[0]-x.me[0],e[1]-x.me[1])<170):hal);if(ring)horizon(G,ring,c.glow);if(c.birds&&!still())flock(G,c.birds);
 move(x.me);return{G,lit,move,blocks,...r,free(){undo();for(const m of Object.values(x.floor))if(m.userData.pave)m.userData.pave.kPave.value=0;pave?.dispose();road?.dispose();ring?.dispose();GL.t.dispose();for(const m of IT){m.map.dispose();m.emissiveMap.dispose()}for(const m of M){m.map.dispose();m.emissiveMap.dispose()}r.free?.()}}}
