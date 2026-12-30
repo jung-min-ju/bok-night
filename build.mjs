@@ -33,6 +33,6 @@ fs.writeFileSync(out+'/_headers',`/*
   Referrer-Policy: strict-origin-when-cross-origin
 /fonts/files/*
   Cache-Control: public, max-age=31536000, immutable
-${['/*.js','/assets/*','/data/*','/fonts/fonts.css'].map(p=>p+'\n  Cache-Control: public, max-age=172800\n').join('')}`);
+${['/*.js','/assets/*','/data/*','/fonts/fonts.css'].map(p=>p+'\n  Cache-Control: public, max-age=21600, stale-while-revalidate=172800\n').join('')}`);
 // 지금 배포된 것이 어느 커밋인지 확인하는 파일
 fs.writeFileSync(out+'/version.txt',(process.env.WORKERS_CI_COMMIT_SHA||'local')+'\n');

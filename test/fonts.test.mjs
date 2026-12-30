@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+/* 화면 문구의 글자가 먼저 받는 글꼴에 모두 있는지 본다. 빠졌으면 tools/fonts.py를 다시 돌린다 */
+test('화면에 나오는 한글이 먼저 받는 글꼴에 있다',()=>{const has=new Set;for(const f of fs.readFileSync('web/fonts/ui.css','utf8').split('@font-face').filter(f=>f.includes('noto.woff2')))for(const[,a,b]of f.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi))for(let i=parseInt(a,16);i<=parseInt(b||a,16);i++)has.add(i);
+const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/.*$/gm,'').replace(/<!--[\s\S]*?-->/g,''),miss=new Set;for(const f of['web/index.html','src/rules.js','site.json',...fs.readdirSync('web').filter(f=>f.endsWith('.js')).map(f=>'web/'+f)])for(const c of strip(fs.readFileSync(f,'utf8')))if(/[가-힣]/.test(c)&&!has.has(c.codePointAt(0)))miss.add(c);assert.deepEqual([...miss],[])});
