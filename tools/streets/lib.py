@@ -26,7 +26,7 @@ def pack(a, t):
     return o
 class City:
     # 건물 벽은 늘 near에 넣는다. far를 받지 않는 폰에서도 거리가 비지 않는다
-    CORE = {'flat', 'office', 'glass', 'tower', 'old', 'tile', 'brick', 'stone', 'sand', 'spire'}; core = False
+    CORE = {'flat', 'office', 'glass', 'tower', 'old', 'tile', 'brick', 'stone', 'sand', 'spire', 'sky'}; core = False
     def __init__(s, cid, spawn):
         s.id, s.spawn, s.D = cid, spawn, MAP[cid]
         s.m = {}; s.hide = []; s.blocks = []; s.far_blocks = []   # far_blocks는 먼 구역이 화면에 들어온 뒤에만 막는다
@@ -375,7 +375,7 @@ class City:
         w.light_settings.distance = 5; mat = bpy.data.materials.new('m'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear(); df = nt.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value = (.55, .5, .45, 1); mo = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(df.outputs[0], mo.inputs[0])
         for name, z, o, *_ in objs:
             o.data.materials.append(mat)
-            if name in ('jet', 'line', 'haze') or name.startswith('flat_'): o.hide_render = True
+            if name in ('jet', 'line', 'haze', 'sky') or name.startswith('flat_'): o.hide_render = True
             if name in ('sign', 'foliage') or name[-1] == '~': o.visible_shadow = False; o.visible_diffuse = False
         for i, (k, x, y, z, e, c, d) in enumerate(s.lights):   # 등을 놓는다
             L = bpy.data.lights.new(f'l{i}', 'POINT' if k == 'p' else 'AREA'); L.energy = e * 3; L.color = c; o = bpy.data.objects.new(L.name, L); o.location = (x, y, z); sc.collection.objects.link(o)
@@ -429,7 +429,7 @@ class City:
                 un, inv = np.unique(q, axis=0, return_inverse=True); T = inv.ravel()[lt].reshape(-1, 3); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
                 fl = T.ravel(); _, first = np.unique(fl, return_index=True); od = fl[np.sort(first)]; mp = np.zeros(len(un), 'i'); mp[od] = np.arange(len(od)); un = un[od]; T = mp[T]; big = len(un) > 65535
                 for part_ in (pack(un[:, 0:6], '<i2'), pack(un[:, 8:12], '<i2'), pack(un[:, 12:15], 'u1'), pack(un[:, 16:19], 'u1'), *([pack(un[:, 20:23], 'u1')] if lit else []), pack(T.reshape(-1, 1).astype('<u4' if big else '<u2'), '<u4' if big else '<u2')): body += part_
-                t = tex.get(name) or ((pave, 0) if name == 'ground' else None); H['mats'][name] = dict(**({'map': t[0]} if t else {}), **({'e': t[1]} if t and t[1] else {}), **({'o': order[name]} if name in order else {}), **({'cut': 1} if name == 'foliage' else {}), **({'haze': 1} if name == 'haze' else {}), **({'two': 1} if name == 'leaf' else {}), **({'add': .55} if name == 'jet' else {}), **({'g': g_, 'o': -8.5} if name == 'ground' else {}))
+                t = tex.get(name) or ((pave, 0) if name == 'ground' else None); H['mats'][name] = dict(**({'map': t[0]} if t else {}), **({'e': t[1]} if t and t[1] else {}), **({'o': order[name]} if name in order else {}), **({'cut': 1} if name == 'foliage' else {}), **({'haze': 1} if name == 'haze' else {}), **({'sky': 1} if name == 'sky' else {}), **({'two': 1} if name == 'leaf' else {}), **({'add': .55} if name == 'jet' else {}), **({'g': g_, 'o': -8.5} if name == 'ground' else {}))
                 H['meshes'].append(dict(**({'h': 1} if up else {}), m=name, v=len(un), t=len(T), big=big, l=int(lit), s=round(sc_, 5), at=[round(float(a), 4) for a in at], u=round(u, 5), bs=[0, 0, 0, round(float(np.linalg.norm((P - at), axis=1).max() / sc_), 4)])); tot += len(T); used[name] = used.get(name, 0) + len(T)
             h = json.dumps(H, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); raw = struct.pack('<I', len(h)) + h + body; z_ = gzip.compress(raw, 9, mtime=0); open(f'{out}/{part}.bin.gz', 'wb').write(z_); print(s.id, part, 'tris', tot, 'meshes', len(H['meshes']), 'gz', len(z_) // 1024, 'KB')
         print(s.id, used)
@@ -438,5 +438,5 @@ class City:
                 im = Image.open(f'{TEX}/{k}.png'); im = im if k.startswith('leaf') else im.convert('RGB')
                 if k.endswith('_e') and 'sign' not in k: im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
                 im.save(f'{out}/{k}.webp', quality=72 if 'sign' in k else 58, method=6, **({'exact': True} if k.startswith('leaf') else {})); size += os.path.getsize(f'{out}/{k}.webp')
-        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), **({} if getattr(s, 'park', True) else {'noPark': 1}), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks, farBlocks=s.far_blocks, cover=s.cover, glow=s.glows), open(f'{out}/street.json', 'w'), separators=(',', ':'))
+        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), **({'beams': s.beams} if getattr(s, 'beams', None) else {}), **({} if getattr(s, 'park', True) else {'noPark': 1}), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks, farBlocks=s.far_blocks, cover=s.cover, glow=s.glows), open(f'{out}/street.json', 'w'), separators=(',', ':'))
         print(s.id, 'textures', size // 1024, 'KB  json', os.path.getsize(f'{out}/street.json') // 1024, 'KB  total', sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out)) // 1024, 'KB', 'hide', len(set(s.hide)), 'blocks', len(s.blocks), round(time.time() - t0), 's')
