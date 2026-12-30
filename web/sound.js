@@ -1,13 +1,13 @@
-// 소리: 녹음 파일 없이 브라우저가 그때그때 만든다. 버튼, 카운트다운, 0시 종, 불꽃, 놀이.
+// 소리: 녹음 파일 없이 브라우저가 그때그때 만든다. 버튼, 카운트다운, 0시 종, 불꽃, 놀이. 0시 음악만 미리 계산해 둔 파일을 튼다.
 // 이 파일을 못 받아도 나머지는 그대로 돈다. 소리 끄기는 바람 소리와 같은 단추(newyear-mute)를 쓴다.
 export default function createSound() {
-  let ac = null, out, noise, crack, muted = false, last = 0, busy = [], fizz = null;
+  let ac = null, out, end, noise, crack, muted = false, last = 0, busy = [], fizz = null;
   try { muted = localStorage.getItem('newyear-mute') === '1'; } catch {}
   const make = () => {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} // 휴대폰의 무음 스위치를 따른다
     ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : .8;
-    const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; out.connect(c).connect(ac.destination);
+    const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; /* 음악과 효과음이 한꺼번에 커져도 찌그러지지 않게 */ end = ac.createDynamicsCompressor(); end.threshold.value = -6; end.knee.value = 0; end.ratio.value = 20; end.attack.value = .001; end.release.value = .12; out.connect(c).connect(end).connect(ac.destination);
     const buf = (s, f) => { const n = ac.sampleRate * s | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); f(d, n); return b; };
     noise = buf(2, (d, n) => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; });
     /* 자글자글: 짧은 터짐을 점점 드물게 흩뿌린다 */
@@ -43,15 +43,31 @@ export default function createSound() {
     car: (t, pan) => { hiss('bandpass', 320, 210, .7, t, 1.6, .05, 2.4, pan); hiss('bandpass', 900, 600, .6, t + .5, 1.1, .016, 1.6, -pan); },
     horn: (t, pan) => { for (const f of [147, 185]) tone(f, f * .995, t, .35, .02, 1.7, 'triangle', pan * .5); } };
 
+  const TUNE = 100, LOUD = .5; let tune = {};
+  const hush = () => { if (!tune.src) return; const { src, g } = tune; tune.src = null; try { g.gain.setTargetAtTime(0, ac.currentTime, .08); src.stop(ac.currentTime + .5); } catch {} };
+
   const api = {
     /* 0.2초마다. day 0~1, low 불꽃놀이처럼 다른 소리가 주인공일 때, off 꾸미기 화면 */
     place(id, day, low, off) { if (!on()) return; if (!bed) lay(); const t = ac.currentTime, p = PLACE[id] || {}, to = (v, x, s = 1.2) => v.gain.setTargetAtTime(x, t, s); to(bed.g, off ? 0 : low ? .35 : 1, .8); if (id !== here) { here = id; nextAt = t + 2 + Math.random() * 3; mark('place-' + id); } to(bed.sea, p.sea || 0); to(bed.wash, (p.sea || 0) * .3); to(bed.hum, (p.hum || 0) * (day > .4 ? 2.6 : 2)); to(bed.fall, p.fall || 0);
       if (off || low || t < nextAt) return; nextAt = t + 5 + Math.random() * 9; const l = day > .3 ? p.day : p.night; if (!l) return; const k = l[Math.random() * l.length | 0]; mark(k); CALL[k](t + .05, Math.random() * 1.4 - .7); },
     /* 걸음마다 사뿐한 발소리 */
     step(run, wet) { if (!on()) return; const t = ac.currentTime, p = .9 + Math.random() * .2; hiss('lowpass', (wet ? 2300 : 1500) * p, 420, .7, t, .004, run ? .2 : .14, wet ? .13 : .08); tone(120 * p, 62, t, .004, run ? .08 : .055, .06); },
+    /* 0시 음악: tools/music.py가 만든 100초를 0시에 맞춰 되풀이한다. p는 0시에서 지난 초. 그래서 늦게 온 사람도 같은 곳을 듣는다.
+       못 받으면 음악만 없다. off: 꾸미기 화면 */
+    music(id, p, off) {
+      const want = p > -120 && p < 296 && !muted; if (tune.id !== id) { hush(); tune = { id }; }
+      if (!want) { hush(); return; }
+      if (!tune.raw) { tune.raw = fetch(`./music/${id}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(e => console.warn('music', e)); }
+      if (!on()) return; const me = tune;
+      if (!me.buf) { if (!me.dec) me.dec = me.raw.then(b => b && ac.decodeAudioData(b)).then(b => { me.buf = b; }).catch(e => console.warn('music', e)); return; }
+      if (p < -1) { hush(); return; } const t = ac.currentTime, zero = t - p;
+      if (me.src && Math.abs(zero - me.zero) > .2) hush(); // 화면이 멈췄거나 시계가 바뀌었다
+      if (!me.src) { mark('music-' + id); const s = me.src = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = me.buf; s.loop = true; /* 다른 길이의 음원으로 바꿔도 끝까지 튼 뒤 되풀이한다 */ s.loopEnd = Math.abs(me.buf.duration - TUNE) < 5 ? Math.min(TUNE, me.buf.duration) : me.buf.duration; me.zero = zero; g.gain.value = 0; s.connect(g).connect(end); if (p < 0) s.start(t - p); else s.start(t + .02, (p + .02) % s.loopEnd); g.gain.setTargetAtTime(off ? 0 : LOUD, p < 0 ? t : t + .02, p < 1 ? .01 : .4); me.v = off ? 0 : LOUD; }
+      const v = off ? 0 : p > 292 ? 0 : LOUD; if (v !== me.v) { me.v = v; me.g.gain.setTargetAtTime(v, t, p > 292 ? 1.2 : .3); }
+    },
     get muted() { return muted; },
     /* 시험용 */ state: () => [ac?.state || 'none', ...log],
-    mute(v) { muted = v; if (ac) out.gain.setTargetAtTime(v ? 0 : .8, ac.currentTime, .05); if (!v) wake(); },
+    mute(v) { muted = v; if (v) hush(); if (ac) out.gain.setTargetAtTime(v ? 0 : .8, ac.currentTime, .05); if (!v) wake(); },
     /* 나무를 톡 두드리는 소리. 누를 때마다 높이가 조금씩 달라 지루하지 않다 */
     tok(v = 1) { play('tok', t => { const p = .94 + Math.random() * .12; tone(980 * p, 640 * p, t, .002, .3 * v, .08); tone(2350 * p, 1700 * p, t, .001, .06 * v, .03, 'triangle'); hiss('bandpass', 2600, 1600, 1.2, t, .001, .1 * v, .025); }); },
     /* 10, 9, 8: 한 음씩 올라간다 */
