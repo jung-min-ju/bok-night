@@ -144,6 +144,8 @@ function sun(ms,la,lo){const d=ms/864e5+2440587.5-2451545,g=(357.529+.98560028*d
 return{alt:Math.asin(Math.sin(p)*Math.sin(de)+Math.cos(p)*Math.cos(de)*Math.cos(H))/rad,az:((Math.atan2(-Math.sin(H),Math.tan(de)*Math.cos(p)-Math.sin(p)*Math.cos(H))/rad)%360+360)%360}}
 
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+/* 가려질 바닥과 하늘을 칠하지 않도록 건물, 하늘, 바닥, 사람 차례로 그린다. 신발 밑창이 바닥에 묻히지 않게 사람(renderOrder 1)은 바닥 뒤에 그린다 */
+const turnOf=o=>o===0?0:o>0?3:o<=-20?1:2,inOrder=(a,b)=>turnOf(a.renderOrder)-turnOf(b.renderOrder)||a.renderOrder-b.renderOrder||a.material.id-b.material.id||a.z-b.z||a.id-b.id;R.setOpaqueSort(inOrder);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wz=WZ?.weather(T,{small,calm});
 const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.15,9000);cam.rotation.order='YXZ';if(wz)S.add(wz.o);S.fog=new T.Fog(0,60,1200);
 const col=h=>new T.Color(h),mat=(c,o={})=>new T.MeshLambertMaterial({color:c,...o});
@@ -158,13 +160,13 @@ void main(){vec3 d=normalize(v);float y=abs(d.y);vec3 c=mix(low,mid,smoothstep(0
 vec2 p=q.xz/(y+.18)*1.6+t*.006;float k=n(p)*.55+n(p*2.1)*.3+n(p*4.3)*.15;c=mix(c,mix(mid,vec3(dot(mid,vec3(.33))),.5)*(.75+.5*k),smoothstep(.62-cl*.55,.95-cl*.3,k)*(.35+.6*cl)*smoothstep(0.,.1,y));
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
-}`}));sky.renderOrder=-20;sky.frustumCulled=false;S.add(sky);
+}`}));sky.renderOrder=-20;sky.frustumCulled=false;S.add(sky);/* 하늘 아래쪽 절반은 물 반사에만 쓰인다. 본 화면에서는 바닥에 덮이므로 그리지 않는다 */const skyTop=32*3+12*32*6,skyCut=v=>sky.geometry.setDrawRange(0,v?skyTop:Infinity);skyCut(1);
 const star=(()=>{const p=[];for(let i=0;i<1100;i++){const a=Math.random()*6.283,e=.03+Math.random()*1.5;p.push(6000*Math.cos(a)*Math.cos(e),6000*Math.sin(e),6000*Math.sin(a)*Math.cos(e))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));const o=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.7,sizeAttenuation:false,transparent:true,fog:false,depthWrite:false}));o.renderOrder=-19;o.frustumCulled=false;S.add(o);return o})();
 const hemi=new T.HemisphereLight(0xffffff,0x555555,1),dl=new T.DirectionalLight(0xffffff,1),flash=new T.AmbientLight(0xffffff,0),near=new T.PointLight(0xffc98a,0,26,1.4);
 dl.castShadow=true;dl.shadow.mapSize.set(small?1024:2048,small?1024:2048);Object.assign(dl.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:10,far:900});dl.shadow.bias=-.0006;dl.shadow.normalBias=.25;S.add(hemi,dl,dl.target,flash,near);
 
 /* 건물 외벽 무늬 */
-const cv=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'));return k},tx=(k,sr=1)=>{const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;if(sr)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const cv=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'));return k},tx=(k,sr=1)=>{const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;if(sr)t.colorSpace=T.SRGBColorSpace;t.anisotropy=small?2:4;return t};
 const LC=['#ffd99a','#ffe9c4','#fff4df','#bfe0ff'];
 const facade=(wx,wy,ww,wh,glass,wall)=>{const N=8,q=64,on=[];for(let i=0;i<N*N;i++)on.push(Math.random()<.42?LC[Math.random()*4|0]:null);
 const a=cv(N*q,N*q,g=>{g.fillStyle=wall;g.fillRect(0,0,N*q,N*q);for(let i=0;i<N*N;i++){const x=(i%N)*q+wx*q,y=(i/N|0)*q+wy*q;g.fillStyle='#0003';g.fillRect(x-3,y-3,ww*q+6,wh*q+6);const l=g.createLinearGradient(0,y,0,y+wh*q);l.addColorStop(0,glass[0]);l.addColorStop(1,glass[1]);g.fillStyle=l;g.fillRect(x,y,ww*q,wh*q);g.fillStyle=wall;g.fillRect(x+ww*q/2-1,y,2,wh*q);g.fillStyle='#ffffff55';g.fillRect(x-4,y+wh*q+3,ww*q+8,3)}});
@@ -314,7 +316,7 @@ g.userData={L,A,hd,hb,look:o,near:false,cast:true};g.scale.setScalar(1.02);for(c
 /* 바람에 흔들리는 정도(userData.sw)를 정점마다 적어 둔다 */
 const skinM=mat(0xffffff,{vertexColors:true,side:T.DoubleSide});wz?.bend(skinM);
 function fuse(q){const ms=q.children.filter(o=>o.isMesh),P=[],Nn=[],K=[],W=[];for(const o of ms){o.updateMatrix();const e=o.geometry.index?o.geometry.toNonIndexed():o.geometry;e.applyMatrix4(o.matrix);P.push(e.attributes.position.array);Nn.push(e.attributes.normal.array);const c=o.material.color,n=e.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);K.push(a);const w=new Float32Array(n),f=o.userData.sw,y=e.attributes.position;if(f)for(let i=0;i<n;i++)w[i]=f(y.getY(i));W.push(w);q.remove(o);o.geometry.dispose();o.material.dispose()}
-const j=(l,s=3)=>{const a=new Float32Array(l.reduce((n,e)=>n+e.length,0));let i=0;for(const e of l){a.set(e,i);i+=e.length}return new T.BufferAttribute(a,s)},g=new T.BufferGeometry();g.setAttribute('position',j(P));g.setAttribute('normal',j(Nn));g.setAttribute('color',j(K));g.setAttribute('sway',j(W,1));const o=new T.Mesh(g,skinM);o.castShadow=true;q.add(o)}
+const j=(l,s=3)=>{const a=new Float32Array(l.reduce((n,e)=>n+e.length,0));let i=0;for(const e of l){a.set(e,i);i+=e.length}return new T.BufferAttribute(a,s)},g=new T.BufferGeometry();g.setAttribute('position',j(P));g.setAttribute('normal',j(Nn));g.setAttribute('color',j(K));g.setAttribute('sway',j(W,1));const o=new T.Mesh(g,skinM);o.renderOrder=1;o.castShadow=true;q.add(o)}
 const bin=o=>{S.remove(o);for(const g of[...o.userData.hi||[],...o.userData.lo||[]])g.dispose();o.traverse(e=>e.geometry?.dispose())};
 const pose=(o,ph,a)=>{const{L,A,hd,hb}=o.userData,s=Math.sin(ph);L[0].rotation.x=s*a*(hb?.45:.75);L[1].rotation.x=-s*a*(hb?.45:.75);A[0].rotation.x=-s*a*.65;A[1].rotation.x=s*a*.65;o.position.y=Math.abs(Math.cos(ph))*a*.035;hd.rotation.z=s*a*.03};
 
@@ -375,8 +377,13 @@ const FW=FM.fireworks(T,S,{small,calm,sprite:dot,flash}),fx=FW.obj,clearFx=()=>F
 const shootAt=(x,y,a,d,h,r,few)=>FW.one(x+Math.sin(a)*d,-(y+Math.cos(a)*d),h,r,few,cur.f);
 const shootFrom=o=>shootAt(o.x,o.y,o.h,45,42,18,.3);
 /* 건물과 나무에 가리지 않는 네모난 하늘을 찾는다. e 아래 높이각, top 위 높이각, m 가운데에서 비낀 각, w 폭, h 살핀 반폭. 그림은 이 안에 맞춘다. 화면이 끊기지 않게 장면마다 광선을 조금씩만 쏜다 */
-const ray=new T.Raycaster,rd=new T.Vector3,hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);let gap=null,scan=null,probeT=0;
-function*skyScan(){const h=Math.min(hfov()*.4,.5),yaw=me.yaw,want=Math.min(hfov()*.76,.95),X=13,Y=15,st=h/6,el=j=>.12+j*.08,open=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const e=el(j),a=yaw+(i-6)*st;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;open.push(!ray.intersectObjects(G.children,true).length);yield}
+const ray=new T.Raycaster,ws=new T.Sphere,rd=new T.Vector3,hfov=()=>2*Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect);let gap=null,scan=null,probeT=0;
+/* 건물이 한 덩어리로 합쳐져 있어 광선 하나도 오래 걸린다. 삼각형 200개마다 감싸는 공을 한 번 구해 두고, 광선이 지나는 묶음만 살핀다. 하나라도 막히면 바로 끝낸다 */
+const lumps=new WeakMap,CK=600;
+function*lumpsOf(g){let l=lumps.get(g);if(l)return l;l=[];const p=g.attributes.position,x=g.index,n=(x||p).count;for(let i=0;i<n;i+=CK){let a=1/0,b=1/0,c=1/0,A=-a,B=-a,C=-a;const m=Math.min(n,i+CK);for(let k=i;k<m;k++){const v=x?x.getX(k):k,X=p.getX(v),Y=p.getY(v),Z=p.getZ(v);if(X<a)a=X;if(X>A)A=X;if(Y<b)b=Y;if(Y>B)B=Y;if(Z<c)c=Z;if(Z>C)C=Z}l.push(new T.Sphere(new T.Vector3((a+A)/2,(b+B)/2,(c+C)/2),Math.hypot(A-a,B-b,C-c)/2+.01));if(i%6000===0)yield}lumps.set(g,l);return l}
+function*blocked(){const l=[];G.traverse(o=>{if(o.isMesh)l.push(o)});for(const o of l){const g=o.geometry;if(o.isInstancedMesh){const hit=ray.intersectObject(o,false).length;yield;if(hit)return true;continue}
+if(!g.boundingSphere)g.computeBoundingSphere();if(!ray.ray.intersectsSphere(ws.copy(g.boundingSphere).applyMatrix4(o.matrixWorld)))continue;const q=yield*lumpsOf(g),r=g.drawRange,s0=r.start,c0=r.count;for(let i=0,k=0;i<q.length;i++){if(!ray.ray.intersectsSphere(ws.copy(q[i]).applyMatrix4(o.matrixWorld)))continue;g.setDrawRange(i*CK,CK);let hit;try{hit=ray.intersectObject(o,false).length}finally{g.setDrawRange(s0,c0)}if(hit)return true;if(++k%8===0)yield}yield}return false}
+function*skyScan(){const h=Math.min(hfov()*.4,.5),yaw=me.yaw,want=Math.min(hfov()*.76,.95),X=13,Y=15,st=h/6,el=j=>.12+j*.08,open=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const e=el(j),a=yaw+(i-6)*st;rd.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));ray.set(cam.position,rd);ray.far=320;open.push(!(yield*blocked()))}
 let best=null,top=-9;for(let i0=0;i0<X;i0++)for(let i1=i0+1;i1<X;i1++)for(let j0=0;j0<Y;j0++)for(let j1=j0;j1<Y;j1++){let ok=true;for(let i=i0;i<=i1&&ok;i++)ok=open[j1*X+i];if(!ok)break;/* 살핀 폭 끝까지 트였으면 그 바깥도 트였다고 본다. 화면은 아주 높이 못 보니, 높은 자리는 양 끝이 아래까지 트여야 한다 */const L=i0?0:h*.5,H=i1<X-1?0:h*.5,w=(i1-i0)*st+L+H,e=el(j0),t=j1===Y-1?1.6:el(j1),m=((i0+i1)/2-6)*st+(H-L)/2;for(let j=Math.min(j0,7);j<j0&&ok;j++)ok=open[j*X+i0]&&open[j*X+i1];if(!ok)break;const q=Math.min(want,i1-i0===X-1?9:(w+st*.5)*Math.cos(e+.2),(t-e)*1.6)-Math.abs(m)*.15-e*.1;if(q>top+1e-6){top=q;best={e,top:t,a:yaw+m,w,h}}}
 gap=best||{e:.5,top:1.6,a:yaw,w:0,h}}
 const probe=past=>{if(past<-20||past>=FM.LENGTH||edit){gap=scan=null;return}const old=!scan||scan.c!==G||scan.d!==LM.detail||Math.abs(me.yaw-scan.yaw)>.08||Math.hypot(me.p[0]-scan.x,me.p[1]-scan.y)>4;if(old){if(scan&&scan.c!==G)gap=null;scan={c:G,d:LM.detail,yaw:me.yaw,x:me.p[0],y:me.p[1],g:skyScan()}}const t0=performance.now(),most=Math.min(40,(t0-probeT)*.12);probeT=t0;do if(scan.g.next().done)break;while(performance.now()-t0<most)};
@@ -426,7 +433,7 @@ dress();await go(C.find(c=>'#'+c.id===location.hash)||soon());setEdit(!store.get
 if(!PREVIEW)$('lab').remove();
 /* 기기 시계가 틀려도 0시가 맞게, 정적 파일 응답의 서버 시각으로 맞춘다 */
 const sync0=async()=>{try{const a=Date.now(),r=await fetch('./version.txt',{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'))+500-(a+Date.now())/2;if(Math.abs(d-skew)>3000){skew=d;clearFx();tick()}}catch{}};sync0();setInterval(sync0,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync0()});
-if(PREVIEW)window.__t={wz,get street(){return ST?.done},get LM(){return LM},cam,S,get play(){return play},get mobs(){return mobs},others,at:s=>{shift=cur.at+s*1000-Date.now()-skew;tick()},get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,get gap(){return gap}};
+if(PREVIEW)window.__t={inOrder,sky,wz,get street(){return ST?.done},get LM(){return LM},cam,S,get play(){return play},get mobs(){return mobs},others,at:s=>{shift=cur.at+s*1000-Date.now()-skew;tick()},get pace(){return pace},R,me,cell,free,go,C,setEdit,net,info:()=>R.info.render,FW,get gap(){return gap}};
 const folks=[],fwd=new T.Vector3,eye=new T.Vector3;let last=0,npcT=0;
 /* 느린 기기에서는 해상도를 단계별로 낮춘다. 낮춰도 빨라지지 않으면 되돌리고 멈춘다 */
 const pace={t:0,n:0,was:0,skip:0,done:false};function adapt(gap){if(pace.done)return;if(gap>250||document.hidden){pace.t=pace.n=0;pace.skip=30;return}if(pace.skip>0){pace.skip--;return}pace.t+=gap;if(++pace.n<90)return;const avg=pace.t/pace.n,q=R.getPixelRatio();pace.t=pace.n=0;if(pace.was&&avg>pace.was*.92){R.setPixelRatio(pace.q);size();pace.done=true;return}pace.was=0;if(avg<22)return;if(q<=1){pace.done=true;return}pace.was=avg;pace.q=q;pace.skip=15;R.setPixelRatio(Math.max(1,q*.8));size()}
@@ -454,7 +461,7 @@ if(wz){folks.length=0;folks.push(me.o);for(const m of mobs)folks.push(m.o);for(c
 if(LM.hands.length&&ms-(LM.at||-1e9)>1000){LM.at=ms;const p=F[6].p.formatToParts(now()),g=k=>+p.find(x=>x.type===k).value,m=g('minute')+g('second')/60,h=g('hour')%12+m/60;for(const[q,k]of LM.hands)q.rotation.z=k==='h'?-h*Math.PI/6:-m*Math.PI/30}
 if(LM.ball){LM.ball.position.y=111-Math.max(0,Math.min(1,(past+60)/60))*20;LM.ball.rotation.y=sec*.4}
 /* 물에 비친 모습 */
-if(D.w.length&&(cur.id!=='seoul'&&cur.id!=='taipei'&&cur.id!=='newyork')&&seesWater(ms)&&(!small||(odd=!odd))){const flip=[G,fx],folk=[me.o,...(play?[play.g]:[]),FW.paper,...mobs.map(m=>m.o),...[...others.values()].map(m=>m.o)].filter(o=>o.visible);for(const o of folk)o.visible=false;FL.visible=false;shade.visible=false;if(wz)wz.o.visible=false;for(const q of flip)q.scale.y*=-1;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setRenderTarget(RT);R.render(S,cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;for(const q of flip)q.scale.y*=-1;for(const o of folk)o.visible=true;FL.visible=shade.visible=true;if(wz)wz.o.visible=true;wat.uniforms.r.value=RT.texture}
+if(D.w.length&&(cur.id!=='seoul'&&cur.id!=='taipei'&&cur.id!=='newyork')&&seesWater(ms)&&(!small||(odd=!odd))){const flip=[G,fx],folk=[me.o,...(play?[play.g]:[]),FW.paper,...mobs.map(m=>m.o),...[...others.values()].map(m=>m.o)].filter(o=>o.visible);for(const o of folk)o.visible=false;FL.visible=false;shade.visible=false;if(wz)wz.o.visible=false;for(const q of flip)q.scale.y*=-1;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setRenderTarget(RT);skyCut(0);R.render(S,cam);skyCut(1);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;for(const q of flip)q.scale.y*=-1;for(const o of folk)o.visible=true;FL.visible=shade.visible=true;if(wz)wz.o.visible=true;wat.uniforms.r.value=RT.texture}
 R.render(S,cam)});
 }
 </script></body></html>
