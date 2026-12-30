@@ -131,20 +131,20 @@ for i, b in enumerate(c.D['b']):
 c.core = False
 # 바다 건너 홍콩섬: 자잘한 창 대신 큰 유리 칸으로 그려 멀리서 지글거리지 않게 하고, 높은 건물은 꼭대기를 색으로 밝힌다
 c.core = True; roofs = []; LED = ['#38c8ff', '#ffb648', '#ff5fa2', '#7f8bff', '#5df0b4', '#ffe9c4']
-for i, b in enumerate(c.D['b']):
+for i, b in sorted(enumerate(c.D['b']), key=lambda e: -max(e[1][1][1::2])):   # 가까운 건물부터 그려야 뒤에 가린 벽을 칠하지 않는다
     if len(b) > 2 and b[2]:
         # 물가에서 화면의 주인공이 되도록 높이만 키운다. 창은 7m 칸으로 크게 그려 멀리서 지글거리지 않게 한다
         p = ccw(pts(b[1])); c.hide.append(i); q = R.randrange(16) / 16; o = R.randrange(16) / 16; col = R.choice([W, (.8, .86, .95), (.95, .9, .82), (.7, .78, .85)]); col = shade(col, R.uniform(.5, .8) if b[0] < 90 else R.uniform(.72, 1)); H = min(b[0], 210) * 2 + max(0, b[0] - 210) * 1.2
         for a, e in zip(p, p[1:] + p[:1]):
             l = math.dist(a, e)
-            if l > 2: c.rect('sky', a, e, 0, H, (q, q + max(1, round(l / 7)) / 16), (o, o + max(1, round(H / 8)) / 16), col)
-        c.cap('paint', p, H, hexc('#6d7478')); top = sum(e for _, e in p) / len(p)
+            if l > 2 and -(e[0] - a[0]) / l > -.6: c.rect('sky', a, e, 0, H,   # 물에서 안 보이는 뒷벽과 지붕은 뺀다
+                (q, q + max(1, round(l / 7)) / 16), (o, o + max(1, round(H / 8)) / 16), col)
         if b[0] > 105:   # 빛줄: 무늬 좌표 u가 음수면 district.js가 빛으로 그린다. v는 물결의 때
             k = hexc(LED[i % 6]); w = 2.6 + H / 260
             for a, e in zip(p, p[1:] + p[:1]):
                 l = math.dist(a, e); nx, ny = (e[1] - a[1]) / max(l, .1), -(e[0] - a[0]) / max(l, .1)
                 if l < 12 or ny < .15: continue   # 물을 보는 벽만
-                ux, uy = (e[0] - a[0]) / l, (e[1] - a[1]) / l; at = lambda t: (a[0] + ux * t + nx * .8, a[1] + uy * t + ny * .8)
+                ux, uy = (e[0] - a[0]) / l, (e[1] - a[1]) / l; at = lambda t: (a[0] + ux * t + nx * 5, a[1] + uy * t + ny * 5)   # 멀어서 벽에 바짝 붙이면 겹쳐 떨린다
                 for t in ((0, w), (l - w, l)) if b[0] < 230 else ((0, w), (l / 2 - w / 2, l / 2 + w / 2), (l - w, l)): c.rect('sky', at(t[0]), at(t[1]), H * .12, H, (-1, -1), (0, H / 220), k)
                 c.rect('sky', at(0), at(l), H - 4 - H / 60, H + 1, (-1, -1), (H / 220, H / 220), k)
         if b[0] > 200: roofs.append((H, *[sum(v) / len(p) for v in zip(*p)], LED[i % 6]))
@@ -217,7 +217,7 @@ for t, u, k in ((10, -9.6, 0), (17, 9.4, 1), (24, -9.4, 2)):
 # 바다 건너 섬 뒤로 겹겹이 솟은 산
 end = lambda t: min(1, t * 9, (1 - t) * 9) ** .7   # 능선 끝을 낮춰 벽처럼 끊기지 않게 한다
 c.ridge(3000, 112, 292, lambda t: end(t) * (270 + 540 * math.exp(-((t - .56) / .17) ** 2) + 290 * math.exp(-((t - .22) / .13) ** 2) + 200 * math.exp(-((t - .85) / .1) ** 2)), 3, '#4f6a4a'); c.ridge(3700, 105, 300, lambda t: end(t) * (400 + 300 * math.sin(t * 9 + 1) ** 2), 8, '#5a7060'); c.ridge(3000, -60, 70, lambda t: 210 + 200 * math.sin(t * 7 + 2) ** 2, 5, '#5a7060')
-ferry(75, -300, .12); ferry(260, -240, .3)
+ferry(115, -300, .12); ferry(260, -240, .3)
 # 길: 노란 겹줄, 빨간 택시, 이층 버스
 c.spawn = (40, 110); Z = hexc('#e0b62c')
 c.walk_road(150, 4, -.35, lambda x, y, r, s: c.stripe(x, y, r, .1, 4.03, Z)); c.walk_road(150, 4, -.62, lambda x, y, r, s: c.stripe(x, y, r, .1, 4.03, Z))
