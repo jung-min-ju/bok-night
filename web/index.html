@@ -290,7 +290,7 @@ for(const[z,m]of[[wa,wallM],[gl,glassM],[sh,shopM],[rf,roofM]])for(const[k,b]of 
 /* 바닥 */
 FL=new T.Group();G.add(FL);const g0=new T.PlaneGeometry(12000,12000).rotateX(-Math.PI/2);if(!K)add(g0,G0,FL);if(D.p.length)add(flatGeo(D.p),GP,FL);if(D.w.length)add(flatGeo(D.w),wat,FL);
 const s=new Rib,r=new Rib,f=new Rib,l=new Rib;for(const[k,w,,q]of D.s){const p=ring(q);if(k===2)along(p,1.1,.4,(x,y,dx,dy)=>l.q(x,y,x+dx*.55,y+dy*.55,3.6));else if(k)f.line(p,w);else{s.line(p,w+5);r.line(p,w);if(w>=8)along(p,9,2,(x,y,dx,dy)=>l.q(x,y,x+dx*3,y+dy*3,.16))}}
-for(const[b,m]of[[s,GS],[r,GR],[f,GF],[l,GL]])if(b.i.length)add(b.geo(),m,FL);
+for(const[b,m]of[[s,GS],[r,GR],[f,GF],[l,GL]])if(b.i.length&&!K)add(b.geo(),m,FL);
 const k0=G.children.length;LM.blocks.push(...Q?.blocks(c.id)||[]);H=G;const nyLate=c.id==='newyork';if(!nyLate&&(!K||K.J.keepLand))land[c.id]();makeGrid(c);if(nyLate){land.newyork();makeGrid(c)}weld();LM.land=G.children.filter(o=>o!==FL&&!o.material?.vertexColors);LM.old.push(...G.children.slice(k0).filter(o=>o.isMesh))
 /* 가로등과 나무 */
 me.p=K?was:spot(...Q?.CITY[c.id]?.start||c.s);const lamps=[],trees=[],open=(x,y)=>{const ax=me.p[0],ay=me.p[1],dx=c.lm[0]-ax,dy=c.lm[1]-ay,L=Math.hypot(dx,dy)||1,u=((x-ax)*dx+(y-ay)*dy)/L,v=Math.abs((x-ax)*dy-(y-ay)*dx)/L;return u<-9||u>L||v>5+u*.07};let side=1;const big=c.id==='paris'||c.id==='seoul'||c.id==='dubai'?11:22;for(const[k,w,,q]of D.s){if(k===2||(k&&w<7))continue;const p=ring(q);along(p,26,8,(x,y,dx,dy)=>{side=-side;const o=(w/2+1)*side,X=x-dy*o,Y=y+dx*o;if(!cell(X,Y))lamps.push([X,Y,1])});if(w>=8)along(p,big,4,(x,y,dx,dy)=>{for(const z of[-1,1]){const o=(w/2+2)*z,X=x-dy*o,Y=y+dx*o;if(rnd()<.75&&free(X,Y,1.2)&&!cell(X,Y))trees.push([X,Y,.85+rnd()*.5,rnd()*6])}})}

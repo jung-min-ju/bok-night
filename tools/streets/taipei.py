@@ -1,7 +1,7 @@
 """타이베이: 신이구 네거리. 타일 붙인 아파트와 쇠창살, 치러우(1층 회랑), 세로 간판, 오토바이 줄, 계단처럼 벌어진 초록 탑."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-c = City('taipei', (177.5, -240))
+c = City('taipei', (177.5, -240)); c.gz = (170, -212, 170)
 c.start = [177.5, -240, -18]; c.cover = [[[177.5, -240, 110]], [[179, -199, 135]]]
 WALL = [hexc(h) for h in ('#ffffff', '#f3ead9', '#e9d8c4', '#dfe4e2', '#f0d9c8')]
 def arcade(a, b, h, vi):
@@ -13,13 +13,15 @@ def arcade(a, b, h, vi):
         s = c.Sh(R.randrange(8)); shut = R.random() < .14
         c.rect('sign', P(i * w, -D), P(i * w + w, -D), 0, 3.7, (s[0], s[2]) if not shut else (c.SLAT[0], c.SLAT[2]), (s[1], s[3]) if not shut else (c.SLAT[1], c.SLAT[3]))
         c.lit(*P(i * w + w / 2, -D / 2), 3.6, 1.3, .16, .06, 1, r)
+        if c.dist(*a) < 110: c.panel(*P(i * w + w / 2, -D + .2), 1.9, math.atan2(ny, nx), w * .85, 2.8, 60 if not shut else 8, '#ffe2bc'); c.light(*P(i * w + w / 2, -D / 2), 3.4, 26, '#eaf4ff', .3)
+        if c.dist(*a) < 70 and i % 2: X, Y = P(i * w + .75, .35); c.cyl('paint', X, Y, 0, .16, .22, .36, 7, hexc(['#a4502f', '#4d6f78', '#d8d0c0'][i % 3])); c.bush(X, Y, .72, .3, .3, .4, 9, .5, flower=.25 * (i % 3))
         q = c.Hs(R.choice([0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15])); c.box('sign', *P(i * w + w / 2, .14), 3.75, w * .92, .28, 1.05, r, uv=q, bottom=True)
     for i in range(n + 1): c.box('paint', *P(min(l - .3, max(.3, i * w)), -.3), 0, .55, .55, 3.7, r, hexc('#b9b2a3'), skip=(4,))
     for i in range(1, n):
         if R.random() < .9:
             q = c.V(vi[0]); vi[0] += 1; hh = 3.6 + R.random() * 1.6; z = 5.2 + R.random() * 1.6
             if z + hh > h: continue
-            c.box('sign', *P(i * w, .85), z, 1.15, .24, hh, r + math.pi / 2, uv=q, bottom=True); c.box('paint', *P(i * w, .15), z + hh * .8, .08, .5, .08, r, hexc('#555b5e')); c.box('paint', *P(i * w, .15), z + hh * .2, .08, .5, .08, r, hexc('#555b5e'))
+            c.box('sign', *P(i * w, .85), z, 1.15, .24, hh, r + math.pi / 2, uv=q, bottom=True); c.light(*P(i * w, 1.1), z - .3, 45, R.choice(['#ff6a50', '#ffd45c', '#7dffb0', '#ffffff', '#ff8ab0']), .4); c.box('paint', *P(i * w, .15), z + hh * .8, .08, .5, .08, r, hexc('#555b5e')); c.box('paint', *P(i * w, .15), z + hh * .2, .08, .5, .08, r, hexc('#555b5e'))
             z += hh + .5; hh = 2.8 + R.random() * 1.8
             if R.random() < .55 and z + hh < h: q = c.V(vi[0]); vi[0] += 1; c.box('sign', *P(i * w, .7), z, .9, .22, hh, r + math.pi / 2, uv=q, bottom=True)
 def clutter(a, b, z0, z1):
@@ -31,7 +33,7 @@ def clutter(a, b, z0, z1):
             if q < .16:
                 for e in range(5): c.box('paint', x + ux * (e - 2) * .45 + nx * .55, y + uy * (e - 2) * .45 + ny * .55, z + .8, .04, .04, 1.7, r, hexc('#cfd4d5'), skip=(1, 2, 3, 4))
                 c.box('paint', x + nx * .3, y + ny * .3, z + .75, 2.0, .6, .07, r, hexc('#9aa1a3'), skip=(2,)); c.box('paint', x + nx * .35, y + ny * .35, z + 2.5, 2.2, .75, .06, r, hexc('#7fa08d'), skip=(2,))
-                if R.random() < .6: c.box('leaf', x + nx * .4, y + ny * .4, z + .82, 1.2, .3, .4, r, hexc('#44713a'))
+                if R.random() < .75: c.bush(x + nx * .42, y + ny * .42, z + 1.1, .7, .35, .3, 6, .6, flower=.2)
             elif q < .42: c.box('paint', x + ux * .9 + nx * .3, y + uy * .9 + ny * .3, z + .25, .85, .4, .6, r, hexc('#dcdcd6'), skip=(2,))
             elif q < .5: c.box('paint', x + nx * .4, y + ny * .4, z + 2.75, 2.2, .8, .06, r, hexc(R.choice(['#4d8f6b', '#b0533f', '#5c7ea3'])))
 def scooter(x, y, r, col):
@@ -112,7 +114,7 @@ def row(x, y, r, s):
 c.walk_road(75, 11, 4.2, lambda x, y, r, s: row(x + math.cos(r) * 5.5, y + math.sin(r) * 5.5, r, s))
 cars = [0]
 def park(x, y, r, s):
-    if R.random() < .5 and c.crossing(x, y) > 9 and cars[0] < 16: cars[0] += 1; k = R.randrange(6); c.car(x, y, r + (0 if s < 0 else math.pi), hexc(CARS[k]), sign=4 if k < 2 else None)
+    if R.random() < .5 and c.crossing(x, y) > 9 and cars[0] < 16 and math.hypot(x - 177.5, y + 240) > 13: cars[0] += 1; k = R.randrange(6); c.car(x, y, r + (0 if s < 0 else math.pi), hexc(CARS[k]), sign=4 if k < 2 else None)
 c.walk_road(120, 17, -1.6, park, minw=7)
 def lamps(x, y, r, s):
     if ok(x, y, .5) and not c.sight(x, y, (81, 22), 4): c.lamp(x, y, 8, r - s * math.pi / 2, 2.0, '#7d8a88', 1); c.box('sign', x, y, 3.2, 1.9, .06, .5, r, uv=c.Hs(8), bottom=True) if R.random() < .3 else None
@@ -127,12 +129,31 @@ for dx, dy in ((-12, -10), (14, 8), (-12, 10), (16, -10)):
 # 공사장 가림막이 아니라 지도에 비어 있는 자리: 낮은 화단과 나무로 가장자리만 두른다
 for t in range(0, 13):
     x, y = 24 + t * 11, -178
-    if ok(x, y, 2): c.box('paint', x, y, 0, 8, 1.6, .5, 0, hexc('#a39d90')); c.box('leaf', x, y, .5, 7.6, 1.2, .55, 0, hexc('#3f6a37')); c.tree(x, y, 6, 2.2); c.block(x, y, 8, 1.6)
+    if ok(x, y, 2): c.box('paint', x, y, 0, 8, 1.6, .5, 0, hexc('#a39d90')); [c.bush(x + q * 1.4, y, .8, .9, .6, .45, 7, .9, flower=.2) for q in (-2, -1, 0, 1, 2)]; c.tree(x, y, 6, 2.2); c.block(x, y, 8, 1.6)
 # 버스 정류장
 def stop(x, y, r):
     C, S = math.cos(r), math.sin(r); at = lambda a, b: (x + a * C - b * S, y + a * S + b * C)
     for a in (-2.6, 2.6): c.box('paint', *at(a, 0), 0, .1, .1, 2.7, r, hexc('#4a5a5e'))
     c.box('paint', x, y, 2.7, 6.2, 1.8, .12, r, hexc('#2f7d6b'), bottom=True); c.lit(x, y, 2.62, 5, .2, .08, 1, r); c.box('paint', *at(0, .3), .45, 3.6, .4, .06, r, hexc('#b98d5c')); c.box('sign', *at(3.4, 0), 2.0, 1.4, .12, .5, r, uv=c.Hs(9), bottom=True); c.box('paint', *at(3.4, 0), 0, .08, .08, 2, r, hexc('#4a5a5e')); c.block(x, y, 6.4, 1.2, r)
 stop(212, -204.6, 0); stop(178, -290, math.pi / 2) if ok(178, -290, 1) else None
+def lantern(x, y, z, i):
+    """골목 위에 걸린 종이 등: 붉은색과 노란색이 번갈아 달린다."""
+    K = ['#ff7258', '#ff7258', '#ffcf6a'][i % 3]; g = hexc('#2a2320'); c.cyl('paint', x, y, z - .1, .09, .09, .06, 6, g); c.lathe('sign', x, y, [(.1, z - .56), (.2, z - .47), (.23, z - .33), (.2, z - .19), (.1, z - .1)], 8, hexc(K), uv=c.Lt(2)[:2]); c.cyl('paint', x, y, z - .61, .08, .1, .05, 6, g); c.light(x, y, z - .75, 17, '#ff9a70' if i % 3 < 2 else '#ffd68a', .15, 1.0)
+# 시작점: 길 위로 가로질러 건 종이 등, 인도 쪽 야시장 노점과 화분
+AF, AS = (-.31, .951), (.951, .31); av = lambda t, u: (177.5 + AF[0] * t + AS[0] * u, -240 + AF[1] * t + AS[1] * u)
+for i, t in enumerate((5, 12, 20, 29, 39)):
+    u0 = next((-q / 2 for q in range(8, 60) if c.road(*av(t, -q / 2)) > .8), -14); E = []
+    for u in (u0, 6.4):
+        x, y = av(t, u); E.append((x, y))
+        if not c.inside(x, y, .3): c.cyl('paint', x, y, 0, .16, .13, .5, 7, hexc('#7a2a22')); c.cyl('paint', x, y, .5, .06, .05, 5.9, 6, hexc('#8c3227')); c.cyl('paint', x, y, 6.4, .09, .02, .25, 6, hexc('#d3a03a')); c.block(x, y, .35, .35)
+    c.string(E[0], E[1], 6.3, 6.3, 1.1, round(math.dist(*E) / 1.7), lantern)
+for i, t in enumerate((7.5, 12.5, 17.5, 24)):
+    x, y = av(t, 9.6)
+    if ok(x, y, 1.6): c.stall(x, y, math.atan2(-.951, .31), *[('#c8342b', '#f6ecd8'), ('#2f7d6b', '#f6ecd8'), ('#e0a42a', '#fbf2df'), ('#c8342b', '#f6ecd8')][i], goods=[('#e8a13a', '#c9502e', '#f2d9a0'), ('#7fae4a', '#e2c14a', '#d8602f'), ('#f0e2c4', '#b8763c', '#c9502e'), ('#d8432f', '#e8a13a', '#7fae4a')][i])
+    x, y = av(t + 2.5, 9.9)
+    if ok(x, y, .8):
+        for q in range(3): X, Y = x + AF[0] * (q - 1) * .55, y + AF[1] * (q - 1) * .55; c.cyl('paint', X, Y, 0, .17, .23, .36, 7, hexc(['#a4502f', '#4d6f78', '#d8d0c0'][q])); c.bush(X, Y, .75, .32, .32, .42, 9, .55, flower=.3 * (q % 2))
+# 멀리 겹쳐 보이는 산
+c.ridge(1700, 80, 200, lambda t: 90 + 190 * math.sin(t * math.pi) ** 1.5, 4, '#4d6b45'); c.ridge(3300, -95, 80, lambda t: 260 + 420 * math.exp(-((t - .5) / .22) ** 2), 9, '#5a7060'); c.ridge(2900, 60, 215, lambda t: 260 + 200 * math.sin(t * 6) ** 2, 6, '#5a7060')
 c.paving(170)
-c.export({'flat': ('tp_flat', 1), 'office': ('tp_office', .9), 'glass': ('hk_glass', .9), 'tower': ('tp_tower', .9), 'sign': ('tp_sign', 1.25), 'flat_base': ('pave_tp', 0), 'flat_walk': ('pave_tp', 0), 'flat_path': ('pave_tp', 0)}, {'flat_base': -9.5, 'flat_walk': -6.9, 'flat_path': -4.9, 'line': -3.5}, sys.argv[-1])
+c.export({'foliage': ('leaf', 0), 'flat_road': ('road', 0), 'flat': ('tp_flat', 1), 'office': ('tp_office', .9), 'glass': ('hk_glass', .9), 'tower': ('tp_tower', .9), 'sign': ('tp_sign', 1.25), 'flat_base': ('pave_tp', 0), 'flat_walk': ('pave_tp', 0), 'flat_path': ('pave_tp', 0)}, ORDER, sys.argv[-1], 'pave_tp')

@@ -1,7 +1,7 @@
 """두바이: 분수 호수 산책로. 모래색 돌벽과 끝이 뾰족한 아치 회랑, 나무 격자창, 바람탑, 줄지은 대추야자, 등불. 탑은 가상의 건물이다."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-S0 = (-128, 14); c = City('dubai', S0); c.zone = lambda x, y: 0 if math.hypot(x + 128, y - 40) < 150 else 1
+S0 = (-128, 14); c = City('dubai', S0); c.gz = (-128, 20, 160); c.zone = lambda x, y: 0 if math.hypot(x + 128, y - 40) < 150 else 1
 SA, LT, DK, WD = hexc('#d8bd92'), hexc('#ead6b0'), hexc('#a98453'), hexc('#5f4229')
 def ccw(p): return p[::-1] if area(p) < 0 else p
 def archwall(a, b, h, step=4.6, dep=2.4):
@@ -22,6 +22,7 @@ def archwall(a, b, h, step=4.6, dep=2.4):
             if z0 or z1: c.face('paint', [P(x + t0, dep + .06, z0), P(x + t1, dep + .06, z1), P(x + t1 * k, dep + .06, z1 + .18 * (z1 > 0)), P(x + t0 * k, dep + .06, z0 + .18 * (z0 > 0))], c=LT)
         c.rect('sign', P(x - w / 2, 0, 0)[:2], P(x + w / 2, 0, 0)[:2], 0, h - .5, (s[0], s[2]), (s[1], s[3]))
         if not lod: c.lathe('sign', *P(x, dep * .5, 0)[:2], [(0, h * .55), (.2, h * .6), (.24, h * .67), (.1, h * .75), (0, h * .76)], 6, W, uv=c.Lt(4)[:2])
+        if c.dist(*a) < 95: c.panel(*P(x, .5, h * .42), math.atan2(ny, nx), w * .7, h * .6, 150, '#ffbf78'); c.glow(*P(x, dep * .5, h * .66), 1.5)
         if i % 2 == 0: g = c.Hs(R.randrange(7)); c.box('sign', *P(x, .15, 0)[:2], h * .62, 2.4, .1, .62, r, uv=g, bottom=True)
     c.face('paint', [P(0, 0, h), P(l, 0, h), P(l, dep, h), P(0, dep, h)][::-1], c=LT); c.face('paint', [P(0, 0, h - .5), P(l, 0, h - .5), P(l, dep, h - .5), P(0, dep, h - .5)], c=shade(DK, .8))
     c.box('paint', *P(l / 2, dep, 0)[:2], h, l, .3, .5, r, LT)
@@ -105,6 +106,15 @@ def shore():
             p = pts(ring)
             for a, b in zip(p, p[1:] + p[:1]):
                 if near(a, b) < 170 and math.dist(a, b) > 1: yield a, b, abs(area(p))
+LC = ['#ffcf96', '#ffb070', '#ffe2b4', '#d8f0e6']
+def lantern(x, y, z, i):
+    """색유리 등: 쇠고리, 볼록한 유리, 아래 꼭지."""
+    k = i % 3; c.lathe('paint', x, y, [(.02, z), (.1, z - .1), (.13, z - .13)][::-1], 6, hexc('#6b4a22')); c.lathe('sign', x, y, [(.05, z - .46), (.17, z - .34), (.18, z - .24), (.1, z - .12)], 6, hexc(LC[i % 4]), uv=c.Lt(2)[:2]); c.cyl('paint', x, y, z - .55, .01, .05, .1, 5, hexc('#6b4a22'))
+    c.light(x, y, z - .55, 16, LC[i % 4], .12, .9)
+def planter(x, y, r):
+    """부겐빌레아가 넘치는 돌 화분."""
+    c.box('paint', x, y, 0, 2.6, .9, .16, r, SA); c.box('paint', x, y, .16, 2.4, .74, .42, r, LT, taper=1.06); c.box('paint', x, y, .56, 2.7, .95, .08, r, SA, top=hexc('#4a3626')); c.block(x, y, 2.6, .9, r)
+    for k in (-.75, 0, .75): c.bush(x + math.cos(r) * k, y + math.sin(r) * k, 1.0, .5, .45, .55, 11, .75, '#8fb25c', flower=.62)
 tot = 0
 for a, b, A in shore():
     if A < 4000: continue
@@ -119,7 +129,10 @@ for a, b, A in shore():
         x, y = a[0] + ux * s + nx * 1.6, a[1] + uy * s + ny * 1.6; k = round((x + y) / 7) % 2
         if not c.inside(x, y, 1.2) and math.hypot(x - S0[0], y - S0[1]) > 3:
             X2, Y2 = x + nx * 5.5, y + ny * 5.5
-            c.cyl('paint', x, y, 0, .3, .2, .5, 8, DK); c.cyl('paint', x, y, .5, .09, .07, 2.5, 6, hexc('#4a3a2a')); c.lathe('sign', x, y, [(0, 2.95), (.2, 3.05), (.24, 3.45), (.1, 3.7), (0, 3.8)], 6, W, uv=c.Lt(0)[:2]); c.block(x, y, .5, .5)
+            c.cyl('paint', x, y, 0, .3, .2, .5, 8, DK); c.cyl('paint', x, y, .5, .09, .07, 2.5, 6, hexc('#4a3a2a')); c.lathe('sign', x, y, [(0, 2.95), (.2, 3.05), (.24, 3.45), (.1, 3.7), (0, 3.8)], 6, W, uv=c.Lt(0)[:2]); c.block(x, y, .5, .5); c.light(x, y, 3.4, 130, '#ffb765', .22, 2.4) if c.dist(x, y) < 95 else None
+            if c.dist(x, y) < 60 and not c.inside(X2, Y2, 2.5):   # 등불 기둥과 야자 사이에 드리운 등
+                c.string((x, y), (X2, Y2), 3.7, 4.3, .5, 4, lantern); c.string((X2, Y2), (X2 + ux * 6.5, Y2 + uy * 6.5), 4.3, 4.3, .6, 5, lantern)
+                planter(X2 + ux * 3.2, Y2 + uy * 3.2, r)
             for q in (0, 1):
                 X3, Y3 = X2 + ux * q * 6.5, Y2 + uy * q * 6.5
                 if not (c.inside(X3, Y3, 2.5) or c.water(X3, Y3) or c.road(X3, Y3) < 2 or math.hypot(X3 - S0[0], Y3 - S0[1]) < 4): c.palm(X3, Y3, 8.5 + R.random() * 2, 11, wrap=True); c.box('paint', X3, Y3, 0, 1.9, 1.9, .42, r, LT, top=WD); c.block(X3, Y3, 1.9, 1.9, r)
@@ -129,6 +142,36 @@ def umbrella(x, y, k):
     if c.inside(x, y, 2) or c.water(x, y): return
     c.cyl('paint', x, y, 0, .06, .06, 2.6, 6, WD); c.lathe('paint', x, y, [(1.7, 2.3), (0, 3.0)], 6, hexc(['#efe2c4', '#b4512f'][k % 2])); c.cyl('paint', x, y, .72, .6, .6, .05, 10, WD); c.block(x, y, 1.4, 1.4)
     for a in (0, 2.1, 4.2): c.box('paint', x + math.cos(a) * 1.05, y + math.sin(a) * 1.05, 0, .42, .42, .46, a, hexc('#7a5636'))
+# 안개 너머로 겹쳐 보이는 먼 빌딩 숲
+for k in range(46):
+    a = math.radians(-70 + k * 5.2 + R.random() * 4); q = 1500 + R.random() * 1500; w = 34 + R.random() * 40; h = 90 + R.random() ** 2 * 420; X, Y = S0[0] + math.sin(a) * q, S0[1] + math.cos(a) * q; P = [(X + math.cos(a) * u * w / 2, Y - math.sin(a) * u * w / 2) for u in (-1, 1)]; f = h * R.choice([1, 1, .8, 1.18]); c.face('haze', [(*P[0], 0), (*P[1], 0), (*P[1], h), (*P[0], f)], c=hexc('#7d8794'), z=0)
+def lounge(x, y, a):
+    """양탄자 위의 낮은 방석 자리와 찻상."""
+    if c.inside(x, y, 2.6) or c.water(x, y): return
+    C, S = math.cos(a), math.sin(a); at = lambda u, v: (x + u * C - v * S, y + u * S + v * C)
+    for w, d, z, q in ((3.8, 3, .015, '#7c1f22'), (3.5, 2.7, .02, '#d9b36a'), (3.35, 2.55, .025, '#8e2a2a'), (2.2, 1.4, .03, '#23404f'), (1.9, 1.1, .035, '#c9853f')): c.box('paint', x, y, 0, w, d, z, a, hexc(q))
+    for u, v, w, d, b in ((0, 1.25, 3, .6, 0), (0, -1.25, 3, .6, 0)):
+        c.box('paint', *at(u, v), .03, w, d, .26, a, hexc('#e9dcc0'))
+        for k in (-1, 0, 1): c.box('paint', *at(u + k, v * 1.13), .29, .8, .18, .36, a + .05 * k, hexc(['#b4512f', '#2c6e73', '#d39a3a'][k + 1]))
+    c.cyl('paint', x, y, .03, .42, .5, .3, 8, hexc('#8a6231')); c.cyl('paint', x, y, .33, .55, .55, .03, 12, hexc('#d9a953')); c.lathe('paint', *at(.15, .1), [(.09, .36), (.12, .45), (.05, .58), (0, .66)], 7, hexc('#e8c777')); c.block(x, y, 3.4, 3, a)
+    for u in (-1.7, 1.7): X, Y = at(u, 0); c.cyl('paint', X, Y, 0, .16, .13, .08, 6, hexc('#6b4a22')); c.lathe('sign', X, Y, [(.12, .08), (.17, .25), (.15, .48), (.04, .62)], 6, hexc('#ffb35a'), uv=c.Lt(4)[:2]); c.light(X, Y, .75, 14, '#ffb35a', .1, 1.1)
+# 시작점에서 탑으로 이어지는 길: 대추야자 두 줄, 꽃 화분, 머리 위로 엇갈려 드리운 등
+AF, AS = (-.3, .954), (.954, .3); av = lambda t, u: (S0[0] + AF[0] * t + AS[0] * u, 20 + AF[1] * t + AS[1] * u); ar = math.atan2(AF[1], AF[0]); av_ok = lambda x, y, q=2: not (c.inside(x, y, q) or c.water(x, y))
+row = []
+for i in range(7):
+    t = 1.5 + i * 8.5; P2 = [av(t, u) for u in (-5.2, 5.2)]; row.append(P2)
+    for x, y in P2:
+        if not av_ok(x, y): continue
+        c.palm(x, y, 7.6 + R.random() * 1.4, wrap=True, dates=True); c.box('paint', x, y, 0, 1.7, 1.7, .14, ar, SA); c.cyl('paint', x, y, .14, .72, .8, .42, 8, LT); c.block(x, y, 1.7, 1.7, ar)
+        for q in range(5): c.bush(x + math.cos(q * 1.257) * .5, y + math.sin(q * 1.257) * .5, .72, .3, .3, .3, 3, .5, '#8fb25c', flower=.5) if c.dist(x, y) < 40 else None
+    for u in (-5.2, 5.2):
+        x, y = av(t + 4.25, u)
+        if av_ok(x, y) and i < 6: planter(x, y, ar)
+for i in range(6):
+    (a, b), (d, e) = row[i], row[i + 1]
+    for p, q in ((a, b), (a, e), (b, d)) if i < 4 else ((a, e),):
+        if av_ok(*p) and av_ok(*q): c.string(p, q, 5.0, 5.0, .85, 8 if i < 3 else 5, lantern)
+for t, u in ((11, -9.4), (24, 9.6), (28, -9.6), (12, 10)): lounge(*av(t, u), ar)
 for k in range(14): umbrella(-205 + k * 5.2, 27 + (k % 2) * 4 + abs(k - 7) * .9, k)
 # 분수: 호수 위에 멈춘 물줄기 세 겹
 WT = [(1, 1, 1)]
@@ -167,4 +210,4 @@ def cars(x, y, r, s):
     if R.random() < .4 and n[0] < 10: n[0] += 1; k = R.random(); c.car(x, y, r + (0 if s < 0 else math.pi), hexc('#e8dcc0' if k < .5 else R.choice(['#f3f3f1', '#23272b', '#b9bcbe'])), hexc('#b01f26') if k < .5 else None, sign=1 if k < .5 else None)
 c.walk_road(280, 17, -1.9, cars, minw=6)
 c.start = [-128, 20, -20]; c.cover = [[[-128, 40, 150]], [[-128, 14, 260]]]; c.paving(420)
-c.export({'sand': ('db_sand', 1.05), 'tower': ('db_tower', .95), 'spire': ('db_spire', 1), 'sign': ('db_sign', 1.2), 'flat_base': ('pave_db', 0), 'flat_walk': ('pave_db', 0), 'flat_path': ('pave_db', 0)}, {'flat_base': -9.5, 'flat_walk': -6.9, 'flat_path': -4.9, 'line': -3.5}, sys.argv[-1])
+c.export({'foliage': ('leaf', 0), 'flat_road': ('road', 0), 'sand': ('db_sand', 1.05), 'tower': ('db_tower', .95), 'spire': ('db_spire', 1), 'sign': ('db_sign', 1.2), 'flat_base': ('pave_db', 0), 'flat_walk': ('pave_db', 0), 'flat_path': ('pave_db', 0)}, ORDER, sys.argv[-1], 'pave_db')
