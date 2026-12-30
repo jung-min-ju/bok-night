@@ -48,4 +48,8 @@ await p.click('#fs');await p.waitForTimeout(500);if(native)await p.evaluate(()=>
 /* 들어가자마자 나가도 전체 화면이 남지 않는다 */
 await p.evaluate(()=>{const f=document.querySelector('#fs');f.click();f.click()});await p.waitForTimeout(800);assert.deepEqual(await full(p),[false,false]);
 console.log(name,'통과');await p.context().close()}
+/* 소원 빌기 (ST-10). 소원 버튼이 있는 빌드에서만 돈다 */
+if(run('wish')){const p=await open(PHONE);if(!await p.$('#wishb'))console.log('소원 빌기: 이 빌드에 없어 건너뜀');else{await p.waitForFunction(()=>__t.wish);await p.click('#fs');await p.waitForTimeout(3500);await p.touchscreen.tap(195,380);await until(p,true);await p.click('#wishb');await p.waitForSelector('#wish input');
+await p.keyboard.type('fff');await p.waitForTimeout(3600);assert.deepEqual(await full(p),[true,true],'글자 f는 단추가 아니다');assert.equal(await p.isVisible('#wish'),true);await p.keyboard.press('Enter');await p.waitForFunction(()=>__t.wish.state().film);await until(p,false);await only(p,[]);await p.screenshot({path:`${OUT}/full-wish.png`});
+await p.evaluate(()=>{for(let i=0;i<600&&__t.wish.state().film;i++)__t.wish.step(.05,performance.now()/1000,false,false)});assert.equal(await p.isVisible('#wish'),true);await only(p,[]);await p.screenshot({path:`${OUT}/full-wish-end.png`});console.log('소원 빌기 통과')}await p.context().close()}
 assert.deepEqual(errs,[]);await b.close();
