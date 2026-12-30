@@ -1,4 +1,4 @@
-// 홍콩의 배(BD-15)를 계산해 확인한다: BASE=... node test/harbour.mjs (PREVIEW 빌드)
+// 홍콩의 배(BD-16)를 계산해 확인한다: BASE=... node test/harbour.mjs (PREVIEW 빌드)
 // 물 위로만 다니는지, 서로 겹치지 않는지, 첫 화면에 늘 한 척은 있는지, 가장 높은 빌딩을 얼마나 가리는지
 import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
