@@ -14,6 +14,7 @@ fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets'
 for(const f of['fireworks.js','sound.js','play.js','wish.js','weather.js','quarter.js','streets.js','seoul.js','district.js','harbour.js'])fs.copyFileSync('web/'+f,out+'/'+f);
 fs.copyFileSync('web/confetti.js',out+'/confetti.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
+fs.copyFileSync('web/full.js',out+'/full.js');
 fs.copyFileSync(nm+'three/build/three.module.min.js',out+'/three.module.min.js');fs.copyFileSync(nm+'three/LICENSE',out+'/three.LICENSE.txt');
 let css='';for(const f of['hahmlet','noto-sans-kr']){const d=nm+'@fontsource-variable/'+f;css+=fs.readFileSync(d+'/index.css','utf8');fs.cpSync(d+'/files',out+'/fonts/files',{recursive:true});fs.copyFileSync(d+'/LICENSE',`${out}/fonts/${f}.LICENSE.txt`)}
 fs.writeFileSync(out+'/fonts/fonts.css',css);
