@@ -2,7 +2,7 @@
 // 사용: node test/streets.mjs [도시] [phone]
 import {chromium} from 'playwright';import assert from 'node:assert/strict';
 const [city='seoul',phone]=process.argv.slice(2),U=process.env.URL||'http://localhost:8795',b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const open=async block=>{const c=await b.newContext(phone?{viewport:{width:390,height:700},isMobile:true,hasTouch:true}:{viewport:{width:640,height:400}}),p=await c.newPage(),bad=[];p.on('pageerror',e=>bad.push(e.message));if(block)await p.route('**/assets/**',r=>r.abort());
+const open=async block=>{const c=await b.newContext(phone?{viewport:{width:390,height:700},isMobile:true,hasTouch:true}:{viewport:{width:640,height:400}}),p=await c.newPage(),bad=[];p.on('pageerror',e=>bad.push(e.message));if(!block)p.on('console',m=>{if(m.type()==='warning'&&m.text().includes('건너뜀'))bad.push(m.text())});if(block)await p.route('**/assets/**',r=>r.abort());
 await p.goto(U+'/?preview#'+city);await p.waitForFunction(()=>window.__t,null,{timeout:40000});await p.click('#done');return{p,bad}};
 const info=p=>p.evaluate(()=>({...__t.info(),geo:__t.R.info.memory.geometries,tex:__t.R.info.memory.textures}));
 const roam=p=>p.evaluate(()=>{const[x,y]=__t.me.p;let n=0;for(let a=0;a<6.28;a+=.2)for(let r=1;r<40;r++)if(__t.free(x+Math.cos(a)*r,y+Math.sin(a)*r))n++;return{start:__t.free(x,y),n}});

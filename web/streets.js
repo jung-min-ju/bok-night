@@ -19,9 +19,10 @@ const patch=(m,key,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>key;retu
 const rep=(s,...l)=>{for(const[a,b]of l)s=s.replace(`#include <${a}>`,b);return s};
 
 /* 구운 색, 그늘(ao), 밤빛을 꼭짓점에서 읽는 재질 */
-const baked=(map,lamp)=>patch(new T.MeshLambertMaterial({vertexColors:true,emissive:0xffffff}),'baked'+!!map+!!lamp,s=>{if(map)s.uniforms.at={value:map};
-s.vertexShader=rep('attribute vec3 aL;attribute vec2 aT;varying vec3 vL;varying vec2 vT;\n'+s.vertexShader,['begin_vertex','#include <begin_vertex>\nvL=aL;vT=aT;']);
-s.fragmentShader=rep('varying vec3 vL;varying vec2 vT;uniform sampler2D at;\n'+s.fragmentShader,['color_fragment',`vec3 k=pow(vColor.rgb,vec3(2.2));${map?'vec3 q=texture2D(at,vT).rgb;if(vT.x<1.001)k*=q;':''}diffuseColor.rgb=k*(.12+.88*pow(vColor.a,.7));`],['emissivemap_fragment',`vec3 n=pow(vL,vec3(2.2));totalEmissiveRadiance*=min(n/(1.004-n),vec3(4.))${lamp?'':'*k'};`])});
+/* 눈이 오면 하늘이 보이는 윗면에 쌓인다 (기와, 난간, 소나무, 소품) */
+const SN={value:0},baked=(map,lamp)=>patch(new T.MeshLambertMaterial({vertexColors:true,emissive:0xffffff}),'baked'+!!map+!!lamp,s=>{if(map)s.uniforms.at={value:map};s.uniforms.sn=SN;
+s.vertexShader=rep('attribute vec3 aL;attribute vec2 aT;varying vec3 vL;varying vec2 vT;varying float vU;uniform float sn;\n'+s.vertexShader,['begin_vertex','#include <begin_vertex>\nvL=aL;vT=aT;vU=sn*smoothstep(.2,.65,normalize(mat3(modelMatrix)*normal).y)*smoothstep(.45,.75,color.a);']);
+s.fragmentShader=rep('varying vec3 vL;varying vec2 vT;varying float vU;uniform sampler2D at;\n'+s.fragmentShader,['color_fragment',`vec3 k=pow(vColor.rgb,vec3(2.2));${map?'vec3 q=texture2D(at,vT).rgb;if(vT.x<1.001)k*=q;':''}diffuseColor.rgb=k*(.12+.88*pow(vColor.a,.7));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.93),vU);`],['emissivemap_fragment',`vec3 n=pow(vL,vec3(2.2));totalEmissiveRadiance*=min(n/(1.004-n),vec3(4.))${lamp?'':'*k'};`])});
 const model=(d,m)=>{const g=new T.BufferGeometry,A=(k,a,n,st,norm)=>g.setAttribute(k,st===n?new T.BufferAttribute(a,n,norm):new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,st),n,0,norm));
 A('position',d.p,3,4);A('normal',d.m,3,4,true);A('color',d.c,4,4,true);A('aL',d.l,3,4,true);const t=new Float32Array(d.v*2);for(let i=0;i<t.length;i++)t[i]=d.uv[i]===65535?9:d.uv[i]/65000;g.setAttribute('aT',new T.BufferAttribute(t,2));g.setIndex(new T.BufferAttribute(d.i,1));
 const o=new T.Mesh(g,m);o.scale.setScalar(d.s);o.castShadow=o.receiveShadow=true;return o};
@@ -39,7 +40,7 @@ s.fragmentShader=rep('varying vec3 vF;uniform mediump sampler2DArray wd,wn;\n'+s
 
 /* 바닥: 눈이 와서 바탕색이 밝아지면 무늬를 덮는다. 화면 좌표가 아니라 땅의 자리에 맞춰 무늬를 깐다 */
 const ground=(src,t,m,k,tint=0xffffff)=>{const o=patch(new T.MeshLambertMaterial({depthWrite:false,side:T.DoubleSide}),'ground',s=>{s.uniforms.gt={value:t};s.uniforms.gs={value:1/m};s.uniforms.gk={value:k};s.uniforms.gc={value:new T.Color(tint)};s.vertexShader=rep('varying vec2 vG;\n'+s.vertexShader,['begin_vertex','#include <begin_vertex>\nvG=vec2(position.x,-position.z);']);
-s.fragmentShader=rep('varying vec2 vG;uniform sampler2D gt;uniform float gs,gk;uniform vec3 gc;\n'+s.fragmentShader,['map_fragment','vec3 g1=texture2D(gt,vG*gs).rgb,g2=texture2D(gt,vG.yx*gs*.137+.3).rgb;float sn=smoothstep(.5,.65,diffuse.b)*.85;diffuseColor.rgb*=mix(gc*mix(vec3(1.),g1/.305,gk)*mix(1.,g2.g/.305,.35),vec3(1.),sn);'])});o.color=src.color;now.mats.push(o);return o};
+s.fragmentShader=rep('varying vec2 vG;uniform sampler2D gt;uniform float gs,gk;uniform vec3 gc;\n'+s.fragmentShader,['map_fragment',`vec3 g1=texture2D(gt,vG*gs).rgb,g2=${small?'vec3(.305)':'texture2D(gt,vG.yx*gs*.137+.3).rgb'};float sn=smoothstep(.5,.65,diffuse.b)*.95;diffuseColor.rgb*=mix(gc*mix(vec3(1.),g1/.305,gk)*mix(1.,g2.g/.305,.35),vec3(1.),sn);`])});o.color=src.color;now.mats.push(o);return o};
 
 /* 상호를 지어낸 한글 간판. 실제 가게 이름과 상표는 쓰지 않는다 */
 const WORD='국밥 약국 칼국수 노래연습장 커피 치과 만두 안경 분식 한의원 치킨 당구장 떡집 미용실 서점 호프 빵집 PC방 삼겹살 부동산 스터디카페 꽃집 포장마차 편의점'.split(' '),INK=[['#f4f1e8','#c22d2a'],['#17633f','#fff'],['#f7d24a','#33251c'],['#b5282c','#fff3d6'],['#20304f','#ffe9b0'],['#f3f3f1','#1c5fa8'],['#2b2623','#ffcf7a'],['#e9702c','#fff'],['#ffffff','#1d7a4d'],['#5a2a63','#ffe3f5'],['#0f6f86','#fff'],['#efe3c8','#5b2f1c']];
@@ -81,7 +82,7 @@ for(const b of Object.values(Z)){if(b.w.i.length){const g=b.w.geo();g.setAttribu
 
 /* 바닥: 아스팔트, 보도블록, 화강석 경계, 노란 점자블록, 차선 */
 const rg=new Map;for(const[k,w,,q]of D.s)if(!k&&w>=5){const p=E.ring(q);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/20)),seen=new Set;for(let j=0;j<=n;j++)for(const u of[-9,9])for(const v of[-9,9]){const z=key(a.x+(b.x-a.x)*j/n+u,a.y+(b.y-a.y)*j/n+v);if(!seen.has(z)){seen.add(z);(rg.get(z)||rg.set(z,[]).get(z)).push([q,[a,b],w])}}}}
-const clear=(x,y,q,m=.2)=>!(rg.get(key(x,y))||[]).some(([o,g,w])=>o!==q&&near([x,y],g)[0]<w/2+m),line=(b,p,q,w,m)=>E.along(p,2,0,(x,y,dx,dy)=>{if(clear(x+dx,y+dy,q,m))b.q(x,y,x+dx*2.02,y+dy*2.02,w)}),dash=(b,p,q)=>E.along(p,8,2,(x,y,dx,dy)=>{if(clear(x+dx*1.5,y+dy*1.5,q))b.q(x,y,x+dx*3,y+dy*3,.13)}),swap=new Map([[M.GR,ground(M.GR,as,5,.8)],[M.GS,ground(M.GS,sl,2.4,.85)],[M.GF,ground(M.GS,sl,2.4,.85)],[M.G0,ground(M.G0,sl,3.2,.8,0xf4ece0)],[M.GP,ground(M.GP,as,3,.35,new T.Color(2,1.25,.8))]]),cu=new E.Rib,ta=new E.Rib,ln=new E.Rib,yl=new E.Rib,par=(p,o)=>p.map((e,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:e.x-(b.y-a.y)/l*o,y:e.y+(b.x-a.x)/l*o}});
+const clear=(x,y,q,m=.2)=>!(rg.get(key(x,y))||[]).some(([o,g,w])=>o!==q&&near([x,y],g)[0]<w/2+m),LS=small?5:2/* 휴대폰은 선을 길게 끊어 삼각형을 줄인다 */,line=(b,p,q,w,m)=>E.along(p,LS,0,(x,y,dx,dy)=>{if(clear(x+dx*LS/2,y+dy*LS/2,q,m)&&(!small||clear(x+dx*.5,y+dy*.5,q,m)&&clear(x+dx*4.5,y+dy*4.5,q,m)))b.q(x,y,x+dx*LS*1.01,y+dy*LS*1.01,w)}),dash=(b,p,q)=>E.along(p,8,2,(x,y,dx,dy)=>{if(clear(x+dx*1.5,y+dy*1.5,q))b.q(x,y,x+dx*3,y+dy*3,.13)}),swap=new Map([[M.GR,ground(M.GR,as,5,.8)],[M.GS,ground(M.GS,sl,2.4,.85)],[M.GF,ground(M.GS,sl,2.4,.85)],[M.G0,ground(M.G0,sl,3.2,.8,0xf4ece0)],[M.GP,ground(M.GP,as,3,.35,new T.Color(2.8,1.3,1.15))]]),cu=new E.Rib,ta=new E.Rib,ln=new E.Rib,yl=new E.Rib,par=(p,o)=>p.map((e,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:e.x-(b.y-a.y)/l*o,y:e.y+(b.x-a.x)/l*o}});
 for(const[k,w,,q]of D.s){const p=E.ring(q);if(k===2)E.along(p,1,.3,(x,y,dx,dy)=>ln.q(x,y,x+dx*.5,y+dy*.5,3.8));else if(!k){cu.line(p,w+.5);if(w>=9)for(const z of[-1,1])line(ta,par(p,z*(w/2+1.6)),q,.3,2.6);if(w>=9){for(const o of[-w/6,w/6])dash(ln,par(p,o),q);for(const z of[-1,1])line(yl,par(p,z*(w/2-.35)),q,.12)}else if(w>=5)line(yl,par(p,w/2-.3),q,.12)}await rest()}
 const fm=(h,o)=>{const m=new T.MeshLambertMaterial({color:h,depthWrite:false,side:T.DoubleSide});m.userData.o=o;now.mats.push(m);return m},floor=[[cu,fm(0xb9b6ae,-6.4)],[ta,fm(0xb8994a,-6.7)],[ln,fm(0xe4e2da,-4)],[yl,fm(0xc99a2e,-4)]].filter(([b])=>b.i.length).map(([b,m])=>{const o=E.add(b.geo(),m,FL);o.visible=false;return o});await rest();
 
@@ -96,6 +97,8 @@ for(const[k,w,,q]of D.s)if(k===2){const p=E.ring(q),n=p.length;for(const[a,b]of[
 for(const[k,x,y,r]of W.j.props||[])plus(k,x,y,(r||0)*Math.PI/180);
 if(!W.on)return;
 
+/* 도시의 꾸밈. 못 받아도 거리는 그대로 나온다 */
+let mood=null;if(W.j.scene)try{mood=await(await import(`./${W.j.scene}.js`)).scene({T,E,W,km,put,rest,inside,stone:()=>ground(M.GS,as,2.6,.75,new T.Color(1.75,1.85,2.05))})}catch(e){console.warn('도시 꾸밈을 건너뜀',e)}if(!W.on)return;mood?.(false);
 /* 다 만든 뒤 한 번에 바꾼다 */
 for(const o of[...near0,...G.children.filter(o=>o.isInstancedMesh&&[M.trunkM,M.leafM,M.poleM,M.bulbM].includes(o.material))]){o.removeFromParent();if(o.isInstancedMesh)o.dispose();else o.geometry.dispose()}
 for(const o of FL.children){if(swap.has(o.material))o.material=swap.get(o.material);else if(o.material===M.GL)o.visible=false}for(const o of[...fresh,...floor])o.visible=true;
@@ -106,7 +109,7 @@ if(e){const s=new Sign;for(const[ax,ay,bx,by,l,h,nx,ny,sd]of e){let q=sd%2147483
 if(hi)for(let f=1;f<Math.min(5,(h-4.2)/3.4|0);f++)if(r()<.42/f**.4){const W2=Math.min(w-.6,2.6+r()*2),[x,z]=P(t,.12);s.box(x,4.2+f*3.4-.05,z,dx,-dy,W2,W2/6,.2,flatU(r()*24|0))}}
 if(hi&&h>9)for(const t of l>14?[.7,l/2,l-.7]:[.7,l-.7])if(r()<.62){let y=5.3+r()*.8;const c=1+(r()*3|0);for(let i=0;i<c&&y+3.4<h;i++){const H=2.6+r()*1.1,[x,z]=P(t,.75);s.box(x,y+H/2,z,nx,-ny,H/6+.32,H,.2,tallU(r()*24|0),1);y+=H+.25}}}if(s.i.length)o.push(s.mesh(sg))}
 for(const m of o)G.add(m);live.set(k,o)},all=[...new Set([...prop.keys(),...edge.keys()])].map(k=>[k,...k.split(',').map(v=>(+v+.5)*CELL)]);
-W.tick=()=>{const[x,y]=E.me.p;let b=null,bd=R;/* 휴대폰은 180m보다 먼 나무를 그리지 않는다 */for(const o of woods){const c=o.geometry.boundingSphere.center;o.visible=Math.hypot(c.x-x,c.z+y)<180}for(const[k,X,Y]of all){const d=Math.hypot(X-x,Y-y);if(live.has(k)){if(d>R+50){for(const m of live.get(k)){m.removeFromParent();m.geometry.dispose()}live.delete(k);for(const p of prop.get(k)||[])if(p.i>=0)set(p.i,1)}}else if(d<bd){bd=d;b=k}}if(b)make(b)}}
+W.tick=()=>{SN.value=M.GS.color.b>.75?1:0;mood?.(SN.value>0);const[x,y]=E.me.p;let b=null,bd=R;/* 휴대폰은 140m보다 먼 나무를 그리지 않는다 */for(const o of woods){const c=o.geometry.boundingSphere.center;o.visible=Math.hypot(c.x-x,c.z+y)<140}for(const[k,X,Y]of all){const d=Math.hypot(X-x,Y-y);if(live.has(k)){if(d>R+50){for(const m of live.get(k)){m.removeFromParent();m.geometry.dispose()}live.delete(k);for(const p of prop.get(k)||[])if(p.i>=0)set(p.i,1)}}else if(d<bd){bd=d;b=k}}if(b)make(b)}}
 const CELL=50,key=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
 
 /* 받은 자료를 거리에 놓고, 필요하면 옛 명소와 건물을 뺀다 */
