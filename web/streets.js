@@ -121,4 +121,4 @@ for(const[k,x,y,r=0]of j.props||[]){const z={bus:[3.75,.95],fence:[1.65,.3],benc
 if(j.drop||j.blocks||j.props){E.regrid();for(const m of[E.me,...E.mobs])if(!E.free(...m.p))m.p=E.spot(...m.p)}
 await dress(c,W);if(W.on)W.done=true}catch(e){if(W.on)console.warn('거리 꾸미기를 건너뜀',e)}}
 function leave(){if(!now)return;now.on=false;now.D.b=now.b;for(const m of now.mats)m.dispose();for(const t of now.tex)t.dispose();now=null}
-return{enter,leave,tick:()=>now?.tick?.(),get done(){return!!now?.done}}}
+return{enter,leave,tick:()=>now?.tick?.(),hang:on=>now?.hang?.(on),get done(){return!!now?.done}}}
