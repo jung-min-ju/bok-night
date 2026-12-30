@@ -3,7 +3,20 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 c = City('taipei', (177.5, -240)); c.gz = (170, -212, 170)
 c.start = [177.5, -240, -18]; c.cover = [[[177.5, -240, 110]], [[179, -199, 135]]]
-WALL = [hexc(h) for h in ('#ffffff', '#f3ead9', '#e9d8c4', '#dfe4e2', '#f0d9c8')]
+# 거리 사진(SOURCES.md)에서 본 외벽: 때 묻은 콘크리트, 흰 타일과 회색 타일, 벽돌색과 갈색 타일이 좁은 폭으로 섞인다
+WALL = [hexc(h) for h in ('#b3afa6', '#e4e3dd', '#9a6250', '#9da2a2', '#cdbda3', '#8f7565', '#bcc2bd', '#c79f86', '#d5d3cb', '#a39a8c')]
+OFFICE = [hexc(h) for h in ('#eceae6', '#c6cacd', '#c9b5a6', '#dcd6cb')]
+def fronts(p, z0, z1, i, deco):
+    """긴 벽을 8~13m 폭의 집으로 나누고 집마다 색을 달리한다. 사이에는 옆벽 기둥을 세운다."""
+    k = i * 3
+    for a, b in zip(p, p[1:] + p[:1]):
+        l = math.hypot(b[0] - a[0], b[1] - a[1])
+        if l < .3: continue
+        n = max(1, round(l / 10.5)); T = [0] + [(j + (R.random() - .5) * .35) / n for j in range(1, n)] + [1]; at = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); r = math.atan2(b[1] - a[1], b[0] - a[0])
+        for j in range(n):
+            q = WALL[k % 10]; k += 1 if l > 6 else 0; c.walls('flat', [at(T[j]), at(T[j + 1])], z0, z1, 3.2, 3.4, c=q, open_=True)
+            if deco and l > 5: c.core = False; clutter(at(T[j]), at(T[j + 1]), z0, z1); c.core = True
+            if j and c.dist(*at(T[j])) < 140: c.box('paint', *at(T[j]), z0, .5, .5, z1 - z0 + .9, r, shade(q, .8), skip=(2,))
 def arcade(a, b, h, vi):
     """1층을 2.6m 안으로 들이고 기둥과 가게, 가로 간판을 둔다."""
     l = math.hypot(b[0] - a[0], b[1] - a[1]); ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; nx, ny = uy, -ux; D = 2.6; r = math.atan2(uy, ux)
@@ -23,7 +36,7 @@ def arcade(a, b, h, vi):
             if z + hh > h: continue
             c.box('sign', *P(i * w, .85), z, 1.15, .24, hh, r + math.pi / 2, uv=q, bottom=True); c.light(*P(i * w, 1.1), z - .3, 45, R.choice(['#ff6a50', '#ffd45c', '#7dffb0', '#ffffff', '#ff8ab0']), .4); c.box('paint', *P(i * w, .15), z + hh * .8, .08, .5, .08, r, hexc('#555b5e')); c.box('paint', *P(i * w, .15), z + hh * .2, .08, .5, .08, r, hexc('#555b5e'))
             z += hh + .5; hh = 2.8 + R.random() * 1.8
-            if R.random() < .55 and z + hh < h: q = c.V(vi[0]); vi[0] += 1; c.box('sign', *P(i * w, .7), z, .9, .22, hh, r + math.pi / 2, uv=q, bottom=True)
+            if R.random() < .8 and z + hh < h: q = c.V(vi[0]); vi[0] += 1; c.box('sign', *P(i * w, .7), z, .9, .22, hh, r + math.pi / 2, uv=q, bottom=True)
 def clutter(a, b, z0, z1):
     """창살 상자와 실외기, 차양."""
     l = math.hypot(b[0] - a[0], b[1] - a[1]); ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; nx, ny = uy, -ux; r = math.atan2(uy, ux); k = max(1, round(l / 3.2)); w = l / k; f = max(1, round((z1 - z0) / 3.4)); H = (z1 - z0) / f
@@ -65,35 +78,33 @@ for i, b in enumerate(c.D['b']):
                 c.rect('sign', (X + nx * .1 + math.cos(r) * .5, Y + ny * .1 + math.sin(r) * .5), (X + nx * .1 + math.cos(r) * 5.4, Y + ny * .1 + math.sin(r) * 5.4), .3, 5.6, (s[0], s[2]), (s[1], s[3]))
         c.cap('paint', p, h, hexc('#8d8a80')); continue
     if h <= 4.5: c.extrude('paint', p, 0, h, hexc('#c7c2b4')); c.parapet(p, h, hexc('#6f8f7c'), .4); continue
-    st = 'glass' if h > 90 or i in (285,) else 'office' if h > 52 or (h > 30 and i % 3 == 0) else 'flat'; col = WALL[i % 5] if st == 'flat' else W; z = 4.8 if h > 9 else 0
-    c.walls(st, p, z, h, *((3.2, 3.4) if st == 'flat' else (4.2, 3.6) if st == 'office' else (2.4, 1.9)), n=16 if st == 'glass' else 8, c=col)
+    st = 'glass' if h > 90 or i in (285,) else 'office' if h > 52 or (h > 30 and i % 3 == 0) else 'flat'; col = WALL[i * 3 % 10] if st == 'flat' else OFFICE[i % 4] if st == 'office' else W; z = 4.8 if h > 9 else 0
+    if st == 'flat': fronts(p, z, h, i, d < 130)
+    else: c.walls(st, p, z, h, *((4.2, 3.6) if st == 'office' else (2.4, 1.9)), n=16 if st == 'glass' else 8, c=col)
     for a, e in zip(p, p[1:] + p[:1]):
         l = math.hypot(e[0] - a[0], e[1] - a[1]); m = ((a[0] + e[0]) / 2, (a[1] + e[1]) / 2)
         if z and near and l > 6 and c.road(*m) < 60 and d < 115: c.core = True; arcade(a, e, h, vi); c.core = True
         elif z:
             s = c.Sh(R.randrange(8)); n = max(1, round(l / 5))
             for k in range(n): u = (a[0] + (e[0] - a[0]) * k / n, a[1] + (e[1] - a[1]) * k / n); v = (a[0] + (e[0] - a[0]) * (k + 1) / n, a[1] + (e[1] - a[1]) * (k + 1) / n); c.rect('sign', u, v, 0, z, (s[0], s[2]), (s[1], s[3])) if l > 5 else c.rect('paint', u, v, 0, z, c=shade(col, .7))
-        c.core = False
-        if st == 'flat' and l > 5 and d < 130: clutter(a, e, z, h)
-        c.core = True
     c.cap('paint', p, h, hexc('#8c8f8a')); c.parapet(p, h, shade(col, .8)) if near or h < 60 else None; c.core = False; roof(p, h)
 c.core = True
 # 초록 탑: 밑동 위에 위로 벌어지는 여덟 단
 X, Y = 81, 22
 for q in range(4):
-    a = q * math.pi / 2; C, S = math.cos(a), math.sin(a); c.face('paint', [(X + C * 26.7 - S * math.cos(k * math.pi / 8) * 7.6, Y + S * 26.7 + C * math.cos(k * math.pi / 8) * 7.6, 103 + math.sin(k * math.pi / 8) * 7.6) for k in range(16)], c=hexc('#cfe6dc'), z=2)
+    a = q * math.pi / 2; C, S = math.cos(a), math.sin(a); c.face('paint', [(X + C * 26.7 - S * math.cos(k * math.pi / 8) * 7.6, Y + S * 26.7 + C * math.cos(k * math.pi / 8) * 7.6, 103 + math.sin(k * math.pi / 8) * 7.6) for k in range(16)], c=hexc('#cbd8d6'), z=2)
 def sq(z, r, k=.16): q = r * (1 - k); return [(X + a, Y + b, z) for a, b in ((-q, -r), (q, -r), (q, -q), (r, -q), (r, q), (q, q), (q, r), (-q, r), (-q, q), (-r, q), (-r, -q), (-q, -q))]
 def tier(z0, r0, z1, r1, mat='tower', col=W, v=2):
     A, B = sq(z0, r0), sq(z1, r1)
     for i in range(12):
         j = (i + 1) % 12; w = math.dist(A[i], A[j]); u = max(1, round(w / 4)) / 8; c.face(mat, [A[i], A[j], B[j], B[i]], [(0, 0), (u, 0), (u, v), (0, v)], col, z=2)
-    c.face('paint', B, c=shade(hexc('#6fa396'), .8), z=2)
+    c.face('paint', B, c=shade(hexc('#7f9d9b'), .8), z=2)
 tier(20, 31, 112, 24.5, v=3); z = 112
 for s in range(4):
     a = s * math.pi / 2; C, S = math.cos(a), math.sin(a); f = [(X + C * 26.9 - S * math.cos(k * math.pi / 8) * 6.5, Y + S * 26.9 + C * math.cos(k * math.pi / 8) * 6.5, 103 + math.sin(k * math.pi / 8) * 6.5) for k in range(16)]; c.face('sign', f, [c.Lt(0)[:2]] * 16, z=2)
 for i in range(8):
-    tier(z, 21.5, z + 30.5, 26.3, v=1); tier(z + 30.5, 27, z + 31.6, 27, 'sign', v=0); tier(z + 31.6, 25, z + 33.6, 21.5, 'paint', hexc('#86b8aa'))
-    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): c.box('paint', X + a * 24.6, Y + b * 24.6, z + 26, 2.2, 2.2, 7, 0, hexc('#a9d2c6'))
+    tier(z, 21.5, z + 30.5, 26.3, v=1); tier(z + 30.5, 27, z + 31.6, 27, 'sign', v=0); tier(z + 31.6, 25, z + 33.6, 21.5, 'paint', hexc('#8fabaa'))
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): c.box('paint', X + a * 24.6, Y + b * 24.6, z + 26, 2.2, 2.2, 7, 0, hexc('#afc6c4'))
     z += 33.6
 for r0, r1, h in ((16, 14.5, 18), (12.5, 11, 16), (9, 7.5, 14), (5.5, 4.5, 12)): tier(z, r0, z + h, r1, v=1); tier(z + h, r1 + .6, z + h + .8, r1 + .6, 'sign', v=0); z += h
 c.cyl('sign', X, Y, z, 1.6, .25, 508 - z, 8, uv=c.Lt(0)[:2])
@@ -104,7 +115,7 @@ c.walk_road(140, 4, .22, lambda x, y, r, s: c.stripe(x, y, r, .16, 4.05, hexc('#
 c.walk_road(140, 4, .5, lambda x, y, r, s: c.box('paint', x, y, 0, 4.0, .3, .13, r, hexc('#a7a59c'), skip=(1, 3)) if c.crossing(x, y) > 4 else None)
 ok = lambda x, y, pad=.8: not c.inside(x, y, pad) and c.crossing(x, y) > 4.5 and math.hypot(x - 177.5, y + 240) > 5
 def trees(x, y, r, s):
-    if ok(x, y, 2) and not c.sight(x, y, (81, 22), 13): c.tree(x, y, 6.2, 1.9); c.box('paint', x, y, 0, 1.5, 1.5, .18, r, hexc('#8c887c')); c.block(x, y, .5, .5)
+    if ok(x, y, 2) and not c.sight(x, y, (81, 22), 13) and c.dist(x, y) > 11: c.tree(x, y, 6.2, 1.9); c.box('paint', x, y, 0, 1.5, 1.5, .18, r, hexc('#8c887c')); c.block(x, y, .5, .5)
 c.walk_road(135, 11, 2.4, trees)
 bikes = [0]
 def row(x, y, r, s):
