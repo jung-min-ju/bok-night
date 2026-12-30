@@ -229,7 +229,7 @@ at('lights_fragment_begin','directLight.color *= ( directLight.visible && receiv
 const q=(x,y)=>`texture2DCompare( shadowMap, uv + vec2( ${x}.0, ${y}.0 ) * texelSize, shadowCoord.z )`;
 K.shadowmap_pars_fragment=K.shadowmap_pars_fragment.replace(/(uv -= f \* texelSize;\s*)shadow = \([\s\S]*?\* \( 1\.0 \/ 9\.0 \);/,(_,a)=>a+`float a=${q(-1,-1)},b=${q(2,-1)},c=${q(-1,2)},d=${q(2,2)},e=${q(0,0)},g=${q(1,1)},n=a+b+c+d+e+g;
 if(n<.5||n>5.5)shadow=n>5.5?1.0:0.0;else shadow=(e+g+${q(1,0)}+${q(0,1)}+mix(${q(-1,0)},${q(2,0)},f.x)+mix(${q(-1,1)},${q(2,1)},f.x)+mix(${q(0,-1)},${q(0,2)},f.y)+mix(${q(1,-1)},${q(1,2)},f.y)+mix(mix(a,b,f.x),mix(c,d,f.x),f.y))/9.0;`)}
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,stencil:true});const pace=PC.default(()=>size());R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,stencil:true});const pace=PC.default();R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 /* 가려질 바닥과 하늘을 칠하지 않도록 건물, 하늘, 바닥, 사람 차례로 그린다. 신발 밑창이 바닥에 묻히지 않게 사람(renderOrder 1)은 바닥 뒤에 그린다 */
 const turnOf=o=>o===0?0:o>0?3:o<=-20?1:2,inOrder=(a,b)=>turnOf(a.renderOrder)-turnOf(b.renderOrder)||a.renderOrder-b.renderOrder||a.material.id-b.material.id||a.z-b.z||a.id-b.id;R.setOpaqueSort(inOrder);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wz=WZ?.weather(T,{small,calm});
@@ -528,7 +528,7 @@ near.sort((a,b)=>a.d-b.d).forEach((o,i)=>{let v=!edit&&i<12&&o.d<35;if(v){nv2.se
 let noteT=0;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>$('note').hidden=true,5000)};
 const soon=()=>[...C].filter(c=>c.at+36e5>Date.now()).sort((a,b)=>a.at-b.at)[0]||C[1];
 
-function size(){const w=innerWidth,h=innerHeight,q0=PC.ratio(w,h,devicePixelRatio,small)*pace.k;if(R.getPixelRatio()!==q0)R.setPixelRatio(q0);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?70:58;const ph=w<=640;if(edit){const pw=ph?0:Math.min(400,w*.44),q=ph?h*.56:0;cam.setViewOffset(w,h,pw/2,q/2,w,h)}else cam.setViewOffset(w,h,0,h*(ph?.06:.085),w,h);cam.updateProjectionMatrix();R.getDrawingBufferSize(wat.uniforms.v.value);RT.setSize(wat.uniforms.v.value.x>>1,wat.uniforms.v.value.y>>1)}
+function size(){const w=innerWidth,h=innerHeight;if(R.getPixelRatio()!==PC.ratio(devicePixelRatio,small))R.setPixelRatio(PC.ratio(devicePixelRatio,small));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?70:58;const ph=w<=640;if(edit){const pw=ph?0:Math.min(400,w*.44),q=ph?h*.56:0;cam.setViewOffset(w,h,pw/2,q/2,w,h)}else cam.setViewOffset(w,h,0,h*(ph?.06:.085),w,h);cam.updateProjectionMatrix();R.getDrawingBufferSize(wat.uniforms.v.value);RT.setSize(wat.uniforms.v.value.x>>1,wat.uniforms.v.value.y>>1)}
 /* 셰이더를 나란히 준비할 수 있는 브라우저에서만 기다린다. 아니면 어차피 그릴 때 만든다 */const ready3=g=>R.extensions.has('KHR_parallel_shader_compile')?R.compileAsync(g,cam,S):0;
 /* 새로 받은 거리를 화면에 넣기 전에 셰이더와 그림을 미리 올린다. 넣는 순간 1초쯤 멈추던 것을 막는다. 5초가 지나면 그냥 넣는다 */
 const warm=async g=>{const t=new Set;g.traverse(o=>{for(const m of[o.material].flat())if(m)for(const v of Object.values(m))if(v?.isTexture&&v.image)t.add(v)});let late=false;await Promise.race([new Promise(f=>setTimeout(f,5000)).then(()=>late=true),(async()=>{for(const v of t){if(late)return;R.initTexture(v);await new Promise(f=>setTimeout(f,4))}await ready3(g)})()]).catch(e=>console.warn(e))};
@@ -635,13 +635,13 @@ const r=R.getPixelRatio(),a=R.autoClear,sa=R.shadowMap.autoUpdate;R.autoClear=fa
 R.state.buffers.depth.setMask(true);R.state.buffers.stencil.setMask(255);R.clear(false,true,true);R.render(q,o);R.render(S,c);
 R.setScissorTest(false);R.setViewport(0,0,W/r,H/r);R.autoClear=a;R.shadowMap.autoUpdate=sa}};return p})();
 
-/* 느린 기기에서는 해상도를 단계별로 낮추고, 그림자와 물에 비친 모습은 두 장면에 한 번만 그린다 (pace.js) */
+/* 느린 기기에서는 그림자와 물에 비친 모습을 두 장면에 한 번만 그린다. 해상도는 낮추지 않는다 (pace.js) */
 let even=false;
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;return a+d*k};
 /* 건물에 가려 물이 안 보이면 반사 화면을 그리지 않는다. 0.2초마다 시야를 훑는다 */
 let odd=false,wetAt=-1e9,wetNow=true;/* 카메라가 건물 안에 있을 수 있다. 그 건물을 벗어난 뒤부터 가린 것으로 친다 */function seesWater(ms){if(ms-wetAt<200)return wetNow;wetAt=ms;wetNow=false;const e=cam.position,half=Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect)+.08,yaw=Math.PI/2+cam.rotation.y;for(let i=0;i<=40&&!wetNow;i++){const a=yaw+(i/20-1)*half,dx=Math.cos(a),dy=Math.sin(a);let out=false;for(let d=1;;d+=1){const x=e.x+dx*d,y=-e.z+dy*d;if(Math.max(Math.abs(x),Math.abs(y))>D.r-4){wetNow=true;break}const v=cell(x,y);if(v===2){wetNow=true;break}if(v!==1)out=true;else if(out&&d>8)break}}return wetNow}
 /* 첫 장면이 그려지면 로딩 그림을 치운다 */let ready=()=>{ready=null;document.body.classList.remove('load');const l=$('load');l.classList.add('bye');setTimeout(()=>l.remove(),450)};
-R.setAnimationLoop(ms=>{/* 둘레를 한 번 더 그리는 동안의 속도로 해상도를 낮추지 않는다. 0시 화면은 오래 서서 보므로 그때는 낮춘다 */if(!peek.k||shown)pace.step(ms-last,document.hidden);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sec=ms/1000;U.t.value=wat.uniforms.t.value=calm?0:sec;
+R.setAnimationLoop(ms=>{/* 둘레를 한 번 더 그리는 동안의 속도로는 판단하지 않는다. 0시 화면은 오래 서서 보므로 그때는 살핀다 */if(!peek.k||shown)pace.step(ms-last,document.hidden);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sec=ms/1000;U.t.value=wat.uniforms.t.value=calm?0:sec;
 /* 걷기 */
 steer(dt);/* 톡 누른 바닥까지 걸어간다. 손으로 움직이면 멈춘다 */let gx=0,gy=0;if(me.to){const X=me.to[0]-me.p[0],Y=me.to[1]-me.p[1],D=Math.hypot(X,Y);if(D<.25||edit||mv.x||mv.y||key.size)me.to=null;else{const h=Math.atan2(X,Y)-me.yaw,g=Math.min(1,.35+D*.5);gx=Math.sin(h)*g;gy=Math.cos(h)*g;/* 막혀서 못 가면 그만둔다 */if(D<me.toD-.05){me.toD=D;me.toT=0}else if((me.toT+=dt)>.8)me.to=null}}goal.visible=!!me.to;if(me.to&&!calm)goal.scale.setScalar(1+Math.sin(sec*6)*.12);
 let x=gx+mv.x+(key.has('r')?1:0)-(key.has('l')?1:0),y=gy+mv.y+(key.has('u')?1:0)-(key.has('d')?1:0);if(edit||wish?.locked)x=y=0;const l=Math.min(1,Math.hypot(x,y)),sp0=(key.has('run')||Math.hypot(mv.x,mv.y)>.92?7.5:me.to&&Math.hypot(me.to[0]-me.p[0],me.to[1]-me.p[1])>9?5.5:3)*l;me.v+=(sp0-me.v)*Math.min(1,dt*9);
