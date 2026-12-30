@@ -14,7 +14,7 @@ a.close();await p.waitForFunction(()=>!/자리가 나면/.test(document.querySel
 (async()=>{/* 2. 목록에 없는 옷 번호. 시드니(여름옷)와 서울(겨울옷) */
 for(const city of['sydney','seoul']){const p=await open(BASE,city),n=()=>p.evaluate(()=>document.querySelectorAll('.tag').length);await p.waitForTimeout(2500);const n0=await n();
 const w=await con(BASE,city);let sent=0;for(let i=0;i<6;i++)for(const v of[-1,6,99,1e9,.5,'0',null,'__proto__',{a:1},[0],true]){const l=[0,0,0,0,0,0];l[i]=v;hi(w,l);sent++;await wait(130)}
-for(const l of[null,'x',{},[],[0,0,0,0,0],[0,0,0,0,0,0,0]]){hi(w,l);sent++;await wait(130)}await wait(600);assert.equal(await n(),n0,'이상한 옷이 보였다');
-const ok=w.readyState===1?w:await con(BASE,city);for(const l of[[3,4,3,3,5,3],[1,1,1,1,1,1],[2,2,2,2,2,2],[0,0,0,0,0,0]]){hi(ok,l);await wait(500);assert.equal(await n(),n0+1)}
+for(const l of[null,'x',{},[],[0,0,0,0,0],[0,0,0,0,0,0,0,0]]){hi(w,l);sent++;await wait(130)}await wait(600);assert.equal(await n(),n0,'이상한 옷이 보였다');
+const ok=w.readyState===1?w:await con(BASE,city);for(const l of[[5,4,3,3,5,3,1],[3,4,3,3,5,3],[1,1,1,1,1,1],[2,2,2,2,2,2],[0,0,0,0,0,0]]){hi(ok,l);await wait(500);assert.equal(await n(),n0+1)}
 await p.screenshot({path:`${OUT}/look-${city}.png`});assert.deepEqual(p.e,[]);console.log(city,'이상한 옷 번호',sent,'가지는 안 보이고, 맞는 번호는 보임. 오류 없음. 연결',w.readyState===1?'유지':'끊김');ok.close();w.close();await p.context().close()}})()]);
 await b.close();

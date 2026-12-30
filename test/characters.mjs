@@ -1,0 +1,12 @@
+// 캐릭터를 앞, 비스듬히, 옆, 뒤에서 한 장에 그린다: BASE=http://localhost:8788 CITY=seoul OUT=/tmp/c.png node test/characters.mjs 'hair=bob' 'hair=long,acc=beanie'
+import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
+const BASE=process.env.BASE||'http://localhost:8790',OUT=process.env.OUT||'/tmp/characters.png',HEAD=!!process.env.HEAD;
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1500,height:600}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(BASE+'/?preview#'+(process.env.CITY||'seoul'));await p.waitForFunction(()=>window.__t?.me.o,null,{timeout:60000});await p.waitForTimeout(2500);
+const list=process.argv.slice(2),shots=[];
+for(const s of list){for(const e of s.split(',')){const[k,v]=e.split('=');await p.evaluate(([k,v])=>document.querySelector(`#opts [data-k="${k}"][data-v="${v}"]`).click(),[k,v])}
+shots.push(await p.evaluate(async HEAD=>{const T=await import(new URL('three.module.min.js',location.href)),{me,R}=__t,o=me.o.clone();o.position.set(0,0,0);const s=new T.Scene;s.background=new T.Color(0x8fa3bd);s.add(new T.HemisphereLight(0xffffff,0x8090a0,2.2));const l=new T.DirectionalLight(0xffffff,2);l.position.set(2,4,5);s.add(l,o);
+const w=HEAD?300:240,h=HEAD?300:400,c=new T.PerspectiveCamera(HEAD?16:28,w/h,.1,50),t=new T.WebGLRenderTarget(w,h,{samples:4,colorSpace:T.SRGBColorSpace}),out=document.createElement('canvas');out.width=w*5;out.height=h;const x=out.getContext('2d');
+[0,.6,1.57,2.5,3.14].forEach((a,i)=>{c.position.set(Math.sin(a)*4.2,HEAD?1.75:1.2,Math.cos(a)*4.2);c.lookAt(0,HEAD?1.55:.95,0);R.setRenderTarget(t);R.render(s,c);const d=new Uint8Array(w*h*4);R.readRenderTargetPixels(t,0,0,w,h,d);R.setRenderTarget(null);const im=x.createImageData(w,h);for(let r=0;r<h;r++)for(let q=0;q<w*4;q++){const v=d[(h-1-r)*w*4+q]/255;im.data[r*w*4+q]=q%4===3?255:255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)}x.putImageData(im,i*w,0)});t.dispose();return out.toDataURL()},HEAD))}
+assert.deepEqual(errs,[]);await p.goto('about:blank');await p.setContent('<body style="margin:0;font:14px sans-serif">'+shots.map((u,i)=>`<div>${list[i]}</div><img src="${u}" style="display:block">`).join(''));fs.writeFileSync(OUT,await p.locator('body').screenshot());await b.close();
