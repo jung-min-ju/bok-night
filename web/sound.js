@@ -71,6 +71,8 @@ export default function createSound() {
     wave() { play('wave', t => { tone(784, 784, t, .004, .1, .22, 'triangle'); tone(1047, 1047, t + .11, .004, .1, .34, 'triangle'); }); },
     /* 춤: 몸이 흔들리는 박자(0.483초)에 맞춘 짧은 가락 */
     dance() { play('dance', t => { const b = Math.PI / 6.5; [0, 4, 7, 9, 7, 4, 2, 4, 7, 12, 9, 7].forEach((n, i) => { const a = t + i * b; tone(130, 48, a, .003, i % 2 ? .12 : .24, .13); hiss('highpass', 6500, 6000, .6, a + b / 2, .002, .045, .05); const f = 392 * 2 ** (n / 12); tone(f, f, a, .004, .085, .26, 'triangle'); if (i % 4 === 3) tone(f * 1.5, f * 1.5, a + b / 2, .004, .05, .2, 'triangle'); }); }); },
+    /* 복주머니: 이어 모을수록 음이 올라간다. gold 황금 복주머니가 나타남, got 그것을 주움 */
+    luck(k) { play('luck', t => { const up = k === 'got' ? [0, 4, 7, 12, 16] : k === 'gold' ? [7, 12] : [[0, 2, 4, 7, 9][k - 1] || 0]; up.forEach((n, i) => { const f = 784 * 2 ** (n / 12), v = k === 'gold' ? .05 : .11; tone(f, f, t + i * .08, .004, v, .22); tone(f * 2, f * 2, t + i * .08, .002, v * .3, .12); }); }); },
     toss() { play('toss', t => hiss('bandpass', 500, 1900, 1.4, t + .26, .08, .16, .16)); },
     splat(d, wet) { play(wet ? 'splash' : 'splat', t => { const v = .6 / (1 + d * .12); hiss('lowpass', wet ? 3600 : 1500, wet ? 500 : 260, .8, t, .002, v, wet ? .26 : .13); if (wet) for (let i = 0; i < 4; i++) tone(700 + Math.random() * 700, 1500 + Math.random() * 900, t + .03 + i * .045, .004, v * .16, .05); else tone(190, 80, t, .002, v * .7, .08); }); },
     /* 불꽃 막대: 들고 있는 동안 치직거린다. 끝나면 스르르 멎는다 */
