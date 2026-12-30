@@ -120,12 +120,12 @@ def chalet():
     for i in range(26): t = i/25; bushx = -1.8+3.6*t; spark(k, bushx, -1.585, 2.31, .07, R.choice(['#2f5a36', '#3b6a3e']), 0)
     k.box(0, -1.5, 2.45, 1.7, .06, .36, '#7a1f22', .3); return k
 
-def garland(L=28, sag=1.6, n=34, col='#ffdca0', star=True):
+def garland(L=28, sag=1.6, n=34, col='#ffdca0', star=((0, 1.0), (-.22, .7), (.22, .7))):
     """길을 가로지르는 전구 줄. 가운데에 별"""
     k = Kit(3); z = lambda t: -sag*4*t*(1-t); P = [(0, -L/2+L*i/16, z(i/16)) for i in range(17)]; k.tube(P, .018, '#2a2c30', 3)
     for i in range(1, n): t = i/n; spark(k, 0, -L/2+L*t, z(t)-.1, .075, col)
     if star:
-        for s, q in ((0, 1.0), (-L*.22, .7), (L*.22, .7)):
-            t = (s+L/2)/L; c = z(t)-q*.95; pts = [((q if i % 2 == 0 else q*.4)*math.sin(i*math.pi/5), (q if i % 2 == 0 else q*.4)*math.cos(i*math.pi/5)) for i in range(10)]
+        for s, q in star:
+            s *= L; t = (s+L/2)/L; c = z(t)-q*.95; pts = [((q if i % 2 == 0 else q*.4)*math.sin(i*math.pi/5), (q if i % 2 == 0 else q*.4)*math.cos(i*math.pi/5)) for i in range(10)]
             for a, b in zip(pts, pts[1:]+pts[:1]): k.beam((0, s+a[0], c+a[1]), (0, s+b[0], c+b[1]), .07, .07, '#fff0c8', 1)
     return k

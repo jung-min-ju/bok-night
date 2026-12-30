@@ -23,4 +23,4 @@ def shoot(city, name, fn, px=(192, 384)):
     i = r+'/info.json'; I = json.load(open(i)); I.setdefault('imps', {})[name] = dict(w=round(w, 2), h=round(h, 2)); json.dump(I, open(i, 'w'), separators=(',', ':'))
 if __name__ == '__main__':
     M = importlib.import_module(sys.argv[1])
-    for n in sys.argv[2:]: shoot(sys.argv[1], n, getattr(M, n))
+    for n in sys.argv[2:]: shoot(sys.argv[1], n, getattr(M, 'imp_'+n, None) or getattr(M, n))

@@ -30,6 +30,12 @@ class Kit:
         v = [(x-a, y-b, z), (x+a, y-b, z), (x+a, y+b, z), (x-a, y+b, z), (x-A, y-B, z+h), (x+A, y-B, z+h), (x+A, y+B, z+h), (x-A, y+B, z+h)]
         for n, q in (('d', (3, 2, 1, 0)), ('u', (4, 5, 6, 7)), ('s', (0, 1, 5, 4)), ('e', (1, 2, 6, 5)), ('n', (2, 3, 7, 6)), ('w', (3, 0, 4, 7))):
             if n not in skip: s.face([v[i] for i in q], col, glow)
+    def text(s, x, y, z, t, size, col, glow=0):
+        """-y 쪽에서 읽히는 납작한 글자. 가운데 x, 밑줄 z"""
+        c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.size = size; c.align_x = 'CENTER'; c.resolution_u = 1; o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
+        me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = [(x+v.co.x, y, z+v.co.y) for v in me.vertices]
+        for f in me.polygons: s.face([V[i] for i in f.vertices], col, glow)
+        bpy.data.objects.remove(o)
     def lathe(s, prof, col, x=0, y=0, n=12, glow=0, smooth=True, ph=0):
         for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
             l = math.hypot(z1-z0, r1-r0) or 1; nr, nz = (z1-z0)/l, (r0-r1)/l

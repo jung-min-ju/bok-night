@@ -12,9 +12,9 @@ def rail(f, x0, x1, z, h, y, col='#23262b'):
 
 def haussmann(alt=0):
     f = Facade(4, 3.0, [dict(h=4.8, k='g'), dict(h=3.5, k='f'), dict(h=3.4, k='f'), dict(h=3.4, k='f'), dict(h=3.6, k='t')], seed=5+alt); r = random.Random(11+alt); W = f.W
-    N = [['CAFÉ', 'BRASSERIE', 'BOULANGERIE', 'LIBRAIRIE'], ['PARFUMERIE', 'CHOCOLATS', 'CINÉMA', 'FLEURS']][alt]; A = [['#8e1f26', '#7a1a22', '#c99a3a', '#1f3b34'], ['#1d2430', '#4a2c22', '#8e1f26', '#2c4a3a']][alt]
+    N = [['CAFÉ', 'BRASSERIE', 'PARFUMERIE', 'CHOCOLATS'], ['JOAILLIER', 'COUTURE', 'PARFUMS', 'MAROQUINERIE']][alt]; A = [['#8e1f26', '#7a1a22', '#b98a34', '#1f3b34'], ['#14171f', '#b98a34', '#14171f', '#7a1a22']][alt]
     for i in range(4):
-        x = i*3; f.wall(x, x+3, 0, 4.8, [(x+.22, x+2.78, .05, 3.7)], S2 if not alt else '#d9cdb2'); f.shop(x+.3, x+2.7, .5, 3.05, r, [['bar', 'bar', 'goods', 'books'], ['goods', 'goods', 'books', 'flowers']][alt][i], frame=A[i]); f.b(x+.22, x+2.78, 0, .5, .15, .4, A[i]); f.b(x+.15, x+2.85, 3.1, 3.72, .02, .3, A[i]); f.text(x+1.5, 3.4, N[i], .36, '#f7e6bd', .95, -.02)
+        x = i*3; f.wall(x, x+3, 0, 4.8, [(x+.22, x+2.78, .05, 3.7)], S2 if not alt else '#d9cdb2'); f.shop(x+.3, x+2.7, .5, 3.05, r, [['bar', 'bar', 'goods', 'goods'], ['goods', 'fashion', 'goods', 'fashion']][alt][i], frame=A[i], e=62, warm='#ffe2b4', **(dict(wall='#c9a05a') if alt else {})); f.b(x+.22, x+2.78, 0, .5, .15, .4, A[i]); f.b(x+.15, x+2.85, 3.1, 3.72, .02, .3, A[i]); f.text(x+1.5, 3.4, N[i], .36, '#f7e6bd', .95, -.02)
         f.b(x-.16, x+.16, 0, 4.4, -.1, .1, S)
         if i % 2 == 0 and not alt:
             for q in range(6): f.b(x+.2+q*.433, x+.2+q*.433+.217, 2.5, 3.08, -.75, -.7, A[i]); f.b(x+.2+q*.433+.217, x+.2+q*.433+.433, 2.5, 3.08, -.75, -.7, '#efe3c6')
@@ -38,6 +38,12 @@ def haussmann(alt=0):
     for i in range(4):
         x = i*3; a, b = x+.95, x+2.05; f.b(a-.16, a, z+.2, z+2.6, -.1, .4, S3); f.b(b, b+.16, z+.2, z+2.6, -.1, .4, S3); f.b(a-.24, b+.24, z+2.6, z+2.82, -.2, .4, S3); f.b(a-.1, b+.1, z+2.82, z+2.98, -.12, .4, '#5d6874'); f.pane(a, b, z+.4, z+2.6, r, y=.1, on=.4, mull=1, trans=1, frame='#efe8d8')
     rail(f, 0, W, z+.0, .85, -.5)
+    # 연말 장식: 기둥마다 세로로 드리운 금빛 전구 줄, 층마다 늘어진 줄
+    for i in range(4):
+        x = i*3
+        for u in (-.42, 0, .42):
+            for j in range(62 if u == 0 else 46): f.b(x+u-.028+(f.W if x+u < 0 else 0), x+u+.028+(f.W if x+u < 0 else 0), 14.9-j*.16, 14.9-j*.16+.055, -.36, -.3, '#ffdc9a', 1)
+        for j in range(25): t = j/24; q = x+.42+t*2.16; f.b(q-.03, q+.03, 4.36-.42*(1-(2*t-1)**2), 4.42-.42*(1-(2*t-1)**2), -.42, -.36, '#fff0c8', 1)
     return f, dict(first=0, slope=1.5, ledges=[dict(at='g', d=.75, h=.2, c='#dfd0ac'), dict(at='t', d=.85, h=.34, c='#e6d9b8'), dict(at=3, d=.28, h=.18, c='#dfd0ac')], tints=['#ffffff', '#fbf3e4', '#f1ebe0', '#fff6e6'], roof='#66717d', flood=[(i*3+.0, 5.2, 26, '#ffcf96') for i in range(4)])
 
 WALLS = dict(haussmann=haussmann, boulevard=lambda: haussmann(1))
@@ -107,7 +113,7 @@ def lamp_low():
     for x, z in ((-.85, 5.5), (.85, 5.5), (0, 5.95)): k.lathe([(.12, z), (.29, z+.7)], '#ffe2a8', x, 0, 4, 1, False); k.lathe([(.33, z+.72), (0, z+1.2)], D, x, 0, 4, 0, False)
     k.box(0, 0, 5.3, 1.8, .06, .06, D); return k
 
-def tree(lights=90, twigs=470):
+def tree(lights=110, twigs=430, wrap=110):
     """네모로 다듬은 가로수에 연말 전구"""
     k = Kit(8); B = '#6a5c4c'; k.lathe([(.24, 0), (.17, .5), (.14, 3.4), (.09, 8.5)], B, n=7); W, D, Z0, Z1 = 1.75, 1.75, 3.1, 11.2
     for i in range(12): z = 3+i*.6; a = i*2.4; k.tube([(0, 0, z), (math.cos(a)*W*.9, math.sin(a)*D*.9, z+1.1)], .04, B, 4)
@@ -116,7 +122,9 @@ def tree(lights=90, twigs=470):
         side = k.r.randrange(5); u, v = k.r.uniform(-1, 1), k.r.random(); z = Z0+(Z1-Z0)*v; e = k.r.uniform(.8, 1.02); p = [(u*W, -D*e, z), (W*e, u*D, z), (u*W, D*e, z), (-W*e, u*D, z), (u*W, k.r.uniform(-1, 1)*D, Z1*k.r.uniform(.95, 1.01))][side]
         s = k.r.uniform(.2, .34); a = k.r.uniform(0, 6.3); d = (math.cos(a)*s, math.sin(a)*s); c = k.r.choice(['#7b6a43', '#8a7446', '#6b6238', '#9a7c42', '#5f5c38']); f = [(p[0]-d[0], p[1]-d[1], p[2]-s*.7), (p[0]+d[0], p[1]+d[1], p[2]-s*.4), (p[0]+d[1]*.4, p[1]-d[0]*.4, p[2]+s)]; k.face(f, c); k.face(f[::-1], c)
     for i in range(lights): s = k.r.choice([(1, 0), (-1, 0), (0, 1), (0, -1)]); u = k.r.uniform(-1, 1); spark(k, s[0]*W+(u*W if not s[0] else 0), s[1]*D+(u*D if not s[1] else 0), k.r.uniform(Z0, Z1), .06, k.r.choice(['#ffdf9e', '#ffd080', '#fff0cc']))
+    for i in range(wrap): a = i*.62; spark(k, math.cos(a)*(.27-.0009*i), math.sin(a)*(.27-.0009*i), .3+i*.026, .032, '#ffdf9e')   # 줄기를 감은 전구
     return k
+
 def tree_low():
     k = Kit(8); k.lathe([(.22, 0), (.14, 3.4)], '#6a5c4c', n=4); k.box(0, 0, 3.1, 3.5, 3.5, 8.1, '#71633f', .1)
     for i in range(16): s = [(1, 0), (-1, 0), (0, 1), (0, -1)][i % 4]; u = k.r.uniform(-1, 1); z = k.r.uniform(3.3, 11); p = (s[0]*1.8+(u*1.7 if not s[0] else 0), s[1]*1.8+(u*1.7 if not s[1] else 0)); spark(k, *p, z, .1, '#ffdf9e')
@@ -153,6 +161,18 @@ def bench():
     for x in (-.75, .75): k.box(x, .02, 0, .07, .5, .92, '#1c332a', td=.25)
     return k
 
+def plaque():
+    """거리 이름판: 초록 테두리의 파란 판을 두 기둥에 세웠다. 양쪽에서 읽힌다"""
+    k = Kit(); G = '#1c3a2c'
+    for x in (-1.75, 1.75): k.cyl(x, 0, 0, .06, 3.55, G, n=8); k.cyl(x, 0, 0, .14, .5, G, n=8); k.ball(x, 0, 3.6, .11, '#d9b65a', .5, 8, 6)
+    k.box(0, 0, 2.3, 3.4, .1, 1.05, '#2c6b48', .12); k.box(0, 0, 2.38, 3.22, .13, .89, '#1b3f8f', .3)
+    for s in (0, 1):
+        q = k.at(0, 0, 0, rz=s*math.pi); q.text(0, -.075, 2.98, 'AVENUE DES', .2, '#ffffff', .75); q.text(0, -.075, 2.63, 'CHAMPS-ÉLYSÉES', .36, '#ffffff', .85)
+    for i in range(23): k.ball(-1.76+i*.16, 0, 3.42, .032, '#ffe2a4', 1, 5, 4)
+    return k
+
+imp_tree = lambda: tree(330, 430, 160)   # 멀리서는 전구가 촘촘해야 빛나 보인다
+
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
-    export({'arc': (arc(), dict(dist=5, big=3.6, up=ARC)), 'lamp': (lamp(), None), 'lamp~': (lamp_low(), None), 'tree': (tree(), dict(dist=1.5, rays=8)), 'tree~': (tree_low(), None), 'morris': (morris(), {}), 'cafe': (cafe(), dict(dist=1)), 'kiosk': (kiosk(), dict(dist=2)), 'bench': (bench(), dict(dist=1)), 'box': (planter('box', '#3b4a42'), dict(dist=1)), 'flower': (planter('flower', '#6f6a60', 1.3, .7, .5), dict(dist=1)), 'pigeon': (bird(), None), 'chalet': (chalet(), dict(dist=1.5)), 'string': (garland(28), None), 'barrier': (barrier(), None), 'bollard': (bollard(), None), 'bin': (bin_(), None)}, here+'/../../web/assets/paris/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
+    export({'arc': (arc(), dict(dist=5, big=3.6, up=ARC)), 'lamp': (lamp(), None), 'lamp~': (lamp_low(), None), 'tree': (tree(), dict(dist=1.5, rays=8)), 'tree~': (tree_low(), None), 'morris': (morris(), {}), 'cafe': (cafe(), dict(dist=1)), 'kiosk': (kiosk(), dict(dist=2)), 'bench': (bench(), dict(dist=1)), 'box': (planter('box', '#3b4a42'), dict(dist=1)), 'flower': (planter('flower', '#6f6a60', 1.3, .7, .5), dict(dist=1)), 'pigeon': (bird(), None), 'chalet': (chalet(), dict(dist=1.5)), 'string': (garland(28, star=((-.3, .95), (.3, .95))), None), 'barrier': (barrier(), None), 'bollard': (bollard(), None), 'bin': (bin_(), None), 'plaque': (plaque(), None)}, here+'/../../web/assets/paris/kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
