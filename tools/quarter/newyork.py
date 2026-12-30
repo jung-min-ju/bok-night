@@ -6,7 +6,7 @@ from facade import Facade
 
 def shops(f, r, n, w, h, wall, N, A):
     for i in range(n):
-        x = i*w; f.wall(x, x+w, 0, h, [(x+.25, x+w-.25, 0, h-1.5)], wall); f.pane(x+.25, x+w-.25, .35, h-1.6, r, on=1, mull=2, trans=1, frame='#2a2c30', cur=0, warm=('#fff0d0', '#ffe2b0', '#e6f0ff')); f.b(x+.1, x+w-.1, h-1.5, h-.35, -.35, .2, A[i], .3); f.text(x+w/2, h-.92, N[i], .62 if len(N[i]) < 7 else .46, '#fff6d8', 1, -.38)
+        x = i*w; f.wall(x, x+w, 0, h, [(x+.25, x+w-.25, 0, h-1.5)], wall); f.shop(x+.25, x+w-.25, .35, h-1.6, r, dict(PIZZA='bar', DELI='goods', SOUVENIRS='goods', DINER='bar', THEATRE='fashion', BAGELS='bar', RECORDS='books', TICKETS='fashion', CAMERAS='goods').get(N[i], 'goods'), mull=2, warm=('#ffe0b0', '#fff0dc', '#ffd8a0')[i % 3], e=46); f.b(x+.1, x+w-.1, h-1.5, h-.35, -.35, .2, A[i], .3); f.text(x+w/2, h-.92, N[i], .62 if len(N[i]) < 7 else .46, '#fff6d8', 1, -.38)
         for j in range(int(w/.3)): f.b(x+.18+j*.3, x+.26+j*.3, h-1.62, h-1.54, -.4, -.3, '#ffe9a8', 1)
 
 def brick():
@@ -151,6 +151,26 @@ def subway():
     for i in range(8): k.box(0, -2+i*.28, .03, 2.05, .2, .02, k.r.choice(['#6d6d69', '#5c5c58']))
     k.box(0, -2.2, 2.0, 2.1, .08, .5, '#15171a'); text(k, 'SUBWAY', 0, -2.26, 2.25, .34, '#ffffff', 1); return k
 
+def stack():
+    """길 위의 주황색 증기 굴뚝"""
+    k = Kit(); [k.lathe([(.36, .15+i*.42), (.36, .57+i*.42)], '#e8622a' if i % 2 == 0 else '#f3f1ea', n=16, glow=.06) for i in range(7)]; k.lathe([(.5, 0), (.5, .15), (.36, .15)], '#e8622a', n=16); k.lathe([(.36, 3.09), (.3, 3.09), (.3, 2.6)], '#2a2a2c', n=16); return k
+def saw():
+    """행사 때 쓰는 파란 나무 가로대"""
+    k = Kit(); k.box(0, 0, .78, 3.4, .05, .24, '#2b5fa8'); text(k, 'HAPPY NEW YEAR', 0, -.03, .9, .17, '#ffffff'); text(k, 'HAPPY NEW YEAR', 0, .03, .9, .17, '#ffffff', 0, math.pi)
+    for x in (-1.25, 1.25):
+        for s in (-1, 1): k.beam((x, s*.32, 0), (x, s*.03, 1.0), .07, .05, '#d8d2c2')
+    return k
+def stand():
+    """신문과 기념품 가판대"""
+    k = Kit(6); D = '#2b3238'; R = k.r; k.box(0, 0, 0, 4, 2, .14, '#50555a'); k.box(0, .9, .14, 3.9, .1, 2.5, D); [k.box(s*1.92, 0, .14, .1, 1.9, 2.5, D) for s in (-1, 1)]; k.box(0, 0, 2.64, 4.5, 2.6, .16, D); k.box(0, .8, .9, 3.6, .05, 1.65, '#ffe6bc', .6); k.box(0, -.75, .14, 3.7, .5, .85, '#3c444b'); C = ['#c9413a', '#e7b84a', '#2f5d8a', '#efe4cc', '#7b3f6b', '#3c7d64', '#f2f2ee', '#d97a3a']
+    for i in range(15): k.box(-1.7+i*.243, -.72, .99, .2, .42, R.uniform(.03, .1), R.choice(C), .3)
+    for j in range(3):
+        for i in range(14): k.box(-1.62+i*.25, .72, 1.15+j*.45, .2, .06, .32, R.choice(C), .4)
+    for i in range(12): k.box(-1.98, -.75+i*.14, 1.2+(i % 2)*.4, .05, .12, .34, R.choice(C), .2); k.box(1.98, -.75+i*.14, 1.2+(i % 2)*.4, .05, .12, .34, R.choice(C), .2)
+    k.box(0, -1.3, 2.36, 4.4, .06, .44, '#16304f', .3); text(k, 'NEWS   SNACKS   GIFTS', 0, -1.34, 2.58, .27, '#fff2c8', 1); [spark(k, -2.1+i*.3, -1.28, 2.3, .04, '#ffe9b0') for i in range(15)]; return k
+def mail():
+    k = Kit(); B = '#27457f'; k.box(0, 0, .14, .55, .5, .85, B); [k.box(a*.22, b*.2, 0, .05, .05, .14, B) for a in (-1, 1) for b in (-1, 1)]; k.at(0, 0, .99, ry=math.pi/2).cyl(0, 0, -.275, .25, .55, B, n=14); return k
+
 def seats():
     """광장의 빨간 의자와 탁자"""
     k = Kit(); R = '#c4202c'
@@ -168,4 +188,4 @@ def tree(d=4):
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); o = here+'/../../web/assets/newyork/'; boards(o+'boards.webp')
     export({'ots': (ots(), None), 'ball': (ball(), None), 'steps': (steps(), None), 'taxi': (car('#f2b11a', sign='#fff6d8', tall=1.05), dict(dist=1.5)), 'sedan': (car('#1d2126'), dict(dist=1.5)), 'suv': (car('#c9cdd0', tall=1.2), dict(dist=1.5)), 'signal': (signal(), None), 'cobra': (cobra(), None), 'cobra~': (cobra_low(), None),
-            'hydrant': (hydrant(), None), 'tank': (tank(), None), 'cart': (cart(), dict(dist=1)), 'subway': (subway(), dict(dist=1)), 'seats': (seats(), dict(dist=1)), 'tree': (tree(), None), 'tree~': (tree(1), None)}, o+'kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)
+            'hydrant': (hydrant(), None), 'stack': (stack(), None), 'saw': (saw(), None), 'stand': (stand(), dict(dist=1.5)), 'box': (planter('box', '#4b4f54', 1.6, .8, .7), dict(dist=1)), 'pigeon': (bird(), None), 'bin': (bin_(), None), 'mail': (mail(), None), 'barrier': (barrier(), None), 'tank': (tank(), None), 'cart': (cart(), dict(dist=1)), 'subway': (subway(), dict(dist=1)), 'seats': (seats(), dict(dist=1)), 'tree': (tree(), None), 'tree~': (tree(1), None)}, o+'kit.bin', sys.argv[1] if len(sys.argv) > 1 else None)

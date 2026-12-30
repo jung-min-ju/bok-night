@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
 def hexc(h):
-    if isinstance(h, str): h = int(h.lstrip('#'), 16)
+    if isinstance(h, str): h = h.lstrip('#'); h = int(h if len(h) == 6 else ''.join(c*2 for c in h), 16)
     f = lambda v: (v/255/12.92) if v/255 <= .04045 else ((v/255+.055)/1.055)**2.4
     return (f(h >> 16 & 255), f(h >> 8 & 255), f(h & 255))
 
@@ -96,19 +96,56 @@ def ao(faces, rays=20, dist=6, ground=True):
         out.append(row)
     return out
 
+def split(faces, big):
+    """큰 면을 나눈다. 점마다 빛을 구우므로 점이 있어야 빛이 번진다"""
+    out = []; Q = list(faces)
+    while Q:
+        P, c, g, N = Q.pop(); n = len(P)
+        if not .02 < (g if not isinstance(g, list) else 0) < .9 or n not in (3, 4): out.append((P, c, g, N)); continue
+        L = [(P[i]-P[(i+1) % n]).length for i in range(n)]; i = max(range(n), key=lambda j: L[j])
+        if L[i] <= big: out.append((P, c, g, N)); continue
+        at = lambda A, a, b, t=.5: A[a % n].lerp(A[b % n], t)
+        if n == 4: m, o = at(P, i, i+1), at(P, i+2, i+3); R = [([P[i], m, o, P[(i+3) % 4]], [i, None, None, i+3]), ([m, P[(i+1) % 4], P[(i+2) % 4], o], [None, i+1, i+2, None])]
+        else: m = at(P, i, i+1); R = [([P[i], m, P[(i+2) % 3]], None), ([m, P[(i+1) % 3], P[(i+2) % 3]], None)]
+        for q, _ in R: Q.append((q, c, g, None if N is None else [N[0]]*len(q)))
+    return out
+
+def uplight(faces, lamps, amb=.16):
+    """아래에서 비추는 조명을 점마다 굽는다. lamps: (x, y, z, 세기, 닿는 거리). 빛은 0~1로 돌려준다"""
+    V, F = [], []
+    for P, *_ in faces: F.append(list(range(len(V), len(V)+len(P)))); V += P
+    B = BVHTree.FromPolygons(V, F); memo = {}; out = []
+    for P, c, g, N in faces:
+        if not .02 < g < .9: out.append([g]*len(P)); continue
+        n0 = (P[1]-P[0]).cross(P[2]-P[0]); n0 = n0.normalized() if n0.length > 1e-9 else Vector((0, 0, 1)); mid = sum(P, Vector())/len(P); row = []
+        for i, p in enumerate(P):
+            n = N[i] if N else n0; k = (round(p.x, 1), round(p.y, 1), round(p.z, 1), round(n.x, 1), round(n.y, 1), round(n.z, 1))
+            if k not in memo:
+                o = p.lerp(mid, .08)+n*.06; e = 0
+                for x, y, z, w, far in lamps:
+                    d = Vector((x, y, z))-o; l = d.length; d.normalize(); co = n.dot(d)
+                    if co <= 0 or l > far*3: continue
+                    if B.ray_cast(o, d, l-.4)[0] is None: e += w*(.25+.75*co)/(1+(l/far)**2)
+                memo[k] = min(.89, amb+e)
+            row.append(memo[k]*(g/.6 if g < .6 else 1))
+        out.append(row)
+    return out
+
 def export(kits, path, blend=None):
     """kits: {이름: (Kit, ao 설정 또는 None)}"""
     H, blob = [], b''
     for name, (k, opt) in kits.items():
-        A = ao(k.f, **opt) if opt is not None else [[1]*len(f[0]) for f in k.f]
+        opt = dict(opt) if opt is not None else None; up = opt.pop('up', None) if opt else None
+        if up: k.f = split(k.f, opt.pop('big', 3))
+        A = ao(k.f, **opt) if opt is not None else [[1]*len(f[0]) for f in k.f]; U = uplight(k.f, up) if up else [[f[2]]*len(f[0]) for f in k.f]
         s = max(max(abs(c) for p in f[0] for c in p) for f in k.f); idx, vs, ii = {}, [], []
-        for (P, c, g, N), a in zip(k.f, A):
+        for (P, c, g, N), a, u in zip(k.f, A, U):
             n0 = (P[1]-P[0]).cross(P[2]-P[0])
             if n0.length < 1e-10 and len(P) > 3: n0 = (P[2]-P[0]).cross(P[3]-P[0])
             n0 = n0.normalized() if n0.length > 1e-12 else Vector((0, 0, 1)); q = []
             for i, p in enumerate(P):
-                n = N[i] if N else n0; z = max(0, min(1, a[i] if g < .5 else 1)); srgb = lambda v: v
-                key = tuple(round(v/s*32767) for v in (p.x, p.z, -p.y))+(0,)+tuple(round(v*127) for v in (n.x, n.z, -n.y))+(0,)+tuple(min(255, round(max(0, v*z)*255)) for v in c)+(round(min(1, g)*255),)
+                n = N[i] if N else n0; z = max(0, min(1, a[i] if g < .9 else 1)); srgb = lambda v: v
+                key = tuple(round(v/s*32767) for v in (p.x, p.z, -p.y))+(0,)+tuple(round(v*127) for v in (n.x, n.z, -n.y))+(0,)+tuple(min(255, round(max(0, v*z)*255)) for v in c)+(round(min(1, u[i])*255),)
                 if key not in idx: idx[key] = len(vs); vs.append(key)
                 q.append(idx[key])
             for j in range(1, len(q)-1):
