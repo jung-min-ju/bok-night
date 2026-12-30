@@ -61,7 +61,7 @@ float g=fract(sin(floor(w.w)*12.98+h.x*78.2)*43758.5),m=mix(1.,g*g*g*3.4*(1.-abs
 gl_FragColor=vec4(v*i*k*m+v*exp(-d*30.)*.6*k*m,1.);
 #include <colorspace_fragment>
 }`}));obj.frustumCulled=false;obj.visible=false;const v2=new T.Vector2;
-obj.onBeforeRender=(R,_,cam)=>{const rt=R.getRenderTarget();U.px.value=1.5/(cam.projectionMatrix.elements[5]*(rt?rt.height:R.getDrawingBufferSize(v2).y)/2);obj.material.uniformsNeedUpdate=true};S.add(obj);
+obj.onBeforeRender=(R,_,cam)=>{const rt=R.getRenderTarget();U.px.value=1.5/(cam.projectionMatrix.elements[5]*(cam.userData.tall||1)*(rt?rt.height:R.getDrawingBufferSize(v2).y)/2);obj.material.uniformsNeedUpdate=true};S.add(obj);
 
 let head=0,mark=0,count=0,end=0,clock=0,flashAt=-9,flashes=[];
 /* 별 하나. p: life 수명, k 공기 저항, g 중력, len 꼬리(초), size 굵기, c d 색, tw 깜빡임, glit 꼬리의 불티, sw 색이 바뀌는 때, fade 사라지기 시작하는 때, hold 머무는 시간 */
