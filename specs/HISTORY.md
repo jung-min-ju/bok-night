@@ -20,7 +20,7 @@
 | 기온, D-day, 시점 고정 | `78012fa` 12/30 17:27 | `78012fa` 12/30 17:27 | 같은 커밋 |
 | 캐릭터 꾸미기 | `092c389` 12/30 17:46 | `092c389` 12/30 17:46 | 같은 커밋 ④ |
 | 파리 빛, 뉴욕 밝기, 시드니 배 (BD-8~10) | `faa8437` 12/30 17:51 | `faa8437` 12/30 17:51 | 같은 커밋 ④ |
-| 편하게 걷고 둘러보기 (MV-4~7, HP, LD) | `c78f77f` 12/30 18:24 | 아직 없음 | **먼저.** 확인 대기 |
+| 편하게 걷고 둘러보기 (MV-4~7, HP, LD) | `c78f77f` 12/30 18:24 | `a9638a1` 12/30 18:47 | **먼저.** 확인 18:42 |
 
 - ① 커밋 시각만 보면 명세가 먼저지만 그렇지 않다. 명세를 쓸 때 이미 만들고 있었고, 만들던 코드가 늦게 커밋됐다. 같은 커밋의 `specs/README.md`에도 "구현이 시작된 뒤에 썼다"고 적었다.
 - ② 안내 한 줄만 해당한다. 하늘을 톡 눌러 쏘는 기능 자체는 결정 전에 만들어져 있었고, 제품 주인이 12월 30일에 그 방식을 골랐다.
@@ -44,7 +44,8 @@
 | [play.md](play.md) | `772672e`, `c329fed` | `test/play.mjs`, `attack.mjs` | 없음 |
 | [weather.md](weather.md) | `78171fd` | `test/weather.mjs`, `rules.test.mjs` | 없음 |
 | [sound.md](sound.md) | `70944b4` | `test/sound.mjs` | SO-3 (사람이 듣기) |
-| [move.md](move.md) | `70944b4` | `test/move.mjs` | MV-3 (실제 기기) |
+| [move.md](move.md) | `70944b4`, `a9638a1`, `2f9128e` | `test/move.mjs`, `camera.mjs` | MV-3 (실제 기기) |
+| [first-visit.md](first-visit.md) | `938a98d`, `a504880`, `49b55e0` | `test/first.mjs`, `quiet.mjs` | 실제 휴대폰 |
 | [streets.md](streets.md) | `42294b1`, `cd5a5f4`, `85f205e`, `5b49a80`, `8f10ace` | `test/streets.mjs`, `quarter.mjs`, `district.mjs` | SR-1 (만들지 않은 사람이 보기), 일부 도시의 SR-5 |
 | [backdrop.md](backdrop.md) | `7ba6d07`, `b8a56ac`, `a08a659`, `faa8437` | 위와 같음, `test/boats.mjs` | 서울 BD-1 일부 |
 | [character.md](character.md) | `092c389`, `3f32c53` | `test/characters.mjs`, `pair.mjs` | 실제 휴대폰, iOS Safari, Firefox |
