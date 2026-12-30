@@ -7,6 +7,7 @@
 | 0시 불꽃놀이 | [fireworks.md](fireworks.md) | 배포함 |
 | 화면 글자 숨기기 | [screen-text.md](screen-text.md) | 배포함 |
 | 기다리며 놀기 | [play.md](play.md) | 배포함 |
+| 소원 빌기 | [wish.md](wish.md) | 확인 대기 |
 | 실제 날씨 | [weather.md](weather.md) | 배포함 |
 | 소리 | [sound.md](sound.md) | 배포함 |
 | 걷기와 둘러보기 | [move.md](move.md) | 배포함 |
