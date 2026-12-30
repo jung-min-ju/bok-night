@@ -76,7 +76,7 @@ thousand(o){const n=Math.max(4,Math.round(11*Math.sqrt(dens)*(o.few||1)));ball(n
 const names=Object.keys(KINDS);
 
 const rise=(x,z,h,t,c,size)=>{const k=1.3,v=h*k/(1-Math.exp(-k*RISE));star(x,0,z,0,v,0,{t:t-RISE,life:RISE,k,g:0,size,tail:12,len:.3,glow:.7},c)};
-const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*1.3,.2);flashes.push([o.t,o.c,kind,o]);if(o.rise!==false)ear?.('rise',o)};
+const shell=(kind,o)=>{o={few:1,rn:Math.random,c:GOLD,d:W,...o};if(o.rise!==false)rise(o.x,o.z,o.y,o.t,GOLD,Math.max(.8,o.r*.03));KINDS[kind](o);add(o.x,o.y,o.z,0,0,0,{t:o.t,life:.7,k:1,g:0},o.c,o.c,0,o.r*(o.soft?.5:1.3),.2);flashes.push([o.t,o.c,kind,o]);if(o.rise!==false)ear?.('rise',o)};
 /* 땅에서 부채꼴로 쏘는 혜성. a는 기울기 */
 const comet=(x,z,rx,rz,a,h,t,c)=>{const k=1,q=h*1.35;star(x,2,z,rx*Math.sin(a)*q,Math.cos(a)*q,rz*Math.sin(a)*q,{t,life:1.9,k,g:12,size:h*.028,tail:14,len:.45,glow:.8},c,GOLD)};
 
@@ -132,7 +132,8 @@ fragmentShader:`varying vec3 v;void main(){gl_FragColor=vec4(v,1.);
 /* 컨페티가 내리는 때: 회마다 21초부터 58초까지 */
 const rainOn=(p)=>{const c=Math.floor(p/CYCLE),q=p-c*CYCLE;return p>=0&&p<LENGTH&&q>=21&&q<80?q-21:-1};
 
-const one=(x,z,h,r,few,colors,mine)=>{const F=colors.map(hex),k=names[Math.random()*names.length|0];shell(k,{x,z,y:h,r,few,t:clock+RISE*.8,c:F[Math.random()*3|0],d:PAL[Math.random()*8|0],rise:true,mine})};
+/* 피날레 동안에는 하늘이 이미 가득하다. 모두가 쏴도 한곳이 번쩍이지 않게 옆 사람 것은 드물게, 내 것은 별을 줄여 부드럽게 쏜다 */let busy=false,otherAt=-9;
+const one=(x,z,h,r,few,colors,mine)=>{if(busy){if(!mine){if(Math.abs(clock-otherAt)<1)return;otherAt=clock}few*=.6}const F=colors.map(hex),k=names[Math.random()*names.length|0];shell(k,{x,z,y:h,r,few,t:clock+RISE*.8,c:F[Math.random()*3|0],d:PAL[Math.random()*8|0],rise:true,mine,soft:busy})};
 const wipe=()=>{data.fill(0);count=N;mark=head=0;end=0;flashAt=-9;flashes.length=0;upload();obj.visible=false},clear=()=>{wipe();key='';paper.visible=false};
 return{obj,paper,one,
 clear,
@@ -141,7 +142,7 @@ drawing:p=>p>=-11&&p<LENGTH-RISE&&(p<0||(p+RISE)%CYCLE<21),
 frame(now,past,id,colors,view,eye){
 /* 며칠 켜 둔 화면에서도 매끄럽게: 시각은 32비트로 넘기므로, 하늘이 비었을 때 기준을 새로 잡는다 */if(!obj.visible&&now-base>300&&now-base>=end){wipe();base=now}
 /* 시계가 뒤로 고쳐지면 지나친 순서를 다시 맞춘다 */if(id===was[0]&&past<was[1]-.5)clear();was=[id,past];
-const sec=now-base;clock=sec;U.t.value=sec;
+const sec=now-base;clock=sec;{const q=past%CYCLE;busy=past>=0&&past<LENGTH&&q>18&&q<38}U.t.value=sec;
 if(past>=-11&&past<LENGTH){const n=Math.min(LENGTH/CYCLE-1,Math.max(0,Math.floor((past+RISE+.2)/CYCLE))),p=past-n*CYCLE,k=id+n;if(k!==key){key=k;script=plan(id,colors,seeded(n*7919+id.length*31+id.charCodeAt(0)),n);next=0}
 let v=null;while(next<script.length&&script[next][0]<=p){const[t,f,late]=script[next++];if(p-t<late)f(v||(v=view()),sec-(p-t))}}
 const c=rainOn(past);paper.visible=c>=0;if(c>=0){CU.t.value=c;CU.stop.value=37;CU.eye.value.copy(eye)}
