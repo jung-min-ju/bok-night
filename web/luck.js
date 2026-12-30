@@ -6,7 +6,7 @@ const COMBO = 3.5, MOST = 5, PULL = 2.4, FAR = 50, GOLD_FOR = 30, KEY = 'newyear
 /* 분마다 같은 난수: 같은 도시에 있는 모두에게 황금 복주머니가 같은 자리에 나온다 */
 const seeded = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-export default function createLuck({ T, S, dot, calm, small, me, free, start, now, city, off, snd, note, buzz, el }) {
+export default function createLuck({ T, S, dot, calm, small, me, free, start, now, city, off, snd, note, buzz, el, wished, grow }) {
   const g = new T.Group(), v = new T.Vector3(), q = new T.Object3D(), color = new T.Color();
   S.add(g);
 
@@ -86,17 +86,20 @@ export default function createLuck({ T, S, dot, calm, small, me, free, start, no
   /* 숫자 칸 */
   const num = el.querySelector('b'), times = el.querySelector('.x'), cities = el.querySelector('small'), arrow = el.querySelector('.to'), bar = el.querySelector('i');
   let combo = 0, comboAt = -1e9, clock = 0, run = null, turned = null;
-  const show = () => { num.textContent = my.n.toLocaleString(); times.textContent = combo > 1 ? '×' + combo : ''; cities.textContent = my.c.length ? `도시 ${my.c.length}/8` : ''; };
+  /* 이만큼 모일 때마다 내 소원 별이 한 단계 커진다 (web/wish.js) */
+  const LEVELS = [30, 100, 250, 500, 1000], level = () => LEVELS.filter(k => my.n >= k).length;
+  const show = () => { num.textContent = my.n.toLocaleString(); times.textContent = combo > 1 ? '×' + combo : ''; cities.textContent = `소원 별 ${level()}/5`; };
   function pick(i) {
     const s = slots[i], big = i === GOLD;
     slots[i] = null;
     combo = clock - comboAt < COMBO ? Math.min(MOST, combo + 1) : 1; comboAt = clock;
     load();
-    if (!my.n) note('끊기지 않고 이어 모으면 최대 5배까지 쌓여요');
-    my.n += big ? 10 : combo;
-    if (big) { const id = city().id; taken = id + minute; if (!my.c.includes(id)) my.c.push(id); }
+    if (!my.n) note('복주머니를 모으면 내 소원 별이 커져요');
+    const was = level(); my.n += big ? 10 : combo;
+    if (big) { const id = city().id; taken = id + minute; if (!my.c.includes(id)) { my.c.push(id); note(`도시 도장 ${my.c.length}/8`); } }
     save(); show();
-    pop(me.p[0], 1.3, -me.p[1], big ? 50 : 9 + combo * 2); snd()?.luck(big ? 'got' : combo); buzz(big ? 30 : 8);
+    if (level() > was) { grow(); note(wished() ? (level() === 5 ? '내 소원 별이 가장 커졌어요! 0시에 크게 터져요' : '내 소원 별이 더 커졌어요. 0시에 더 크게 터져요') : '소원 별이 커질 힘이 모였어요. 소원을 빌어 보세요'); }
+    pop(me.p[0], 1.3, -me.p[1], big ? 50 : 9 + combo * 2); snd()?.luck(big || level() > was ? 'got' : combo); buzz(big ? 30 : 8);
     run?.cancel(); run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: COMBO * 1000, fill: 'forwards' });
     if (!calm) num.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220 });
   }
@@ -132,5 +135,5 @@ export default function createLuck({ T, S, dot, calm, small, me, free, start, no
   /* 도시에 들어올 때: 새로 놓는다 */
   function enter() { slots.fill(null); misses = 0; first = true; minute = -1; }
   show(); enter();
-  return { g, step, enter, my, slots, GOLD, get combo() { return combo; } };
+  return { g, get level() { return level(); }, step, enter, my, slots, GOLD, get combo() { return combo; } };
 }
