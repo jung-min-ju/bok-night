@@ -14,7 +14,7 @@ const ao=new Uint8Array(m.buffer,m.byteOffset,v*4);for(let j=0;j<v;j++)c[j*4+3]=
 
 export function streets(E){const{T,S,small}=E,V=T.Vector3;let now=null;
 const lit=(m,e)=>{m.userData.e=e;m.emissiveIntensity=e*E.night;E.lit.push(m);now.mats.push(m);return m};
-const tex=async(u,rep)=>{const t=new T.Texture(await img(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=small?2:4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;now?.tex.push(t);return t};
+const tex=async(u,rep)=>{const t=new T.Texture(await img(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=small?2:8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;now?.tex.push(t);return t};
 const patch=(m,key,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>key;return m};
 const rep=(s,...l)=>{for(const[a,b]of l)s=s.replace(`#include <${a}>`,b);return s};
 
@@ -32,7 +32,7 @@ const g=new T.BufferGeometry;for(const[w,b,s,z]of[['position',p,3],['normal',q,3
 
 /* 외벽: 다섯 가지 무늬를 한 재질로 (낮, 밤) */
 async function wall(){const z=small?512:1024,arr=async n=>{const i=await img(`${KIT}wall-${n}-${z}.webp`),k=document.createElement('canvas');k.width=z;k.height=z*5;const g=k.getContext('2d',{willReadFrequently:true});for(let j=0;j<5;j++){g.setTransform(1,0,0,-1,0,(j+1)*z);g.drawImage(i,0,j*z,z,z,0,0,z,z)}
-const t=new T.DataArrayTexture(new Uint8Array(g.getImageData(0,0,z,z*5).data.buffer),z,z,5);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=small?2:4;t.needsUpdate=true;k.width=1;now.tex.push(t);return t};
+const t=new T.DataArrayTexture(new Uint8Array(g.getImageData(0,0,z,z*5).data.buffer),z,z,5);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=small?2:8;t.needsUpdate=true;k.width=1;now.tex.push(t);return t};
 const d=await arr('d');await rest();const n=await arr('n');return lit(patch(new T.MeshLambertMaterial({vertexColors:true,emissive:0xffffff}),'wall',s=>{s.uniforms.wd={value:d};s.uniforms.wn={value:n};
 s.vertexShader=rep('attribute float aF;varying vec3 vF;\n'+s.vertexShader,['begin_vertex','#include <begin_vertex>\nvF=vec3(uv,aF);']);
 s.fragmentShader=rep('varying vec3 vF;uniform mediump sampler2DArray wd,wn;\n'+s.fragmentShader,['map_fragment','vec3 f3=vec3(vF.xy,floor(vF.z+.5));diffuseColor.rgb*=texture(wd,f3).rgb;'],['emissivemap_fragment','totalEmissiveRadiance*=texture(wn,f3).rgb;'])}),1.15)}
@@ -86,8 +86,8 @@ for(const[k,w,,q]of D.s){const p=E.ring(q);if(k===2)E.along(p,1,.3,(x,y,dx,dy)=>
 const fm=(h,o)=>{const m=new T.MeshLambertMaterial({color:h,depthWrite:false,side:T.DoubleSide});m.userData.o=o;now.mats.push(m);return m},floor=[[cu,fm(0xb9b6ae,-6.4)],[ta,fm(0xb8994a,-6.7)],[ln,fm(0xe4e2da,-4)],[yl,fm(0xc99a2e,-4)]].filter(([b])=>b.i.length).map(([b,m])=>{const o=E.add(b.geo(),m,FL);o.visible=false;return o});await rest();
 
 /* 겨울나무: 엇갈린 판 두 장, 밤에는 가지에 작은 전구 */
-const tm=lit(patch(new T.MeshLambertMaterial({map:tr,alphaTest:.35,side:T.DoubleSide,emissive:0xffb45c}),'tree',s=>{s.fragmentShader=rep(s.fragmentShader,['emissivemap_fragment','vec2 tc=vMapUv*vec2(46.,46.),ti=floor(tc);float th=fract(sin(dot(ti,vec2(12.98,78.23)))*43758.5);totalEmissiveRadiance*=min(emissive.r*.5,1.)*step(.8,th)*smoothstep(.42,.12,length(fract(tc)-.5))*step(.18,vMapUv.y);'])}),2.2),tz={};
-for(const[x,y,s,r]of E.LM.trees){const b=tz[E.zone(x,y)]??=new Sign,w=4.2*s,h=8.4*s;for(const a of[r,r+Math.PI/2]){const X=Math.cos(a)*w,Y=Math.sin(a)*w;b.q([x-X,0,-y-Y],[x+X,0,-y+Y],[x+X,h,-y+Y],[x-X,h,-y-Y],[0,1,0],[0,0,1,1])}}for(const b of Object.values(tz)){const o=b.mesh(tm);o.castShadow=true;put(o)}
+const tm=lit(patch(new T.MeshLambertMaterial({map:tr,alphaTest:.35,side:T.DoubleSide,emissive:0xffb45c}),'tree',s=>{s.fragmentShader=rep(s.fragmentShader,['emissivemap_fragment','vec2 tc=vMapUv*vec2(46.,46.),ti=floor(tc);float th=fract(sin(dot(ti,vec2(12.98,78.23)))*43758.5);totalEmissiveRadiance*=min(emissive.r*.5,1.)*step(.8,th)*smoothstep(.42,.12,length(fract(tc)-.5))*step(.18,vMapUv.y);'])}),2.2),tz={},woods=[];
+for(const[x,y,s,r]of E.LM.trees){const b=tz[small?key(x,y):E.zone(x,y)]??=new Sign,w=4.2*s,h=8.4*s;for(const a of[r,r+Math.PI/2]){const X=Math.cos(a)*w,Y=Math.sin(a)*w;b.q([x-X,0,-y-Y],[x+X,0,-y+Y],[x+X,h,-y+Y],[x-X,h,-y-Y],[0,1,0],[0,0,1,1])}}for(const b of Object.values(tz)){const o=b.mesh(tm);o.castShadow=true;put(o);if(small){o.geometry.computeBoundingSphere();woods.push(o)}}
 
 /* 가로등: 멀리서는 막대, 가까이에서는 모델 */
 const far=(()=>{const a=new T.BoxGeometry(.14,6.6,.14).translate(0,3.3,0).toNonIndexed(),b=new T.BoxGeometry(.24,.12,.6).translate(0,6.6,1.6).toNonIndexed(),g=new T.BufferGeometry,j=(k,n)=>{const f=new Float32Array(72*n);f.set(a.attributes[k].array);f.set(b.attributes[k].array,36*n);return f};g.setAttribute('position',new T.BufferAttribute(j('position',3),3));g.setAttribute('normal',new T.BufferAttribute(j('normal',3),3));const c=new Float32Array(288),l=new Float32Array(216);for(let i=0;i<72;i++){c.set([.24,.26,.28,1],i*4);if(i>35)l.set([.75,.66,.45],i*3)}g.setAttribute('color',new T.BufferAttribute(c,4));g.setAttribute('aL',new T.BufferAttribute(l,3));g.setAttribute('aT',new T.BufferAttribute(new Float32Array(144).fill(9),2));return g})(),wide=D.s.filter(s=>!s[0]).map(s=>E.ring(s[3])),LA=E.LM.lamps.map(([x,y])=>{let d=1e9,o;for(const q of wide){const r=near([x,y],q);if(r[0]<d)[d,o]=r}return{x,y,r:o?Math.atan2(o[0]-x,y-o[1]):0}}),lm=new T.InstancedMesh(far,km,Math.max(1,LA.length)),M4=new T.Matrix4,set=(i,on)=>{const e=LA[i];M4.makeRotationY(e.r).scale(new V(on,on,on)).setPosition(e.x,0,-e.y);lm.setMatrixAt(i,M4);lm.instanceMatrix.needsUpdate=true};lm.count=LA.length;lm.frustumCulled=false;LA.forEach((_,i)=>set(i,1));put(lm);
@@ -106,7 +106,7 @@ if(e){const s=new Sign;for(const[ax,ay,bx,by,l,h,nx,ny,sd]of e){let q=sd%2147483
 if(hi)for(let f=1;f<Math.min(5,(h-4.2)/3.4|0);f++)if(r()<.42/f**.4){const W2=Math.min(w-.6,2.6+r()*2),[x,z]=P(t,.12);s.box(x,4.2+f*3.4-.05,z,dx,-dy,W2,W2/6,.2,flatU(r()*24|0))}}
 if(hi&&h>9)for(const t of l>14?[.7,l/2,l-.7]:[.7,l-.7])if(r()<.62){let y=5.3+r()*.8;const c=1+(r()*3|0);for(let i=0;i<c&&y+3.4<h;i++){const H=2.6+r()*1.1,[x,z]=P(t,.75);s.box(x,y+H/2,z,nx,-ny,H/6+.32,H,.2,tallU(r()*24|0),1);y+=H+.25}}}if(s.i.length)o.push(s.mesh(sg))}
 for(const m of o)G.add(m);live.set(k,o)},all=[...new Set([...prop.keys(),...edge.keys()])].map(k=>[k,...k.split(',').map(v=>(+v+.5)*CELL)]);
-W.tick=()=>{const[x,y]=E.me.p;let b=null,bd=R;for(const[k,X,Y]of all){const d=Math.hypot(X-x,Y-y);if(live.has(k)){if(d>R+50){for(const m of live.get(k)){m.removeFromParent();m.geometry.dispose()}live.delete(k);for(const p of prop.get(k)||[])if(p.i>=0)set(p.i,1)}}else if(d<bd){bd=d;b=k}}if(b)make(b)}}
+W.tick=()=>{const[x,y]=E.me.p;let b=null,bd=R;/* 휴대폰은 180m보다 먼 나무를 그리지 않는다 */for(const o of woods){const c=o.geometry.boundingSphere.center;o.visible=Math.hypot(c.x-x,c.z+y)<180}for(const[k,X,Y]of all){const d=Math.hypot(X-x,Y-y);if(live.has(k)){if(d>R+50){for(const m of live.get(k)){m.removeFromParent();m.geometry.dispose()}live.delete(k);for(const p of prop.get(k)||[])if(p.i>=0)set(p.i,1)}}else if(d<bd){bd=d;b=k}}if(b)make(b)}}
 const CELL=50,key=(x,y)=>Math.floor(x/CELL)+','+Math.floor(y/CELL);
 
 /* 받은 자료를 거리에 놓고, 필요하면 옛 명소와 건물을 뺀다 */
