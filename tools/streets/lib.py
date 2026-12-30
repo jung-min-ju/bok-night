@@ -180,8 +180,8 @@ class City:
     SLAT = (.501, .003, .749, .122); CLOCK = (.7505, .0005, .8745, .1245)
     def lit(s, x, y, z, w, d, h, i=0, r=0): s.box('sign', x, y, z, w, d, h, r, uv=s.Lt(i), bottom=True)
     # --- 건물 ---
-    def walls(s, mat, p, z0, z1, bay=3.2, fl=3.4, n=8, c=W, off=None):
-        for a, b in zip(p, p[1:] + p[:1]):
+    def walls(s, mat, p, z0, z1, bay=3.2, fl=3.4, n=8, c=W, off=None, open_=False):
+        for a, b in [p] if open_ else zip(p, p[1:] + p[:1]):
             l = math.hypot(b[0] - a[0], b[1] - a[1])
             if l < .3: continue
             k = max(1, round(l / bay)); f = max(1, round((z1 - z0) / fl)); o = R.randrange(n) / n; v = R.randrange(n) / n if off is None else off
@@ -438,5 +438,5 @@ class City:
                 im = Image.open(f'{TEX}/{k}.png'); im = im if k.startswith('leaf') else im.convert('RGB')
                 if k.endswith('_e') and 'sign' not in k: im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
                 im.save(f'{out}/{k}.webp', quality=72 if 'sign' in k else 58, method=6, **({'exact': True} if k.startswith('leaf') else {})); size += os.path.getsize(f'{out}/{k}.webp')
-        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks, farBlocks=s.far_blocks, cover=s.cover, glow=s.glows), open(f'{out}/street.json', 'w'), separators=(',', ':'))
+        json.dump(dict(own=True, district=s.id, start=getattr(s, 'start', None), keepLand=getattr(s, 'keep', False), **({} if getattr(s, 'park', True) else {'noPark': 1}), put=[], drop=[s.within(pts(s.D['b'][i][1])) for i in sorted(set(s.hide))], blocks=s.blocks, farBlocks=s.far_blocks, cover=s.cover, glow=s.glows), open(f'{out}/street.json', 'w'), separators=(',', ':'))
         print(s.id, 'textures', size // 1024, 'KB  json', os.path.getsize(f'{out}/street.json') // 1024, 'KB  total', sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out)) // 1024, 'KB', 'hide', len(set(s.hide)), 'blocks', len(s.blocks), round(time.time() - t0), 's')
