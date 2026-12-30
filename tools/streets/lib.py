@@ -160,7 +160,7 @@ class City:
         return False
     def dist(s, x, y): return math.hypot(x - s.spawn[0], y - s.spawn[1])
     def stripe(s, x, y, r, w, l, c):
-        C, S = math.cos(r), math.sin(r); s.face('line', [(x + a * C - b * S, y + a * S + b * C, .005) for a, b in ((-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2))], c=c)
+        C, S = math.cos(r), math.sin(r); s.face('line', [(x + a * C - b * S, y + a * S + b * C, .005) for a, b in ((-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2))], c=c, z=0)
     def sight(s, x, y, lm, deg=7):
         """시작점에서 명소를 보는 길목인가. 여기에는 나무와 등을 두지 않는다."""
         a, b = s.start[:2]; d = math.degrees(math.atan2(lm[0] - a, lm[1] - b) - math.atan2(x - a, y - b)); d = (d + 180) % 360 - 180
