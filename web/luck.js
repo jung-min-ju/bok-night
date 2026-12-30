@@ -1,4 +1,4 @@
-/* 복주머니 모으기 (specs/tech/0004-luck.md): 거리에 놓인 복주머니를 이어 달리며 모으고, 0시 불꽃놀이의 피날레에 내 머리 위에서 터뜨린다.
+/* 복주머니 모으기 (specs/tech/0005-luck.md): 거리에 놓인 복주머니를 이어 달리며 모으고, 0시 불꽃놀이의 피날레에 내 머리 위에서 터뜨린다.
    서버와는 아무것도 주고받지 않는다. 모은 수는 이 기기에만 저장한다. 못 받아도 나머지는 그대로 돈다. */
 const TRAILS = 3, EACH = 5, GOLD = TRAILS * EACH, SLOTS = GOLD + 1; // 다섯 개씩 세 줄, 마지막 칸은 황금 복주머니
 const COMBO = 3.5, MOST = 5, PULL = 2.4, FAR = 50, GOLD_FOR = 30, BURST = 21, ROUND = 100, KEY = 'newyear-luck';
