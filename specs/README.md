@@ -15,6 +15,7 @@
 | 도시별 거리 | [streets.md](streets.md) | 배포함 |
 | 배경 디테일 | [backdrop.md](backdrop.md) | 배포함 |
 | 캐릭터 꾸미기 | [character.md](character.md) | 배포함 |
+| 화면 속도 | [performance.md](performance.md) | 만드는 중 |
 
 처음 만든 기능들은 구현이 시작된 뒤에 명세를 썼다. 기능마다 무엇이 먼저였는지는 [HISTORY.md](HISTORY.md)에 있다.
 

@@ -12,6 +12,7 @@ if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('�
 fs.writeFileSync(out+'/index.html',html);
 fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets',{recursive:true});
 for(const f of['fireworks.js','sound.js','play.js','wish.js','weather.js','quarter.js','streets.js','seoul.js','district.js','harbour.js'])fs.copyFileSync('web/'+f,out+'/'+f);
+fs.copyFileSync('web/pace.js',out+'/pace.js');
 fs.copyFileSync('web/confetti.js',out+'/confetti.js');
 if(!site.url&&!process.env.PREVIEW)console.warn('site.json의 url이 비어 있어 공유 이미지가 나오지 않아요.');
 fs.copyFileSync('web/full.js',out+'/full.js');
