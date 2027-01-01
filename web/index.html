@@ -19,8 +19,6 @@
 <link rel="modulepreload" href="./three.module.min.js">
 <link rel="modulepreload" href="./fireworks.js">
 <link rel="modulepreload" href="./pace.js">
-<link rel="modulepreload" href="./quarter.js">
-<link rel="modulepreload" href="./weather.js">
 <script type="module" async src="./files.js"></script>
 <link rel="stylesheet" href="./fonts/fonts.css">
 <style>
@@ -540,8 +538,9 @@ async function detail(c){if(!Q||c!==cur||LM.detail!=null)return;LM.detail=false;
 /* 타이베이, 홍콩, 두바이의 자세한 구역(web/district.js)도 뒤에서 받는다. 가까운 곳을 먼저, 먼 곳은 나중에 넣고, 폰은 가까운 곳만 넣는다. 못 받으면 단순한 거리로 남는다 */
 async function district(c){if(c!==cur||LM.K||LM.asked)return;LM.asked=true;const g=G;let K;try{const V=await import('./district.js');if(!V.HAVE.includes(c.id)||G!==g)return;K=await V.open(T,c.id,o=>{for(const m of o.children)if(m.material?.userData.o<0)finer(m.geometry,40,m.scale.x,m.position.x,m.position.z);return R.compileAsync(o,cam,S)});if(G!==g)return K.free();build(c,K);tick();if(!small&&await K.more(()=>LM.K===K&&G,()=>FL,lit)){LM.blocks.push(...K.J.farBlocks);makeGrid(c);unstick()}}catch(e){if(LM.K!==K)K?.free();console.warn('자세한 거리를 받지 못했어요.',e)}}
 /* 거리 꾸미기(web/streets.js)는 첫 화면이 나온 뒤에 받는다. 실패하면 지금 거리가 그대로 남는다 */
-let ST=null,stq=null;const finish=c=>{clearTimeout(stq);stq=setTimeout(async()=>{try{ST??=(await import('./streets.js')).streets({T,S,small,lit,me,add,ring,zone,along,cell,free,spot,cv,tx,Buf,Rib,M:{wallM,glassM,shopM,roofM,G0,GP,GR,GS,GF,GL,trunkM,leafM,poleM,bulbM},regrid:()=>makeGrid(cur),get G(){return G},get D(){return D},get FL(){return FL},get LM(){return LM},get mobs(){return mobs},get night(){return nightK}});if(c===cur)ST.enter(c)}catch(e){console.warn(e)}},300)};
-let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}A?.ahead(c.id);cur=c;pace.again();fit(c);$('city').textContent=c.n;build(c);season();wish?.enter();for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);setTimeout(detail,250,c);setTimeout(district,250,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
+let ST=null,stq=null;const finish=c=>{clearTimeout(stq);stq=setTimeout(async()=>{await first;if(c!==cur)return;try{ST??=(await import('./streets.js')).streets({T,S,small,lit,me,add,ring,zone,along,cell,free,spot,cv,tx,Buf,Rib,M:{wallM,glassM,shopM,roofM,G0,GP,GR,GS,GF,GL,trunkM,leafM,poleM,bulbM},regrid:()=>makeGrid(cur),get G(){return G},get D(){return D},get FL(){return FL},get LM(){return LM},get mobs(){return mobs},get night(){return nightK}});if(c===cur)ST.enter(c)}catch(e){console.warn(e)}},100)};
+/* 자료가 일찍 와도 첫 화면을 먼저 그리고 나서 자세한 거리를 만든다 (PF-7) */let drawn;const first=new Promise(f=>drawn=f),after=(f,c)=>first.then(()=>setTimeout(f,60,c));
+let want=null;async function go(c){want=c;if(!DATA[c.id]){$('loc').textContent=c.n+' 거리를 불러오는 중이에요.';try{await load(c.id)}catch(e){if(!G)throw e;if(want===c){want=cur;note('거리를 불러오지 못했어요. 도시를 다시 눌러 주세요.')}return}if(want!==c)return}A?.ahead(c.id);cur=c;pace.again();fit(c);$('city').textContent=c.n;build(c);season();wish?.enter();for(const b of $('nav').children)b.setAttribute('aria-current',b.dataset.id===c.id);clearFx();finish(c);after(detail,c);after(district,c);try{history.replaceState(null,'','#'+c.id)}catch{}tick();net.join()}
 
 /* 불꽃: 종류와 순서는 fireworks.js */
 const dot=tx(cv(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffffcc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)}));
@@ -642,7 +641,7 @@ let even=false;
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;return a+d*k};
 /* 건물에 가려 물이 안 보이면 반사 화면을 그리지 않는다. 0.2초마다 시야를 훑는다 */
 let odd=false,wetAt=-1e9,wetNow=true;/* 카메라가 건물 안에 있을 수 있다. 그 건물을 벗어난 뒤부터 가린 것으로 친다 */function seesWater(ms){if(ms-wetAt<200)return wetNow;wetAt=ms;wetNow=false;const e=cam.position,half=Math.atan(Math.tan(cam.fov*rad/2)*cam.aspect)+.08,yaw=Math.PI/2+cam.rotation.y;for(let i=0;i<=40&&!wetNow;i++){const a=yaw+(i/20-1)*half,dx=Math.cos(a),dy=Math.sin(a);let out=false;for(let d=1;;d+=1){const x=e.x+dx*d,y=-e.z+dy*d;if(Math.max(Math.abs(x),Math.abs(y))>D.r-4){wetNow=true;break}const v=cell(x,y);if(v===2){wetNow=true;break}if(v!==1)out=true;else if(out&&d>8)break}}return wetNow}
-/* 첫 장면이 그려지면 로딩 그림을 치운다 */let ready=()=>{ready=null;document.body.classList.remove('load');const l=$('load');l.classList.add('bye');setTimeout(()=>l.remove(),450)};
+/* 첫 장면이 그려지면 로딩 그림을 치운다 */let ready=()=>{ready=null;drawn();document.body.classList.remove('load');const l=$('load');l.classList.add('bye');setTimeout(()=>l.remove(),450)};
 R.setAnimationLoop(ms=>{/* 둘레를 한 번 더 그리는 동안의 속도로는 판단하지 않는다. 0시 화면은 오래 서서 보므로 그때는 살핀다 */if(!peek.k||shown)pace.step(ms-last,document.hidden);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sec=ms/1000;U.t.value=wat.uniforms.t.value=calm?0:sec;
 /* 걷기 */
 steer(dt);/* 톡 누른 바닥까지 걸어간다. 손으로 움직이면 멈춘다 */let gx=0,gy=0;if(me.to){const X=me.to[0]-me.p[0],Y=me.to[1]-me.p[1],D=Math.hypot(X,Y);if(D<.25||edit||mv.x||mv.y||key.size)me.to=null;else{const h=Math.atan2(X,Y)-me.yaw,g=Math.min(1,.35+D*.5);gx=Math.sin(h)*g;gy=Math.cos(h)*g;/* 막혀서 못 가면 그만둔다 */if(D<me.toD-.05){me.toD=D;me.toT=0}else if((me.toT+=dt)>.8)me.to=null}}goal.visible=!!me.to;if(me.to&&!calm)goal.scale.setScalar(1+Math.sin(sec*6)*.12);
