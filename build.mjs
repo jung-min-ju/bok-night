@@ -11,7 +11,7 @@ cut("new URLSearchParams(location.search).has('preview')",'false');html=html.rep
 if(site.rehearsal){if(!/^[0-9a-f]{64}$/.test(site.rehearsal))throw new Error('빌드: rehearsal은 키의 SHA-256이어야 함');html=html.replace('if(REHEARSAL){','{').replaceAll('REHEARSAL',()=>JSON.stringify(site.rehearsal))}else html=html.replace(/if\(REHEARSAL\)\{.*\}\n/,'');if(html.includes('REHEARSAL'))throw new Error('빌드: 미리 보기 처리 실패');
 fs.writeFileSync(out+'/index.html',html);
 fs.copyFileSync('web/og.jpg',out+'/og.jpg');fs.cpSync('web/assets',out+'/assets',{recursive:true});
-for(const f of['fireworks.js','sound.js','play.js','wish.js','weather.js','quarter.js','streets.js','seoul.js','district.js','harbour.js'])fs.copyFileSync('web/'+f,out+'/'+f);
+for(const f of['fireworks.js','sound.js','play.js','wish.js','luck.js','weather.js','quarter.js','streets.js','seoul.js','district.js','harbour.js'])fs.copyFileSync('web/'+f,out+'/'+f);
 // 도시마다 쓰는 자료의 목록과 자료 전체의 해시를 files.js에 적는다. [파일, 휴대폰만(1) 또는 PC만(0)]
 {const h=createHash('sha256').update(fs.readFileSync('web/data.json')),L={};for(const c of Object.keys(JSON.parse(fs.readFileSync('web/data.json')))){const d=fs.existsSync('web/assets/'+c)?fs.readdirSync('web/assets/'+c).filter(f=>/\.(webp|json|bin|gz)$/.test(f)).map(f=>[c+'/'+f]):[];L[c]=d.map(([f])=>/\/far\./.test(f)?[f,0]:[f])}
 L.seoul.push(...fs.readdirSync('web/assets/kit').map(f=>/-512\./.test(f)?['kit/'+f,1]:/-1024\./.test(f)?['kit/'+f,0]:['kit/'+f]));

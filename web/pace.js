@@ -2,7 +2,7 @@
 // 해상도는 어떤 기기에서도 낮추지 않는다. 화질이 먼저라는 것이 사용자의 결정이다 (specs/performance.md).
 export const SLOW=21,WAIT=20;
 /* 화면의 선명도. 기기 종류로만 정하고 도중에 바꾸지 않는다 */
-export const ratio=(dpr,small)=>Math.min(dpr,small?1.5:1.75);
+export const ratio=(dpr,small)=>Math.min(dpr,2);
 /* wait: 되돌리기 전에 지켜볼 횟수(한 번이 0.6초쯤)이고, 되돌렸다가 다시 느려지면 세 배 */
 export default function pacer(){
 const p={low:false,t:0,n:0,skip:1000,long:0,bad:0,good:0,tried:false,wait:WAIT,
